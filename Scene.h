@@ -16,6 +16,8 @@ enum BallColor {
 	YELLOW,
 	WHITE,
 	PINK,
+
+	DARK_GREEN,
 };
 
 enum CollisionType {
@@ -54,10 +56,12 @@ struct Ball {
 	
 	uint8_t health;
 	bool display;
+	
+	std::vector<uint16_t> collided_with = {};
 
 	Collision collisionCheck(uint16_t width, uint16_t height, uint16_t border_thickness);
 	bool collisionCheck(Ball* other_ball);
-	void collision(Collision collision);
+	bool collision(Collision collision);
 	sf::Vector2f twoDimCollision(Ball* other_ball);
 	
 	std::map<uint16_t, uint8_t> frames_since_hit = {}; // To prevent balls from sticking together.

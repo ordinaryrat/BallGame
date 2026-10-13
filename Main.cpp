@@ -18,13 +18,14 @@ const uint16_t BORDER_THICKNESS = 3;
 
 std::map<BallColor, sf::Color> ball_colors = {
 	{RED, sf::Color(255, 0, 0)},
-	{GREEN, sf::Color(0, 155, 0)},
+	{GREEN, sf::Color(0, 255, 0)},
 	{BLUE, sf::Color(0, 0, 255)},
 	{PURPLE, sf::Color(255, 0, 255)},
 	{ORANGE, sf::Color(255, 125, 0)},
 	{YELLOW, sf::Color(255, 255, 0)},
 	{WHITE, sf::Color(255, 255, 255)},
 	{PINK, sf::Color(255, 100, 235)},
+	{DARK_GREEN, sf::Color(0, 155, 0)},
 };
 
 
@@ -124,62 +125,42 @@ int main(int argc, char** argv) {
 	Scene* scene = new Scene(WIDTH, HEIGHT, BORDER_THICKNESS, &crash_sound);
 	
 	std::srand(std::time({}));
-	for (uint8_t i = 0; i < 90; i++) {
-		int rand_vel_1 = rand(-15, 15);
-		int rand_vel_2 = 0;
-		if (rand_vel_1 == 0)
-			rand_vel_2 = rand(1, 15) * (rand(0, 1) * 2 - 1);
-		else
-			rand_vel_2 = rand(-15, 15);
-		scene->balls.push_back(new Ball(i, 30.f + rand(1, 18) * 10, 30.f + rand(1, 10) * 10, rand_vel_1, rand_vel_2, 5.f, 25.f, WHITE));
+	for (uint8_t x = 0; x < 12; x++) {
+		for (uint8_t y = 0; y < 10; y++) {
+			int max_speed = 1000;
+			scene->balls.push_back(new Ball(x + y * 12, 15.f + x * 40, 35.f + y * 40, rand(-max_speed, max_speed)/100.f, rand(-max_speed, max_speed)/100.f, 5.f, 25.f, WHITE));
+		}
 	}
-	for (uint8_t i = 0; i < 40; i++) {
-		int rand_vel_1 = rand(-12, 12);
-		int rand_vel_2 = 0;
-		if (rand_vel_1 == 0)
-			rand_vel_2 = rand(1, 12) * (rand(0, 1) * 2 - 1);
-		else
-			rand_vel_2 = rand(-12, 12);
-		scene->balls.push_back(new Ball(i + 100, 600.f + rand(1, 18) * 10, 30.f + rand(1, 10) * 10, rand_vel_1, rand_vel_2, 10.f, 100.f, YELLOW));
+	for (uint8_t x = 0; x < 8; x++) {
+		for (uint8_t y = 0; y < 6; y++) {
+			int max_speed = 800;
+			scene->balls.push_back(new Ball(100 + x + y * 8, 600.f + x * 60, 50.f + y * 60, rand(-max_speed, max_speed)/100.f, rand(-max_speed, max_speed)/100.f, 10.f, 100.f, YELLOW));
+		}
 	}
-	for (uint8_t i = 0; i < 20; i++) {
-		int rand_vel_1 = rand(-8, 8);
-		int rand_vel_2 = 0;
-		if (rand_vel_1 == 0)
-			rand_vel_2 = rand(1, 8) * (rand(0, 1) * 2 - 1);
-		else
-			rand_vel_2 = rand(-8, 8);
-		scene->balls.push_back(new Ball(i + 200, 1200.f + rand(1, 18) * 10, 30.f + rand(1, 10) * 10, rand_vel_1, rand_vel_2, 10.f, 100.f, RED));
-	}
-	for (uint8_t i = 0; i < 12; i++) {
-		int rand_vel_1 = rand(-4, 4);
-		int rand_vel_2 = 0;
-		if (rand_vel_1 == 0)
-			rand_vel_2 = rand(1, 4) * (rand(0, 1) * 2 - 1);
-		else
-			rand_vel_2 = rand(-4, 4);
-		scene->balls.push_back(new Ball(i + 300, 1200.f + rand(1, 5) * 100, 600.f + rand(1, 5) * 100, rand_vel_1, rand_vel_2, 30.f, 900.f, BLUE));
-	}
-	for (uint8_t i = 0; i < 4; i++) {
-		int rand_vel_1 = rand(-3, 3);
-		int rand_vel_2 = 0;
-		if (rand_vel_1 == 0)
-			rand_vel_2 = rand(1, 3) * (rand(0, 1) * 2 - 1);
-		else
-			rand_vel_2 = rand(-3, 3);
-		scene->balls.push_back(new Ball(i + 400, 600.f + rand(1, 3) * 150, 600.f + rand(1, 3) * 150, rand_vel_1, rand_vel_2, 50.f, 2500.f, PURPLE));
+	for (uint8_t x = 0; x < 6; x++) {
+		for (uint8_t y = 0; y < 4; y++) {
+			int max_speed = 600;
+			scene->balls.push_back(new Ball(200 + x + y * 6, 1200.f + x * 90, 50.f + y * 90, rand(-max_speed, max_speed)/100.f, rand(-max_speed, max_speed)/100.f, 15.f, 225.f, RED));
+		}
 	}
 	
-	for (uint8_t i = 0; i < 2; i++) {
-		int rand_vel_1 = rand(-1, 1);
-		int rand_vel_2 = 0;
-		if (rand_vel_1 == 0)
-			rand_vel_2 = (rand(0, 1) * 2 - 1);
-		else
-			rand_vel_2 = rand(-1, 1);
-		scene->balls.push_back(new Ball(i + 500, 30.f + rand(1, 3) * 200, 600.f + rand(1, 3) * 200, rand_vel_1, rand_vel_2, 100.f, 10000.f, GREEN));
+	for (uint8_t x = 0; x < 4; x++) {
+		for (uint8_t y = 0; y < 2; y++) {
+			int max_speed = 400;
+			scene->balls.push_back(new Ball(300 + x + y * 4, 1200.f + x * 120, 550.f + y * 120, rand(-max_speed, max_speed)/100.f, rand(-max_speed, max_speed)/100.f, 30.f, 900.f, BLUE));
+		}
 	}
-
+	
+	for (uint8_t x = 0; x < 2; x++) {
+		for (uint8_t y = 0; y < 2; y++) {
+			int max_speed = 200;
+			scene->balls.push_back(new Ball(400 + x + y * 4, 600.f + x * 180, 550.f + y * 180, rand(-max_speed, max_speed)/100.f, rand(-max_speed, max_speed)/100.f, 50.f, 2500.f, PURPLE));
+		}
+	}
+	
+	int max_speed = 50;
+	scene->balls.push_back(new Ball(500, 65.f, 650.f, rand(-max_speed, max_speed)/100.f, rand(-max_speed, max_speed)/100.f, 100.f, 10000.f, DARK_GREEN));
+	
 	while (window.isOpen()) {
 		while (const std::optional event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>()) {

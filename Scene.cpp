@@ -33,25 +33,27 @@ bool Ball::collisionCheck(Ball* other_ball) {
 	return magnitude <= radius + other_ball->radius;
 }
 
-void Ball::collision(Collision collision) {
+bool Ball::collision(Collision collision) {
 	sf::Vector2f this_pos = {x + radius, y - radius};
 	sf::Vector2f other_pos = {x + radius + (radius * collision.position.x), y - radius + (radius * collision.position.y)};
 	sf::Vector2f this_vel = {d_x, d_y};
 	
-	if (((this_vel.normalized() + this_pos) - other_pos).length()
+	if (this_vel.length() != 0 && ((this_vel.normalized() + this_pos) - other_pos).length()
 		> ((this_pos) - other_pos).length()) {
-		return;
+		return false;
 	}
 
 	sf::Vector2f final_vel = this_vel - (2 * (this_vel.dot(this_pos - other_pos)/((this_pos - other_pos).length() * (this_pos - other_pos).length())) * (this_pos - other_pos));
 	
 	d_x = final_vel.x;
 	d_y = final_vel.y;
+	
+	return true;
 }
 
 sf::Vector2f Ball::twoDimCollision(Ball* other_ball) {
 	sf::Vector2f this_pos = {x + radius, y - radius};
-	sf::Vector2f other_pos = {other_ball->x + radius, other_ball->y - radius};
+	sf::Vector2f other_pos = {other_ball->x + other_ball->radius, other_ball->y - other_ball->radius};
 	sf::Vector2f this_vel = {d_x, d_y};
 	sf::Vector2f other_vel = {other_ball->d_x, other_ball->d_y};
 
@@ -65,12 +67,25 @@ sf::Vector2f Ball::twoDimCollision(Ball* other_ball) {
 	}*/
 	
 	sf::Vector2f end_vel = this_vel - (mass_ratio)*(velocity_ratio_n/velocity_ratio_d)*position_offset;
-
 	
+/*	std::cout << "--- Collision Info ---\nMass: " << mass << "\nThis Pos: " << this_pos.x << ", " << this_pos.y << "\nOther Pos: " << other_pos.x << ", " << other_pos.y << "\nThis Vel: " << this_vel.x << ", " << this_vel.y << "\nOther Vel: " << other_vel.x << ", " << other_vel.y << "\nNew vel: " << end_vel.x << ", " << end_vel.y << "\n\n" << std::endl;
+	std::cout << "Other data:\nMass Ratio: " << mass_ratio << "\nVel Ratio N: " << velocity_ratio_n << "\nVel Ratio D: " << velocity_ratio_d << "\nPosition Offset: " << position_offset.x << ", " << position_offset.y << std::endl;
+	std::cout << "Options: " << ((end_vel.normalized() + this_pos) - other_pos).length() << " > " << ((this_vel.normalized() + this_pos) - other_pos).length() << std::endl;
+	*/
+	
+	// Need to treat these two possiblities because they cause errors for normalization.
+	if (end_vel.length() == 0.f) { // Should never really happen anyways.
+		return end_vel;
+	}
+	if (this_vel.length() == 0.f) { // On the other hand, this can happen with initial conditions.
+		return end_vel;
+	}
 	if (((end_vel.normalized() + this_pos) - other_pos).length()
 		> ((this_vel.normalized() + this_pos) - other_pos).length()) {
+		//std::cout << "Using new velocity" << std::endl;
 		return end_vel;
 	} else {
+		//std::cout << "Using old velocity" << std::endl;
 		return this_vel;
 	}
 }
@@ -78,33 +93,40 @@ sf::Vector2f Ball::twoDimCollision(Ball* other_ball) {
 void Scene::advanceScene(float d_t) {
 	total_energy = 0.f;
 	for (uint16_t i = 0; i < balls.size(); i++) {
+		balls[i]->collided_with = {};
+	}
+
+	for (uint16_t i = 0; i < balls.size(); i++) {
 		Ball* this_ball = balls[i];
 		if (!this_ball->display)
 			continue;
 
 		Collision collision = this_ball->collisionCheck(width, height, border_thickness);
-		
+
 		if (collision.occured) {
-			crash_sound->play();
-			this_ball->collision(collision);
+			if (this_ball->collision(collision))
+				crash_sound->play();
 		} else {
 			for (uint16_t s = 0; s < balls.size(); s++) {
-				if (!balls[s]->display)
+				Ball* other_ball = balls[s];
+				if (!other_ball->display)
 					continue;
 				if (i == s) 
 					continue;
+				if (std::find(this_ball->collided_with.begin(), this_ball->collided_with.end(), other_ball->id) != this_ball->collided_with.end())
+					continue;
 
-				bool ball_collision = this_ball->collisionCheck(balls[s]);
+				bool ball_collision = this_ball->collisionCheck(other_ball);
+				
 				if (ball_collision) {
-					crash_sound->play();
-					Ball* other_ball = balls[s];
-					if (this_ball->frames_since_hit.find(other_ball->id) != this_ball->frames_since_hit.end() && this_ball->frames_since_hit[other_ball->id] < 20) {
-						continue;
-					}
-					
 					sf::Vector2f this_ball_mov = this_ball->twoDimCollision(other_ball);
 					sf::Vector2f other_ball_mov = other_ball->twoDimCollision(this_ball);
 					
+					if (this_ball_mov.x != this_ball->d_x || this_ball_mov.y != this_ball->d_y)
+						crash_sound->play();
+					
+					other_ball->collided_with.push_back(this_ball->id);
+
 					this_ball->d_x = this_ball_mov.x;
 					this_ball->d_y = this_ball_mov.y;
 					
