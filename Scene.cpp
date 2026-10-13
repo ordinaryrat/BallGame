@@ -60,9 +60,9 @@ sf::Vector2f Ball::twoDimCollision(Ball* other_ball) {
 	float velocity_ratio_d = (this_pos - other_pos).length() * (this_pos - other_pos).length();
 	sf::Vector2f position_offset = this_pos - other_pos;
 	
-	if (color != other_ball->color && this_vel.length() < other_vel.length()) {
+	/*if (color != other_ball->color && this_vel.length() < other_vel.length()) {
 		health--;
-	}
+	}*/
 	
 	sf::Vector2f end_vel = this_vel - (mass_ratio)*(velocity_ratio_n/velocity_ratio_d)*position_offset;
 
@@ -116,7 +116,7 @@ void Scene::advanceScene(float d_t) {
 				}
 			}
 		}
-		if (this_ball->y < 150 && this_ball->color == BLUE) {
+		/*if (this_ball->y < 150 && this_ball->color == BLUE) {
 			//this_ball->health = 10;
 			this_ball->d_x *= 1.01f;
 			this_ball->d_y *= 1.01f;
@@ -133,11 +133,11 @@ void Scene::advanceScene(float d_t) {
 		if (this_ball->y > height - 150 && this_ball->color == BLUE) {
 			this_ball->d_x *= 0.99f;
 			this_ball->d_y *= 0.99f;
-		}
+		}*/
 		this_ball->x += this_ball->d_x * d_t;
 		this_ball->y += this_ball->d_y * d_t;
 
-		total_energy += (0.5f)*(this_ball->mass)*((this_ball->d_x * this_ball->d_x)+(this_ball->d_y * this_ball->d_y));
+		total_energy += (0.5f)*(this_ball->mass)*((this_ball->d_x * this_ball->d_x * 0.001f * 0.001f)+(this_ball->d_y * this_ball->d_y * 0.001f * 0.001f));
 	}
 };
 

@@ -15,6 +15,7 @@ enum BallColor {
 	ORANGE,
 	YELLOW,
 	WHITE,
+	PINK,
 };
 
 enum CollisionType {
