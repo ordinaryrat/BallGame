@@ -60,22 +60,23 @@ sf::Vector2f Ball::twoDimCollision(Ball* other_ball) {
 	float velocity_ratio_d = (this_pos - other_pos).length() * (this_pos - other_pos).length();
 	sf::Vector2f position_offset = this_pos - other_pos;
 	
-	if (this_vel.length() < other_vel.length()) {
+	if (color != other_ball->color && this_vel.length() < other_vel.length()) {
 		health--;
 	}
 	
 	sf::Vector2f end_vel = this_vel - (mass_ratio)*(velocity_ratio_n/velocity_ratio_d)*position_offset;
 
 	
-	if (((this_vel.normalized() + this_pos) - other_pos).length()
+	if (((end_vel.normalized() + this_pos) - other_pos).length()
 		> ((this_vel.normalized() + this_pos) - other_pos).length()) {
-		return this_vel;
-	} else {
 		return end_vel;
+	} else {
+		return this_vel;
 	}
 }
 
 void Scene::advanceScene(float d_t) {
+	total_energy = 0.f;
 	for (uint16_t i = 0; i < balls.size(); i++) {
 		Ball* this_ball = balls[i];
 		if (!this_ball->display)
@@ -84,7 +85,7 @@ void Scene::advanceScene(float d_t) {
 		Collision collision = this_ball->collisionCheck(width, height, border_thickness);
 		
 		if (collision.occured) {
-			//crash_sound->play();
+			crash_sound->play();
 			this_ball->collision(collision);
 		} else {
 			for (uint16_t s = 0; s < balls.size(); s++) {
@@ -95,7 +96,7 @@ void Scene::advanceScene(float d_t) {
 
 				bool ball_collision = this_ball->collisionCheck(balls[s]);
 				if (ball_collision) {
-					//crash_sound->play();
+					crash_sound->play();
 					Ball* other_ball = balls[s];
 					if (this_ball->frames_since_hit.find(other_ball->id) != this_ball->frames_since_hit.end() && this_ball->frames_since_hit[other_ball->id] < 20) {
 						continue;
@@ -115,26 +116,28 @@ void Scene::advanceScene(float d_t) {
 				}
 			}
 		}
-		if (this_ball->y < 50 && this_ball->color == BLUE) {
-			this_ball->health = 10;
+		if (this_ball->y < 150 && this_ball->color == BLUE) {
+			//this_ball->health = 10;
 			this_ball->d_x *= 1.01f;
 			this_ball->d_y *= 1.01f;
 		}
-		if (this_ball->y > height - 50 && this_ball->color == RED) {
-			this_ball->health = 10;
+		if (this_ball->y > height - 150 && this_ball->color == RED) {
+			//this_ball->health = 10;
 			this_ball->d_x *= 1.01f;
 			this_ball->d_y *= 1.01f;
 		}
-		if (this_ball->y < 50 && this_ball->color == RED) {
+		if (this_ball->y < 150 && this_ball->color == RED) {
 			this_ball->d_x *= 0.99f;
 			this_ball->d_y *= 0.99f;
 		}
-		if (this_ball->y > height - 50 && this_ball->color == BLUE) {
+		if (this_ball->y > height - 150 && this_ball->color == BLUE) {
 			this_ball->d_x *= 0.99f;
 			this_ball->d_y *= 0.99f;
 		}
 		this_ball->x += this_ball->d_x * d_t;
 		this_ball->y += this_ball->d_y * d_t;
+
+		total_energy += (0.5f)*(this_ball->mass)*((this_ball->d_x * this_ball->d_x)+(this_ball->d_y * this_ball->d_y));
 	}
 };
 

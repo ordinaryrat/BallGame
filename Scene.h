@@ -71,7 +71,7 @@ struct Ball {
 		mass = set_mass;
 		color = set_color;
 		
-		health = 10;
+		health = 3;
 		display = true;
 	};
 };
@@ -85,12 +85,15 @@ struct Scene {
 	uint16_t height;
 	uint16_t border_thickness;
 	sf::Sound* crash_sound;
+	
+	float total_energy;
 
 	Scene(uint16_t set_width, uint16_t set_height, uint16_t set_border_thickness, sf::Sound* set_crash_sound) {
 		width = set_width;
 		height = set_height;
 		border_thickness = set_border_thickness;
 		crash_sound = set_crash_sound;
+		total_energy = 0.f;
 	};
 };
 

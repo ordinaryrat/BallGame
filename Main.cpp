@@ -12,9 +12,9 @@
 
 sf::Font font("media/Courier.ttf");
 
-const uint16_t WIDTH = 108 * 5;
-const uint16_t HEIGHT = 192 * 5;
-const uint16_t BORDER_THICKNESS = 1;
+const uint16_t WIDTH = 108 * 10;
+const uint16_t HEIGHT = 192 * 10;
+const uint16_t BORDER_THICKNESS = 3;
 
 std::map<BallColor, sf::Color> ball_colors = {
 	{RED, sf::Color(255, 0, 0)},
@@ -26,13 +26,66 @@ std::map<BallColor, sf::Color> ball_colors = {
 	{WHITE, sf::Color(255, 255, 255)},
 };
 
-sf::SoundBuffer crash_sound_buffer("media/select.wav");
+
+// This sound comes from https://freesound.org/people/Vogyik/sounds/874623/. 
+sf::SoundBuffer crash_sound_buffer("media/crash.wav");
 
 sf::Sound crash_sound(crash_sound_buffer);
+
+sf::Font courier("media/Courier.ttf");
 
 sf::Clock delta_clock;
 
 float d_t = 1.f/60.f;
+
+std::vector<uint8_t>* generateGradient(uint16_t width, uint16_t height, sf::Color color_1, sf::Color color_2) {
+	std::vector<uint8_t>* output = new std::vector<uint8_t>(width * height * 4);
+	for (uint16_t y = 0; y < height; y++) {
+		for (uint16_t x = 0; x < width; x++) {
+			uint32_t pixel = (x + y * width) * 4;
+			float percentile = ((float)y/(float)height);
+			(*output)[pixel + 0] = (uint8_t)((percentile * color_2.r + (1.f - percentile) * color_1.r));
+			(*output)[pixel + 1] = (uint8_t)((percentile * color_2.g + (1.f - percentile) * color_1.g));
+			(*output)[pixel + 2] = (uint8_t)((percentile * color_2.b + (1.f - percentile) * color_1.b));
+			(*output)[pixel + 3] = (uint8_t)((percentile * color_2.a + (1.f - percentile) * color_1.a));
+		}
+	}
+
+	return output;
+}
+
+std::string formatNumber(float number, uint8_t decimal_places = 3) {
+	uint16_t power = 1;
+	for (uint8_t i = 0; i < decimal_places; i++) {
+		power *= 10;
+	}
+	number = std::round(number * power)/power;
+	
+	std::string output_string;
+
+	if (number >= 1e9)
+		output_string = std::to_string(number / 1e9) + " G";
+	else if (number >= 1e6)
+		output_string = std::to_string(number / 1e6) + " M";
+	else if (number >= 1e3)
+		output_string = std::to_string(number / 1e3) + " K";
+	else
+		output_string = std::to_string(number);
+	
+	uint8_t decimal_at = 0;
+	for (uint8_t i = 0; i < output_string.size(); i++) {
+		if (output_string[i] == '.') {
+			decimal_at = i;
+			break;
+		}
+	}
+
+	while (output_string.size() > (uint8_t)(decimal_at + decimal_places + 1)) {
+		output_string.erase(output_string.begin() + decimal_at + decimal_places + 1);
+	}
+	
+	return output_string;
+}
 
 int main(int argc, char** argv) {
 	sf::RenderWindow window(sf::VideoMode({WIDTH, HEIGHT}), "Game");
@@ -46,19 +99,37 @@ int main(int argc, char** argv) {
 	border.setOutlineColor({255, 255, 255});
 	border.setOutlineThickness(BORDER_THICKNESS);
 	border.setPosition({BORDER_THICKNESS, BORDER_THICKNESS});
+	
+	sf::Text total_energy_text(courier, "0", 20);
+
+	std::vector<uint8_t>* red_gradient = (generateGradient(WIDTH - BORDER_THICKNESS * 2, 150, {255, 0, 0, 200}, {0, 0, 0, 0}));
+	
+	sf::Texture red_controlled_area_text({WIDTH - BORDER_THICKNESS * 2, 150});
+	red_controlled_area_text.update(red_gradient->data());
+	
+	sf::Sprite red_controlled_area(red_controlled_area_text);
+	
+	std::vector<uint8_t>* blue_gradient = (generateGradient(WIDTH - BORDER_THICKNESS * 2, 150, {0, 0, 0, 0}, {0, 0, 255, 200}));
+	
+	sf::Texture blue_controlled_area_text({WIDTH - BORDER_THICKNESS * 2, 150});
+	blue_controlled_area_text.update(blue_gradient->data());
+
+	sf::Sprite blue_controlled_area(blue_controlled_area_text);
 
 	Scene* scene = new Scene(WIDTH, HEIGHT, BORDER_THICKNESS, &crash_sound);
 
-	for (uint16_t i = 0; i < 4; i++) {
-		for (uint16_t t = 0; t < 20; t++) {
-			BallColor ball_color = RED;
-			if (i % 2 == 0)
-				ball_color = BLUE;
-			scene->balls.push_back(new Ball(i * 100 + t, 
-				90.f * (i + 1), 
-				90.f * (t + 1), 150.f, -150.0f, 15.f, 0.5f, ball_color));
-		}
-	} 
+	for (uint16_t t = 0; t < 5; t++) {
+		BallColor ball_color = RED;
+		scene->balls.push_back(new Ball(t, 
+			170.f * (t + 1), 
+			HEIGHT - 50.f, (t - 2.5f) * 40, -450.0f, 30.f, 0.5f, ball_color));
+	}
+	for (uint16_t t = 0; t < 5; t++) {
+		BallColor ball_color = BLUE;
+		scene->balls.push_back(new Ball(t, 
+			170.f * (t + 1), 
+			50.f, (t - 2.5f) * 40, -450.0f, 30.f, 0.5f, ball_color));
+	}
 	while (window.isOpen()) {
 		while (const std::optional event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>()) {
@@ -76,9 +147,9 @@ int main(int argc, char** argv) {
 			ball.setPosition({this_ball->x, HEIGHT - this_ball->y});
 			ball.setRadius(this_ball->radius);
 			if (this_ball->color == BLUE)
-				ball.setFillColor({(uint8_t)(25 * (10 - this_ball->health)), 0, 255});	
+				ball.setFillColor({0, 0, (uint8_t)(105.5 + 50 * (this_ball->health))});	
 			if (this_ball->color == RED)
-				ball.setFillColor({255, 0, (uint8_t)(25 * (10 - this_ball->health))});	
+				ball.setFillColor({(uint8_t)(105.5 + 50 * (this_ball->health)), 0, 0});	
 			window.draw(ball);
 		}
 		sf::Time dt = delta_clock.restart();
@@ -88,11 +159,19 @@ int main(int argc, char** argv) {
 			scene->advanceScene(current_time_progress);
 			current_time_progress = 0.f;
 		}
+		
+		total_energy_text.setPosition({10, HEIGHT - 30});
+		total_energy_text.setString("Total Energy: " + formatNumber(scene->total_energy) + "J");
+		window.draw(total_energy_text);
+		
+		red_controlled_area.setPosition({BORDER_THICKNESS, BORDER_THICKNESS});
+		window.draw(red_controlled_area);
+		
+		blue_controlled_area.setPosition({BORDER_THICKNESS, HEIGHT - BORDER_THICKNESS - 150});
+		window.draw(blue_controlled_area);
 
 		window.display();
 	}
 
 	return 0;
 }
-
-// Check why object stays stuck on the wall
