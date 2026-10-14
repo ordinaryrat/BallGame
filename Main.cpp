@@ -40,6 +40,9 @@ sf::Clock delta_clock;
 
 float d_t = 1.f/60.f;
 
+float first_wait_time = 3.f;
+bool first_wait = true;
+
 std::vector<uint8_t>* generateGradient(uint16_t width, uint16_t height, sf::Color color_1, sf::Color color_2) {
 	std::vector<uint8_t>* output = new std::vector<uint8_t>(width * height * 4);
 	for (uint16_t y = 0; y < height; y++) {
@@ -71,8 +74,12 @@ std::string formatNumber(float number, uint8_t decimal_places = 3) {
 		output_string = std::to_string(number / 1e6) + " M";
 	else if (number >= 1e3)
 		output_string = std::to_string(number / 1e3) + " K";
-	else
-		output_string = std::to_string(number) + ' ';
+	else if (number >= 1)
+		output_string = std::to_string(number / 1e3) + " ";
+	else if (number >= 1e-3)
+		output_string = std::to_string(number / 1e-3) + " m";
+	else 
+		output_string = std::to_string(number / 1e-6) + " mu";
 	
 	uint8_t decimal_at = 0;
 	for (uint8_t i = 0; i < output_string.size(); i++) {
@@ -188,9 +195,16 @@ int main(int argc, char** argv) {
 		sf::Time dt = delta_clock.restart();
 		
 		current_time_progress += dt.asSeconds();
-		if (current_time_progress > d_t) {
-			scene->advanceScene(current_time_progress);
-			current_time_progress = 0.f;
+		if (first_wait) {
+			if (current_time_progress > first_wait_time) {
+				first_wait = false;
+				current_time_progress = 0.f;
+			}
+		} else {
+			if (current_time_progress > d_t) {
+				scene->advanceScene(current_time_progress);
+				current_time_progress = 0.f;
+			}
 		}
 		
 		total_energy_text.setPosition({10, HEIGHT - 30});
