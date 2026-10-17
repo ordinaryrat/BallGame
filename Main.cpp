@@ -12,9 +12,16 @@
 
 sf::Font font("media/Courier.ttf");
 
-const uint16_t WIDTH = 192 * 10;
-const uint16_t HEIGHT = 108 * 10;
+const uint16_t WIDTH = 108 * 10;
+const uint16_t HEIGHT = 192 * 10;
 const uint16_t BORDER_THICKNESS = 3;
+const bool HEALTH = true;
+
+const float d_t = 1.f/60.f;
+
+const float first_wait_time = 2.f;
+bool first_wait = true;
+
 
 std::map<BallColor, sf::Color> ball_colors = {
 	{RED, sf::Color(255, 0, 0)},
@@ -37,11 +44,6 @@ sf::Sound crash_sound(crash_sound_buffer);
 sf::Font courier("media/Courier.ttf");
 
 sf::Clock delta_clock;
-
-float d_t = 1.f/60.f;
-
-float first_wait_time = 3.f;
-bool first_wait = true;
 
 std::vector<uint8_t>* generateGradient(uint16_t width, uint16_t height, sf::Color color_1, sf::Color color_2) {
 	std::vector<uint8_t>* output = new std::vector<uint8_t>(width * height * 4);
@@ -73,13 +75,11 @@ std::string formatNumber(float number, uint8_t decimal_places = 3) {
 	else if (number >= 1e6)
 		output_string = std::to_string(number / 1e6) + " M";
 	else if (number >= 1e3)
-		output_string = std::to_string(number / 1e3) + " K";
+		output_string = std::to_string(number / 1e3) + " k";
 	else if (number >= 1)
-		output_string = std::to_string(number / 1e3) + " ";
-	else if (number >= 1e-3)
-		output_string = std::to_string(number / 1e-3) + " m";
+		output_string = std::to_string(number) + " ";
 	else 
-		output_string = std::to_string(number / 1e-6) + " mu";
+		output_string = std::to_string(number / 1e-3) + " m";
 	
 	uint8_t decimal_at = 0;
 	for (uint8_t i = 0; i < output_string.size(); i++) {
@@ -90,6 +90,8 @@ std::string formatNumber(float number, uint8_t decimal_places = 3) {
 	}
 
 	while (output_string.size() > (uint8_t)(decimal_at + decimal_places + 1)) {
+		if (output_string[decimal_at + decimal_places + 1] == ' ')
+			break;
 		output_string.erase(output_string.begin() + decimal_at + decimal_places + 1);
 	}
 	
@@ -106,13 +108,23 @@ int main(int argc, char** argv) {
 	float current_time_progress = 0.f;
 
 	sf::CircleShape ball(5.f);
-	
+
 	sf::RectangleShape border({WIDTH - BORDER_THICKNESS*2, HEIGHT - BORDER_THICKNESS*2});
 	border.setFillColor(sf::Color(0, 0, 0, 0));
 	border.setOutlineColor({255, 255, 255});
 	border.setOutlineThickness(BORDER_THICKNESS);
 	border.setPosition({BORDER_THICKNESS, BORDER_THICKNESS});
 	
+	sf::RectangleShape health_bar({10, 10});
+	health_bar.setFillColor(sf::Color(0, 0, 0, 255));
+	health_bar.setOutlineColor({255, 255, 255});
+	health_bar.setOutlineThickness(3);
+	
+	sf::RectangleShape filled_in_health_bar({10, 10});
+	
+	sf::Text health_bar_amount(courier, "0", 18);
+	health_bar_amount.setStyle(sf::Text::Bold);
+
 	sf::Text total_energy_text(courier, "0", 20);
 
 	std::vector<uint8_t>* red_gradient = (generateGradient(WIDTH - BORDER_THICKNESS * 2, 150, {255, 0, 0, 200}, {0, 0, 0, 0}));
@@ -129,45 +141,24 @@ int main(int argc, char** argv) {
 
 	//sf::Sprite blue_controlled_area(blue_controlled_area_text);
 
-	Scene* scene = new Scene(WIDTH, HEIGHT, BORDER_THICKNESS, &crash_sound);
+	Scene* scene = new Scene(WIDTH, HEIGHT, BORDER_THICKNESS, &crash_sound, true);
 	
 	std::srand(std::time({}));
-	for (uint8_t x = 0; x < 12; x++) {
-		for (uint8_t y = 0; y < 10; y++) {
-			int max_speed = 1000;
-			scene->balls.push_back(new Ball(x + y * 12, 15.f + x * 40, 35.f + y * 40, rand(-max_speed, max_speed)/100.f, rand(-max_speed, max_speed)/100.f, 5.f, 25.f, WHITE));
-		}
-	}
-	for (uint8_t x = 0; x < 8; x++) {
-		for (uint8_t y = 0; y < 6; y++) {
-			int max_speed = 800;
-			scene->balls.push_back(new Ball(100 + x + y * 8, 600.f + x * 60, 50.f + y * 60, rand(-max_speed, max_speed)/100.f, rand(-max_speed, max_speed)/100.f, 10.f, 100.f, YELLOW));
-		}
-	}
-	for (uint8_t x = 0; x < 6; x++) {
-		for (uint8_t y = 0; y < 4; y++) {
-			int max_speed = 600;
-			scene->balls.push_back(new Ball(200 + x + y * 6, 1200.f + x * 90, 50.f + y * 90, rand(-max_speed, max_speed)/100.f, rand(-max_speed, max_speed)/100.f, 15.f, 225.f, RED));
-		}
-	}
 	
-	for (uint8_t x = 0; x < 4; x++) {
-		for (uint8_t y = 0; y < 2; y++) {
-			int max_speed = 400;
-			scene->balls.push_back(new Ball(300 + x + y * 4, 1200.f + x * 120, 550.f + y * 120, rand(-max_speed, max_speed)/100.f, rand(-max_speed, max_speed)/100.f, 30.f, 900.f, BLUE));
-		}
+	float radius = 100.f;
+	float mass = radius*radius/100;
+	uint8_t count = 4;
+	for (uint8_t i = 0; i < count; i++) {
+		scene->balls.push_back(new Ball(i, (i + 1.0) * (WIDTH)/(count + 1.0) - radius, radius * 2.f + 100.f, (i - (count - 1)/2.0) * 200.0/std::pow(mass, 0.3), 1000/std::pow(mass, 0.3), radius, mass, DARK_GREEN, mass));
 	}
-	
-	for (uint8_t x = 0; x < 2; x++) {
-		for (uint8_t y = 0; y < 2; y++) {
-			int max_speed = 200;
-			scene->balls.push_back(new Ball(400 + x + y * 4, 600.f + x * 180, 550.f + y * 180, rand(-max_speed, max_speed)/100.f, rand(-max_speed, max_speed)/100.f, 50.f, 2500.f, PURPLE));
-		}
+
+	radius = 65.f;
+	mass = radius*radius/100; 
+	count = 10;
+	for (uint8_t i = 0; i < count; i++) {
+		scene->balls.push_back(new Ball(i + 100, (i + 1.0) * (WIDTH)/(count + 1.0) - radius, HEIGHT - BORDER_THICKNESS - 100.f, (i - (count - 1)/2.0) * 200.0/std::pow(mass, 0.3), -1000/std::pow(mass, 0.3), radius, mass, RED, mass));
 	}
-	
-	int max_speed = 50;
-	scene->balls.push_back(new Ball(500, 65.f, 650.f, rand(-max_speed, max_speed)/100.f, rand(-max_speed, max_speed)/100.f, 100.f, 10000.f, DARK_GREEN));
-	
+
 	while (window.isOpen()) {
 		while (const std::optional event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>()) {
@@ -182,7 +173,7 @@ int main(int argc, char** argv) {
 	   	for (Ball* this_ball : scene->balls) {
 			if (!this_ball->display)
 				continue;
-			ball.setPosition({this_ball->x, HEIGHT - this_ball->y});
+			ball.setPosition({(float)this_ball->x, (float)(HEIGHT - this_ball->y)});
 			ball.setRadius(this_ball->radius);
 			/*if (this_ball->color == BLUE)
 				ball.setFillColor({0, 0, (uint8_t)(105.5 + 50 * (this_ball->health))});	
@@ -191,6 +182,27 @@ int main(int argc, char** argv) {
 			*/
 			ball.setFillColor(ball_colors[this_ball->color]);
 			window.draw(ball);
+
+			if (HEALTH) {
+				float health_bar_width = this_ball->radius*(1.5f);
+				float health_bar_height = this_ball->radius*(0.3f);
+				health_bar.setPosition({(float)this_ball->x + this_ball->radius - (health_bar_width*0.5f), (float)(HEIGHT - this_ball->y) + this_ball->radius - health_bar_height/2.f});	
+				health_bar.setSize({health_bar_width, health_bar_height});
+				window.draw(health_bar);
+				
+				health_bar_width *= ((float)this_ball->health/(float)this_ball->max_health);
+				filled_in_health_bar.setPosition({(float)this_ball->x + this_ball->radius - (health_bar_width*0.5f), (float)(HEIGHT - this_ball->y) + this_ball->radius - health_bar_height/2.f});	
+				filled_in_health_bar.setSize({health_bar_width, health_bar_height});
+				filled_in_health_bar.setFillColor(ball_colors[this_ball->color]);
+				window.draw(filled_in_health_bar);
+				
+				health_bar_amount.setCharacterSize(health_bar_height - 4);
+				health_bar_amount.setString(formatNumber(this_ball->health, 1));
+				sf::FloatRect temp_text_rect = health_bar_amount.getGlobalBounds();
+				health_bar_amount.setPosition({(float)this_ball->x + this_ball->radius - (temp_text_rect.size.x*0.5f), (float)(HEIGHT - this_ball->y) + this_ball->radius - temp_text_rect.size.y});	
+				
+				//window.draw(health_bar_amount);
+			}
 		}
 		sf::Time dt = delta_clock.restart();
 		
@@ -208,7 +220,7 @@ int main(int argc, char** argv) {
 		}
 		
 		total_energy_text.setPosition({10, HEIGHT - 30});
-		total_energy_text.setString("Total Kinetic Energy (1 pixel = 1 mm): " + formatNumber(scene->total_energy) + "J");
+		total_energy_text.setString("Total Kinetic Energy (1 pixel = 1 m): " + formatNumber(scene->total_energy, 1) + "J");
 		window.draw(total_energy_text);
 		
 		//red_controlled_area.setPosition({BORDER_THICKNESS, BORDER_THICKNESS});

@@ -40,21 +40,40 @@ struct Collision {
 	};
 };
 
+struct VectorD {
+	long double x;
+	long double y;
+	
+	VectorD(long double set_x, long double set_y) {
+		x = set_x;
+		y = set_y;
+	}
+
+	long double length();
+	VectorD normalized();
+	VectorD operator+(VectorD rhs);
+	VectorD operator-(VectorD rhs);
+	VectorD operator*(long double rhs);
+	long double dot(VectorD rhs);
+};
+
 struct Ball {
 	BallColor color;
 	uint16_t id;
 
-	float x = 0;	
-	float y = 0;	
+	long double x = 0;	
+	long double y = 0;	
 	
-	float d_x = 0;
-	float d_y = 0;
+	long double d_x = 0;
+	long double d_y = 0;
 	
 	float mass = 1.f;
 
 	float radius = 0;
 	
-	uint8_t health;
+	float health;
+	float max_health;
+
 	bool display;
 	
 	std::vector<uint16_t> collided_with = {};
@@ -62,11 +81,11 @@ struct Ball {
 	Collision collisionCheck(uint16_t width, uint16_t height, uint16_t border_thickness);
 	bool collisionCheck(Ball* other_ball);
 	bool collision(Collision collision);
-	sf::Vector2f twoDimCollision(Ball* other_ball);
+	VectorD twoDimCollision(Ball* other_ball);
 	
 	std::map<uint16_t, uint8_t> frames_since_hit = {}; // To prevent balls from sticking together.
 
-	Ball(uint16_t set_id, uint16_t set_x, uint16_t set_y, float set_d_x, float set_d_y, float set_radius, float set_mass, BallColor set_color) {
+	Ball(uint16_t set_id, long double set_x, long double set_y, long double set_d_x, long double set_d_y, float set_radius, float set_mass, BallColor set_color, float initial_hitpoints) {
 		id = set_id;
 		x = set_x;
 		y = set_y;
@@ -76,7 +95,9 @@ struct Ball {
 		mass = set_mass;
 		color = set_color;
 		
-		health = 3;
+		max_health = initial_hitpoints;
+		health = max_health;
+
 		display = true;
 	};
 };
@@ -93,11 +114,15 @@ struct Scene {
 	
 	float total_energy;
 
-	Scene(uint16_t set_width, uint16_t set_height, uint16_t set_border_thickness, sf::Sound* set_crash_sound) {
+	bool have_health = false;
+	
+	Scene(uint16_t set_width, uint16_t set_height, uint16_t set_border_thickness, sf::Sound* set_crash_sound, bool set_have_health = false) {
 		width = set_width;
 		height = set_height;
 		border_thickness = set_border_thickness;
 		crash_sound = set_crash_sound;
+		have_health = set_have_health;
+		
 		total_energy = 0.f;
 	};
 };
