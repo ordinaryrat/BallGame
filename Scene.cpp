@@ -162,14 +162,16 @@ void Scene::advanceScene(float d_t) {
 					other_ball->collided_with.push_back(this_ball->id);
 					
 					if (have_health && this_ball->color != other_ball->color) {
-						float vel_1 = sf::Vector2f(this_ball->d_x, this_ball->d_y).length(); 
-						float vel_2 = sf::Vector2f(other_ball->d_x, other_ball->d_y).length();
+						float vel_1 = sf::Vector2f(this_ball->d_x/100.f, this_ball->d_y/100.f).length(); 
+						float vel_2 = sf::Vector2f(other_ball->d_x/100.f, other_ball->d_y/100.f).length();
+						float m_1 = this_ball->mass/100.f;
+						float m_2 = other_ball->mass/100.f;
 
-						float ball_1_j = (this_ball->mass * vel_1 * vel_1 + other_ball->mass * vel_2); 
-						float ball_2_j = (this_ball->mass * vel_1 + other_ball->mass * vel_2 * vel_2); 
+						float ball_1_j = (m_1 * m_1 * vel_1 * vel_1 + m_2 * vel_2); 
+						float ball_2_j = (m_1 * vel_1 + m_2 * m_2 * vel_2 * vel_2); 
 
-						this_ball->health -= ball_2_j/(10000 * this_ball->mass);
-						other_ball->health -= ball_1_j/(10000 * other_ball->mass);
+						this_ball->health -= ball_2_j;
+						other_ball->health -= ball_1_j;
 						
 						std::cout << "\nCollision" << std::endl; 
 						std::cout << 2.0 * (ball_2_j/(ball_1_j + other_ball->mass)) << std::endl; 

@@ -147,16 +147,18 @@ int main(int argc, char** argv) {
 	
 	float radius = 100.f;
 	float mass = radius*radius/100;
-	uint8_t count = 4;
+	uint8_t count = 2;
+	float speed_factor = 1.f;
 	for (uint8_t i = 0; i < count; i++) {
-		scene->balls.push_back(new Ball(i, (i + 1.0) * (WIDTH)/(count + 1.0) - radius, radius * 2.f + 100.f, (i - (count - 1)/2.0) * 200.0/std::pow(mass, 0.3), 1000/std::pow(mass, 0.3), radius, mass, DARK_GREEN, mass));
+		scene->balls.push_back(new Ball(i, (i + 1.0) * (WIDTH)/(count + 1.0) - radius, radius * 2.f + 100.f, (i - (count - 1)/2.0) * 200.0/std::pow(mass, 0.3)  * speed_factor, 1000/std::pow(mass, 0.3) * speed_factor, radius, mass, DARK_GREEN, mass));
 	}
 
-	radius = 65.f;
+	radius = 60.f;
 	mass = radius*radius/100; 
-	count = 10;
+	count = 6;
+	speed_factor = 1.6f;
 	for (uint8_t i = 0; i < count; i++) {
-		scene->balls.push_back(new Ball(i + 100, (i + 1.0) * (WIDTH)/(count + 1.0) - radius, HEIGHT - BORDER_THICKNESS - 100.f, (i - (count - 1)/2.0) * 200.0/std::pow(mass, 0.3), -1000/std::pow(mass, 0.3), radius, mass, RED, mass));
+		scene->balls.push_back(new Ball(i + 100, (i + 1.0) * (WIDTH)/(count + 1.0) - radius, HEIGHT - BORDER_THICKNESS - 100.f, (i - (count - 1)/2.0) * 200.0/std::pow(mass, 0.3) * speed_factor, -1000/std::pow(mass, 0.3) * speed_factor, radius, mass, RED, mass));
 	}
 
 	while (window.isOpen()) {
