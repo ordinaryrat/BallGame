@@ -162,23 +162,19 @@ void Scene::advanceScene(float d_t) {
 					other_ball->collided_with.push_back(this_ball->id);
 					
 					if (have_health && this_ball->color != other_ball->color) {
-						float vel_1 = sf::Vector2f(this_ball->d_x/100.f, this_ball->d_y/100.f).length(); 
-						float vel_2 = sf::Vector2f(other_ball->d_x/100.f, other_ball->d_y/100.f).length();
-						float m_1 = this_ball->mass/100.f;
-						float m_2 = other_ball->mass/100.f;
+						float vel_1 = sf::Vector2f(this_ball->d_x, this_ball->d_y).length(); 
+						float vel_2 = sf::Vector2f(other_ball->d_x, other_ball->d_y).length();
+						float m_1 = this_ball->mass * std::pow(this_ball->health/this_ball->max_health, 0.5);
+						float m_2 = other_ball->mass * std::pow(other_ball->health/other_ball->max_health, 0.5);
+						
+						float ball_1_factor = ((float)randint(850, 1150))/1000.f;
+						float ball_2_factor = ((float)randint(850, 1150))/1000.f;
 
-						float ball_1_j = (m_1 * m_1 * vel_1 * vel_1 + m_2 * vel_2); 
-						float ball_2_j = (m_1 * vel_1 + m_2 * m_2 * vel_2 * vel_2); 
+						float ball_1_j = ((m_1 * vel_1 + std::pow(m_2 * vel_2, 0.5))/100.f) * ball_1_factor; 
+						float ball_2_j = ((std::pow(m_1 * vel_1, 0.5) + m_2 * vel_2)/100.f) * ball_2_factor; 
 
 						this_ball->health -= ball_2_j;
 						other_ball->health -= ball_1_j;
-						
-						std::cout << "\nCollision" << std::endl; 
-						std::cout << 2.0 * (ball_2_j/(ball_1_j + other_ball->mass)) << std::endl; 
-						std::cout << 2.0 * (ball_1_j/(ball_2_j + other_ball->mass)) << std::endl; 
-						std::cout << this_ball->health << std::endl; 
-						std::cout << other_ball->health << std::endl; 
-						std::cout << "done" << std::endl; 
 					}
 
 					this_ball->d_x = this_ball_mov.x;
@@ -192,24 +188,6 @@ void Scene::advanceScene(float d_t) {
 				}
 			}
 		}
-		/*if (this_ball->y < 150 && this_ball->color == BLUE) {
-			//this_ball->health = 10;
-			this_ball->d_x *= 1.01f;
-			this_ball->d_y *= 1.01f;
-		}
-		if (this_ball->y > height - 150 && this_ball->color == RED) {
-			//this_ball->health = 10;
-			this_ball->d_x *= 1.01f;
-			this_ball->d_y *= 1.01f;
-		}
-		if (this_ball->y < 150 && this_ball->color == RED) {
-			this_ball->d_x *= 0.99f;
-			this_ball->d_y *= 0.99f;
-		}
-		if (this_ball->y > height - 150 && this_ball->color == BLUE) {
-			this_ball->d_x *= 0.99f;
-			this_ball->d_y *= 0.99f;
-		}*/
 		this_ball->x += this_ball->d_x * d_t;
 		this_ball->y += this_ball->d_y * d_t;
 

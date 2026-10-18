@@ -116,6 +116,10 @@ struct Scene {
 
 	bool have_health = false;
 	
+	int randint(int low, int high) {
+		return ((std::rand() + 1) % (high - low)) + low;
+	}
+	
 	Scene(uint16_t set_width, uint16_t set_height, uint16_t set_border_thickness, sf::Sound* set_crash_sound, bool set_have_health = false) {
 		width = set_width;
 		height = set_height;

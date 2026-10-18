@@ -98,10 +98,6 @@ std::string formatNumber(float number, uint8_t decimal_places = 3) {
 	return output_string;
 }
 
-int rand(int low, int high) {
-	return ((std::rand() + 1) % (high - low)) + low;
-}
-
 int main(int argc, char** argv) {
 	sf::RenderWindow window(sf::VideoMode({WIDTH, HEIGHT}), "Game");
 
@@ -145,20 +141,20 @@ int main(int argc, char** argv) {
 	
 	std::srand(std::time({}));
 	
-	float radius = 100.f;
+	float radius = 50.f;
 	float mass = radius*radius/100;
-	uint8_t count = 2;
-	float speed_factor = 1.f;
+	uint8_t count = 6;
+	float speed_factor = 0.6f;
 	for (uint8_t i = 0; i < count; i++) {
-		scene->balls.push_back(new Ball(i, (i + 1.0) * (WIDTH)/(count + 1.0) - radius, radius * 2.f + 100.f, (i - (count - 1)/2.0) * 200.0/std::pow(mass, 0.3)  * speed_factor, 1000/std::pow(mass, 0.3) * speed_factor, radius, mass, DARK_GREEN, mass));
+		scene->balls.push_back(new Ball(i, (i + 1.0) * (WIDTH)/(count + 1.0) - radius, radius * 2.f + 100.f, (i - (count - 1)/2.0) * 200.0/std::pow(mass, 0.3)  * speed_factor, 1000/std::pow(mass, 0.3) * speed_factor, radius, mass, RED, mass * 10));
 	}
 
-	radius = 60.f;
+	radius = 40.f;
 	mass = radius*radius/100; 
-	count = 6;
-	speed_factor = 1.6f;
+	count = 12;
+	speed_factor = 0.6f;
 	for (uint8_t i = 0; i < count; i++) {
-		scene->balls.push_back(new Ball(i + 100, (i + 1.0) * (WIDTH)/(count + 1.0) - radius, HEIGHT - BORDER_THICKNESS - 100.f, (i - (count - 1)/2.0) * 200.0/std::pow(mass, 0.3) * speed_factor, -1000/std::pow(mass, 0.3) * speed_factor, radius, mass, RED, mass));
+		scene->balls.push_back(new Ball(i + 100, (i + 1.0) * (WIDTH)/(count + 1.0) - radius, HEIGHT - BORDER_THICKNESS - 100.f, (i - (count - 1)/2.0) * 200.0/std::pow(mass, 0.3) * speed_factor, -1000/std::pow(mass, 0.3) * speed_factor, radius, mass, BLUE, mass * 10));
 	}
 
 	while (window.isOpen()) {
