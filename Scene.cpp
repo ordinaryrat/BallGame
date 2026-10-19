@@ -42,7 +42,7 @@ long double VectorD::dot(VectorD rhs) {
 	return x * rhs.x + y * rhs.y;
 }
 
-Collision Ball::collisionCheck(uint16_t width, uint16_t height, uint16_t border_thickness) {
+Collision Ball::collisionCheck(uint16_t width, uint16_t height, uint16_t border_thickness, bool soccer) {
 	// Check for wall collision
 	sf::Vector2f collision_pos = {0, 0};
 	if (x <= border_thickness)
@@ -53,6 +53,19 @@ Collision Ball::collisionCheck(uint16_t width, uint16_t height, uint16_t border_
 		collision_pos.y--;
 	if (y >= height - border_thickness)
 		collision_pos.y++;
+	if (soccer && color != SOCCER_BALL) {
+		if (y >= height/2.f) {
+			if (y <= height/2.f + 4.f + radius*2.f) {
+				collision_pos.y--;
+			}
+		}
+		else if (y <= height/2.f) {
+			if (y >= height/2.f - 12.f) {
+				collision_pos.y++;
+			}
+		}
+
+	}
 	if (collision_pos.x != 0 || collision_pos.y != 0) {
 		return Collision(collision_pos);
 	} else {
@@ -140,7 +153,7 @@ bool Scene::advanceScene(float d_t) {
 		
 		bool ball_collision = false;
 
-		Collision collision = this_ball->collisionCheck(width, height, border_thickness);
+		Collision collision = this_ball->collisionCheck(width, height, border_thickness, match_type == SOCCER);
 
 		if (collision.occured) {
 			if (this_ball->collision(collision)) {
@@ -202,15 +215,17 @@ bool Scene::advanceScene(float d_t) {
 		this_ball->y += this_ball->d_y * d_t;
 		
 		if (this_ball->color == SOCCER_BALL) {
-			if (this_ball->y > height - border_thickness - 100.0) {
-				end_result = true;	
-				bottom_score += 1;
-				last_winner = 2;
-			}
-			else if (this_ball->y < border_thickness + 100.0) {
-				end_result = true;	
-				top_score += 1;
-				last_winner = 1;
+			if (this_ball->x >= width/2.f - goal_width && this_ball->x <= width/2.f + goal_width) {
+				if (this_ball->y > height - border_thickness - 5.0) {
+					end_result = true;	
+					bottom_score += 1;
+					last_winner = 2;
+				}
+				else if (this_ball->y < border_thickness + 5.0) {
+					end_result = true;	
+					top_score += 1;
+					last_winner = 1;
+				}
 			}
 		}
 

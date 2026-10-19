@@ -85,7 +85,7 @@ struct Ball {
 	
 	std::vector<uint16_t> collided_with = {};
 
-	Collision collisionCheck(uint16_t width, uint16_t height, uint16_t border_thickness);
+	Collision collisionCheck(uint16_t width, uint16_t height, uint16_t border_thickness, bool soccer);
 	bool collisionCheck(Ball* other_ball);
 	bool collision(Collision collision);
 	VectorD twoDimCollision(Ball* other_ball);
@@ -125,19 +125,25 @@ struct Scene {
 	uint16_t bottom_score;
 	uint8_t last_winner;
 	
+	MatchType match_type;
+	
+	float goal_width;
+
 	bool have_health = false;
 
 	int randint(int low, int high) {
 		return ((std::rand() + 1) % (high - low)) + low;
 	}
 	
-	Scene(uint16_t set_width, uint16_t set_height, uint16_t set_border_thickness, sf::Sound* set_crash_sound, bool set_have_health = false) {
+	Scene(uint16_t set_width, uint16_t set_height, uint16_t set_border_thickness, sf::Sound* set_crash_sound, bool set_have_health, MatchType set_match_type, float set_goal_width) {
 		width = set_width;
 		height = set_height;
 		border_thickness = set_border_thickness;
 		crash_sound = set_crash_sound;
 		have_health = set_have_health;
-		
+		match_type = set_match_type;
+		goal_width = set_goal_width;
+
 		top_score = 0;
 		bottom_score = 0;
 		last_winner = 0;

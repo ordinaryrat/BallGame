@@ -92,6 +92,7 @@ BallColor ball_1_color = PINK; // BOTTOM
 uint8_t ball_1_count = 3;
 
 const MatchType MATCH_TYPE = SOCCER;
+float GOAL_WIDTH = 300.f;
 
 // --- END OF CONFIGURATION ---
 
@@ -131,6 +132,8 @@ sf::SoundBuffer crash_sound_buffer("media/crash.wav");
 sf::Sound crash_sound(crash_sound_buffer);
 
 sf::Font courier("media/Courier.ttf");
+
+sf::Texture soccer_ball_texture("media/soccerball.png");
 
 sf::Clock delta_clock;
 
@@ -234,13 +237,13 @@ void resetScene(Scene* scene) {
 				uint8_t i = (scene->top_score - 1) % ball_1_count;
 				scene->balls.push_back(new Ball(200, 
 				(i + 1.0) * (WIDTH - total_border*2.f)/(ball_1_count + 1.0) - 50.f + total_border, 
-				ball_1_radius * 2.f + total_border + 100.f + ball_1_radius*2.f + 30.f, 
+				ball_1_radius * 2.f + total_border + 100.f + ball_1_radius*2.f + 40.f, 
 				0.0, 0.0, 50.f, 25.f, SOCCER_BALL, 1));
 			} else if (scene->last_winner == 2) {
 				uint8_t i = (scene->bottom_score - 1) % ball_2_count;
 				scene->balls.push_back(new Ball(200, 
 				(i + 1.0) * (WIDTH - total_border*2.f)/(ball_2_count + 1.0) - 50.f + total_border, 
-				HEIGHT - total_border - 100.f - ball_2_radius*2.f - 30.f, 
+				HEIGHT - total_border - 100.f - ball_2_radius*2.f - 40.f, 
 				0.0, 0.0, 50.f, 25.f, SOCCER_BALL, 1));
 			}
 			break;
@@ -260,6 +263,11 @@ int main(int argc, char** argv) {
 	float current_time_progress = 0.f;
 
 	sf::CircleShape ball(5.f);
+	
+	sf::CircleShape soccer_ball(50.f);
+	soccer_ball_texture.setSmooth(true);
+	soccer_ball.setTexture(&soccer_ball_texture);
+	sf::RectangleShape goal({GOAL_WIDTH * 2.f, BORDER_THICKNESS});
 
 	sf::RectangleShape border({WIDTH - total_border*2, HEIGHT - total_border*2});
 	border.setFillColor(sf::Color(0, 0, 0, 0));
@@ -273,6 +281,8 @@ int main(int argc, char** argv) {
 	health_bar.setOutlineThickness(3);
 	
 	sf::RectangleShape filled_in_health_bar({10, 10});
+
+	sf::RectangleShape line_part({14, 8});
 	
 	sf::Text health_bar_amount(courier, "0", 18);
 	health_bar_amount.setStyle(sf::Text::Bold);
@@ -294,12 +304,12 @@ int main(int argc, char** argv) {
 
 	//sf::Sprite blue_controlled_area(blue_controlled_area_text);
 
-	Scene* scene = new Scene(WIDTH, HEIGHT, total_border, &crash_sound, HEALTH);
+	Scene* scene = new Scene(WIDTH, HEIGHT, total_border, &crash_sound, HEALTH, MATCH_TYPE, GOAL_WIDTH);
 	
 	std::srand(std::time({}));
 	
 	resetScene(scene);
-	
+
 	while (window.isOpen()) {
 		while (const std::optional event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>()) {
@@ -309,24 +319,47 @@ int main(int argc, char** argv) {
 		}
 
 		window.clear();
+		
+		/*if (this_ball->color == BLUE)
+			ball.setFillColor({0, 0, (uint8_t)(105.5 + 50 * (this_ball->health))});	
+		if (this_ball->color == RED)
+			ball.setFillColor({(uint8_t)(105.5 + 50 * (this_ball->health)), 0, 0});	
+		*/
       	
 		window.draw(border);
+		
+		if (MATCH_TYPE == SOCCER) {
+			line_part.setFillColor(ball_colors[ball_2_color]);
+			goal.setFillColor(ball_colors[ball_2_color]);
+			for (float x = total_border; x < WIDTH - total_border; x += 40.f) {
+				line_part.setPosition({x, HEIGHT/2.f - 8.f - 4.f});
+				window.draw(line_part);
+			}
+			goal.setPosition({WIDTH/2.f - GOAL_WIDTH, total_border - BORDER_THICKNESS});
+			window.draw(goal);
+			
+			line_part.setFillColor(ball_colors[ball_1_color]);
+			goal.setFillColor(ball_colors[ball_1_color]);
+			for (float x = total_border; x < WIDTH - total_border; x += 40.f) {
+				line_part.setPosition({x, HEIGHT/2.f + 8.f - 4.f});
+				window.draw(line_part);
+			}
+			goal.setPosition({WIDTH/2.f - GOAL_WIDTH, HEIGHT - total_border});
+			window.draw(goal);
+		}
+
 	   	for (Ball* this_ball : scene->balls) {
 			if (!this_ball->display)
 				continue;
-			ball.setPosition({(float)this_ball->x, (float)(HEIGHT - this_ball->y)});
-			ball.setRadius(this_ball->radius);
-			/*if (this_ball->color == BLUE)
-				ball.setFillColor({0, 0, (uint8_t)(105.5 + 50 * (this_ball->health))});	
-			if (this_ball->color == RED)
-				ball.setFillColor({(uint8_t)(105.5 + 50 * (this_ball->health)), 0, 0});	
-			*/
 			if (this_ball->color == SOCCER_BALL) {
-				ball.setFillColor({255, 255, 255});
+				soccer_ball.setPosition({(float)this_ball->x, (float)(HEIGHT - this_ball->y)});
+				window.draw(soccer_ball);
 			} else {
+				ball.setPosition({(float)this_ball->x, (float)(HEIGHT - this_ball->y)});
+				ball.setRadius(this_ball->radius);
 				ball.setFillColor(ball_colors[this_ball->color]);
+				window.draw(ball);
 			}
-			window.draw(ball);
 
 			if (HEALTH) {
 				float health_bar_width = this_ball->radius*(1.5f);
