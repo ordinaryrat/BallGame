@@ -102,10 +102,11 @@ VectorD Ball::twoDimCollision(Ball* other_ball) {
 	
 	VectorD end_vel = position_offset*(mass_ratio)*(velocity_ratio_n/velocity_ratio_d)*-1 + this_vel;
 	
-/*	std::cout << "--- Collision Info ---\nMass: " << mass << "\nThis Pos: " << this_pos.x << ", " << this_pos.y << "\nOther Pos: " << other_pos.x << ", " << other_pos.y << "\nThis Vel: " << this_vel.x << ", " << this_vel.y << "\nOther Vel: " << other_vel.x << ", " << other_vel.y << "\nNew vel: " << end_vel.x << ", " << end_vel.y << "\n\n" << std::endl;
+	/*
+	std::cout << "--- Collision Info ---\nMass: " << mass << "\nThis Pos: " << this_pos.x << ", " << this_pos.y << "\nOther Pos: " << other_pos.x << ", " << other_pos.y << "\nThis Vel: " << this_vel.x << ", " << this_vel.y << "\nOther Vel: " << other_vel.x << ", " << other_vel.y << "\nNew vel: " << end_vel.x << ", " << end_vel.y << "\n\n" << std::endl;
 	std::cout << "Other data:\nMass Ratio: " << mass_ratio << "\nVel Ratio N: " << velocity_ratio_n << "\nVel Ratio D: " << velocity_ratio_d << "\nPosition Offset: " << position_offset.x << ", " << position_offset.y << std::endl;
 	std::cout << "Options: " << ((end_vel.normalized() + this_pos) - other_pos).length() << " > " << ((this_vel.normalized() + this_pos) - other_pos).length() << std::endl;
-	*/
+	*/	
 	
 	// Need to treat these two possiblities because they cause errors for normalization.
 	if (end_vel.length() == 0.f) { // Should never really happen anyways.
@@ -115,7 +116,7 @@ VectorD Ball::twoDimCollision(Ball* other_ball) {
 		return end_vel;
 	}
 	if (((end_vel.normalized() + this_pos) - other_pos).length()
-		> ((this_vel.normalized() + this_pos) - other_pos).length()) {
+		>= ((this_vel.normalized() + this_pos) - other_pos).length()) {
 		//std::cout << "Using new velocity" << std::endl;
 		return end_vel;
 	} else {
@@ -124,7 +125,9 @@ VectorD Ball::twoDimCollision(Ball* other_ball) {
 	}
 }
 
-void Scene::advanceScene(float d_t) {
+bool Scene::advanceScene(float d_t) {
+	bool end_result = false;
+
 	total_energy = 0.f;
 	for (uint16_t i = 0; i < balls.size(); i++) {
 		balls[i]->collided_with = {};
@@ -157,6 +160,7 @@ void Scene::advanceScene(float d_t) {
 				ball_collision = this_ball->collisionCheck(other_ball);
 				
 				if (ball_collision) {
+					// std::cout << "Collision between: " << this_ball->id << " and " << other_ball->id << std::endl;
 					VectorD this_ball_mov = this_ball->twoDimCollision(other_ball);
 					VectorD other_ball_mov = other_ball->twoDimCollision(this_ball);
 					
@@ -186,16 +190,32 @@ void Scene::advanceScene(float d_t) {
 					
 					other_ball->d_x = other_ball_mov.x;
 					other_ball->d_y = other_ball_mov.y;
-	
-					this_ball->display = !(this_ball->health <= 0); 
-					other_ball->display = !(other_ball->health <= 0); 
+					
+					if (have_health) {
+						this_ball->display = !(this_ball->health <= 0); 
+						other_ball->display = !(other_ball->health <= 0); 
+					}
 				}
 			}
 		}
 		this_ball->x += this_ball->d_x * d_t;
 		this_ball->y += this_ball->d_y * d_t;
+		
+		if (this_ball->color == SOCCER_BALL) {
+			if (this_ball->y > height - border_thickness - 100.0) {
+				end_result = true;	
+				bottom_score += 1;
+				last_winner = 2;
+			}
+			else if (this_ball->y < border_thickness + 100.0) {
+				end_result = true;	
+				top_score += 1;
+				last_winner = 1;
+			}
+		}
 
 		total_energy += (0.5f)*(this_ball->mass)*((this_ball->d_x * this_ball->d_x)+(this_ball->d_y * this_ball->d_y));
 	}
+	return end_result;
 };
 

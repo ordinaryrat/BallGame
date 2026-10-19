@@ -7,6 +7,12 @@
 #include <map>
 #include <vector>
 
+enum MatchType {
+	DUEL,
+	SOCCER,
+	BAR,
+};
+
 enum BallColor {
 	RED,
 	GREEN,
@@ -18,6 +24,7 @@ enum BallColor {
 	PINK,
 
 	DARK_GREEN,
+	SOCCER_BALL,
 };
 
 enum CollisionType {
@@ -105,7 +112,7 @@ struct Ball {
 struct Scene {
 	std::vector<Ball*> balls;
 
-	void advanceScene(float d_t);
+	bool advanceScene(float d_t);
 	
 	uint16_t width;
 	uint16_t height;
@@ -113,9 +120,13 @@ struct Scene {
 	sf::Sound* crash_sound;
 	
 	float total_energy;
-
-	bool have_health = false;
 	
+	uint16_t top_score;
+	uint16_t bottom_score;
+	uint8_t last_winner;
+	
+	bool have_health = false;
+
 	int randint(int low, int high) {
 		return ((std::rand() + 1) % (high - low)) + low;
 	}
@@ -127,6 +138,10 @@ struct Scene {
 		crash_sound = set_crash_sound;
 		have_health = set_have_health;
 		
+		top_score = 0;
+		bottom_score = 0;
+		last_winner = 0;
+
 		total_energy = 0.f;
 	};
 };

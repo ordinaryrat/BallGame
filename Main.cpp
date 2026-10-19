@@ -85,11 +85,13 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
  * ORANGE: 1
 */
 
-BallColor ball_2_color = RED; // TOP
-uint8_t ball_2_count = 5;
+BallColor ball_2_color = GREEN; // TOP
+uint8_t ball_2_count = 2;
 
 BallColor ball_1_color = PINK; // BOTTOM
 uint8_t ball_1_count = 3;
+
+const MatchType MATCH_TYPE = SOCCER;
 
 // --- END OF CONFIGURATION ---
 
@@ -99,14 +101,14 @@ const uint16_t BORDER_THICKNESS = 8;
 
 const uint16_t PADDING = 95;
 
-const bool HEALTH = true;
+bool HEALTH = false;
 
 const float d_t = 1.f/60.f;
 
-const float first_delay_time = 4.f;
+const float first_delay_time = 0.f;
 bool first_delay = true;
 
-const float second_delay_time = 1.f;
+const float second_delay_time = 0.f;
 bool second_delay = true;
 
 
@@ -184,24 +186,74 @@ std::string formatNumber(float number, uint8_t decimal_places = 3) {
 	
 	return output_string;
 }
+	
+const uint16_t total_border = BORDER_THICKNESS + PADDING;
+
+float ball_1_radius = 0;
+float ball_2_radius = 0;
+
+float ball_1_speed_factor = 0;
+float ball_2_speed_factor = 0;
+
+float ball_1_mass = 0;
+float ball_2_mass = 0;
+
+float ball_1_health = 0;
+float ball_2_health = 0;
+
+
+void resetScene(Scene* scene) {
+	scene->balls = {};
+
+	for (uint8_t i = 0; i < ball_1_count; i++) {
+		scene->balls.push_back(new Ball(i + 1, 
+		(i + 1.0) * (WIDTH - total_border*2.f)/(ball_1_count + 1.0) - ball_1_radius + total_border, 
+		ball_1_radius * 2.f + total_border + 100.f, 
+		(i - (ball_1_count - 1)/2.0) * 200.0/std::pow(ball_1_mass, 0.3) * ball_1_speed_factor, 1000/std::pow(ball_1_mass, 0.3) * ball_1_speed_factor, ball_1_radius, ball_1_mass, ball_1_color, ball_1_health));
+	}
+
+	for (uint8_t i = 0; i < ball_2_count; i++) {
+		scene->balls.push_back(new Ball(i + 100, 
+		(i + 1.0) * (WIDTH - total_border*2.f)/(ball_2_count + 1.0) - ball_2_radius + total_border, 
+		HEIGHT - total_border - 100.f, 
+		(i - (ball_2_count - 1)/2.0) * 200.0/std::pow(ball_2_mass, 0.3) * ball_2_speed_factor, -1000/std::pow(ball_2_mass, 0.3) * ball_2_speed_factor, ball_2_radius, ball_2_mass, ball_2_color, ball_2_health));
+	}
+			
+	switch (MATCH_TYPE) {
+		case (DUEL): {
+			HEALTH = true;
+			break;
+		}
+		case (SOCCER): {
+			if (scene->last_winner == 0) {
+				scene->balls.push_back(new Ball(200, 
+				WIDTH/2.f - 50.f, 
+				HEIGHT/2.f - 50.f, 
+				0.0, 0.0, 50.f, 25.f, SOCCER_BALL, 1));
+			} else if (scene->last_winner == 1) {
+				uint8_t i = (scene->top_score - 1) % ball_1_count;
+				scene->balls.push_back(new Ball(200, 
+				(i + 1.0) * (WIDTH - total_border*2.f)/(ball_1_count + 1.0) - 50.f + total_border, 
+				ball_1_radius * 2.f + total_border + 100.f + ball_1_radius*2.f + 30.f, 
+				0.0, 0.0, 50.f, 25.f, SOCCER_BALL, 1));
+			} else if (scene->last_winner == 2) {
+				uint8_t i = (scene->bottom_score - 1) % ball_2_count;
+				scene->balls.push_back(new Ball(200, 
+				(i + 1.0) * (WIDTH - total_border*2.f)/(ball_2_count + 1.0) - 50.f + total_border, 
+				HEIGHT - total_border - 100.f - ball_2_radius*2.f - 30.f, 
+				0.0, 0.0, 50.f, 25.f, SOCCER_BALL, 1));
+			}
+			break;
+		}
+		case (BAR): {
+			break;
+		}
+	}
+}
 
 int main(int argc, char** argv) {
-	float ball_1_radius = 0;
-	float ball_2_radius = 0;
-	
-	float ball_1_speed_factor = 0;
-	float ball_2_speed_factor = 0;
-	
-	float ball_1_mass = 0;
-	float ball_2_mass = 0;
-	
-	float ball_1_health = 0;
-	float ball_2_health = 0;
-
 	getBallValues(ball_1_color, &ball_1_radius, &ball_1_speed_factor, &ball_1_mass, &ball_1_health);
 	getBallValues(ball_2_color, &ball_2_radius, &ball_2_speed_factor, &ball_2_mass, &ball_2_health);
-	
-	const uint16_t total_border = BORDER_THICKNESS + PADDING;
 
 	sf::RenderWindow window(sf::VideoMode({WIDTH, HEIGHT}), "Game");
 
@@ -242,24 +294,12 @@ int main(int argc, char** argv) {
 
 	//sf::Sprite blue_controlled_area(blue_controlled_area_text);
 
-	Scene* scene = new Scene(WIDTH, HEIGHT, total_border, &crash_sound, true);
+	Scene* scene = new Scene(WIDTH, HEIGHT, total_border, &crash_sound, HEALTH);
 	
 	std::srand(std::time({}));
-
-	for (uint8_t i = 0; i < ball_1_count; i++) {
-		scene->balls.push_back(new Ball(i, 
-		(i + 1.0) * (WIDTH - total_border*2.f)/(ball_1_count + 1.0) - ball_1_radius + total_border, 
-		ball_1_radius * 2.f + total_border + 100.f, 
-		(i - (ball_1_count - 1)/2.0) * 200.0/std::pow(ball_1_mass, 0.3) * ball_1_speed_factor, 1000/std::pow(ball_1_mass, 0.3) * ball_1_speed_factor, ball_1_radius, ball_1_mass, ball_1_color, ball_1_health));
-	}
-
-	for (uint8_t i = 0; i < ball_2_count; i++) {
-		scene->balls.push_back(new Ball(i + 100, 
-		(i + 1.0) * (WIDTH - total_border*2.f)/(ball_2_count + 1.0) - ball_2_radius + total_border, 
-		HEIGHT - total_border - 100.f, 
-		(i - (ball_2_count - 1)/2.0) * 200.0/std::pow(ball_2_mass, 0.3) * ball_2_speed_factor, -1000/std::pow(ball_2_mass, 0.3) * ball_2_speed_factor, ball_2_radius, ball_2_mass, ball_2_color, ball_2_health));
-	}
-
+	
+	resetScene(scene);
+	
 	while (window.isOpen()) {
 		while (const std::optional event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>()) {
@@ -281,7 +321,11 @@ int main(int argc, char** argv) {
 			if (this_ball->color == RED)
 				ball.setFillColor({(uint8_t)(105.5 + 50 * (this_ball->health)), 0, 0});	
 			*/
-			ball.setFillColor(ball_colors[this_ball->color]);
+			if (this_ball->color == SOCCER_BALL) {
+				ball.setFillColor({255, 255, 255});
+			} else {
+				ball.setFillColor(ball_colors[this_ball->color]);
+			}
 			window.draw(ball);
 
 			if (HEALTH) {
@@ -325,7 +369,9 @@ int main(int argc, char** argv) {
 			}
 		} else {
 			if (current_time_progress > d_t) {
-				scene->advanceScene(current_time_progress);
+				if (scene->advanceScene(current_time_progress)) {
+					resetScene(scene);
+				}
 				current_time_progress = 0.f;
 			}
 		}
