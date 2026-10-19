@@ -8,19 +8,106 @@
 
 #include <ctime>
 
+#include <unistd.h>
+
 #include "Scene.h"
 
-sf::Font font("media/Courier.ttf");
+float max(float num1, float num2) {
+	if (num1 > num2)
+		return num1;
+	else
+		return num2;
+}
+float min(float num1, float num2) {
+	if (num1 < num2)
+		return num1;
+	else
+		return num2;
+}
+
+// --- CONFIGURATION ---
+
+void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_factor, float* ball_mass, float* ball_health) {
+	switch (ball_color) {
+		case RED: 
+			*ball_radius = 50.f;	
+			*ball_speed_factor = 0.7f;	
+			break;
+		case PINK: 
+			*ball_radius = 55.f;	
+			*ball_speed_factor = 1.7f;	
+			break;
+		case BLUE: 
+			*ball_radius = 35.f;	
+			*ball_speed_factor = 1.f;	
+			break;
+		case GREEN: 
+			*ball_radius = 75.f;	
+			*ball_speed_factor = 0.3f;	
+			break;
+		case YELLOW: 
+			*ball_radius = 30.f;	
+			*ball_speed_factor = 1.3f;	
+			break;
+		case DARK_GREEN: 
+			*ball_radius = 135.f;	
+			*ball_speed_factor = 0.1f;	
+			break;
+		case ORANGE: 
+			*ball_radius = 110.f;	
+			*ball_speed_factor = 0.6f;	
+			break;
+	}
+
+	*(ball_mass) = *(ball_radius)*(*ball_radius)/100;
+	uint8_t s = 0;
+	
+	while (true) {
+		float val = min(*ball_mass - (30.f * s), 30);
+		if (val < 0) {
+			break;
+		}
+		std::cout << "Ball" << std::endl;
+		std::cout << val << std::endl;
+		std::cout << *ball_health << std::endl;
+		*ball_health += val * (14 - s*2.f);
+		s++;
+	}
+}
+
+/* Normal Amounts:
+ * RED: 5
+ * PINK: 3 
+ * BLUE: 10 
+ * GREEN: 2
+ * YELLOW: 12
+ * DARK_GREEN: 1
+ * ORANGE: 1
+*/
+
+BallColor ball_2_color = RED; // TOP
+uint8_t ball_2_count = 5;
+
+BallColor ball_1_color = PINK; // BOTTOM
+uint8_t ball_1_count = 3;
+
+// --- END OF CONFIGURATION ---
 
 const uint16_t WIDTH = 108 * 10;
 const uint16_t HEIGHT = 192 * 10;
-const uint16_t BORDER_THICKNESS = 3;
+const uint16_t BORDER_THICKNESS = 8;
+
+const uint16_t PADDING = 95;
+
 const bool HEALTH = true;
 
 const float d_t = 1.f/60.f;
 
-const float first_wait_time = 2.f;
-bool first_wait = true;
+const float first_delay_time = 4.f;
+bool first_delay = true;
+
+const float second_delay_time = 1.f;
+bool second_delay = true;
 
 
 std::map<BallColor, sf::Color> ball_colors = {
@@ -32,7 +119,7 @@ std::map<BallColor, sf::Color> ball_colors = {
 	{YELLOW, sf::Color(255, 255, 0)},
 	{WHITE, sf::Color(255, 255, 255)},
 	{PINK, sf::Color(255, 100, 235)},
-	{DARK_GREEN, sf::Color(0, 155, 0)},
+	{DARK_GREEN, sf::Color(0, 75, 0)},
 };
 
 
@@ -99,17 +186,34 @@ std::string formatNumber(float number, uint8_t decimal_places = 3) {
 }
 
 int main(int argc, char** argv) {
+	float ball_1_radius = 0;
+	float ball_2_radius = 0;
+	
+	float ball_1_speed_factor = 0;
+	float ball_2_speed_factor = 0;
+	
+	float ball_1_mass = 0;
+	float ball_2_mass = 0;
+	
+	float ball_1_health = 0;
+	float ball_2_health = 0;
+
+	getBallValues(ball_1_color, &ball_1_radius, &ball_1_speed_factor, &ball_1_mass, &ball_1_health);
+	getBallValues(ball_2_color, &ball_2_radius, &ball_2_speed_factor, &ball_2_mass, &ball_2_health);
+	
+	const uint16_t total_border = BORDER_THICKNESS + PADDING;
+
 	sf::RenderWindow window(sf::VideoMode({WIDTH, HEIGHT}), "Game");
 
 	float current_time_progress = 0.f;
 
 	sf::CircleShape ball(5.f);
 
-	sf::RectangleShape border({WIDTH - BORDER_THICKNESS*2, HEIGHT - BORDER_THICKNESS*2});
+	sf::RectangleShape border({WIDTH - total_border*2, HEIGHT - total_border*2});
 	border.setFillColor(sf::Color(0, 0, 0, 0));
 	border.setOutlineColor({255, 255, 255});
 	border.setOutlineThickness(BORDER_THICKNESS);
-	border.setPosition({BORDER_THICKNESS, BORDER_THICKNESS});
+	border.setPosition({total_border, total_border});
 	
 	sf::RectangleShape health_bar({10, 10});
 	health_bar.setFillColor(sf::Color(0, 0, 0, 255));
@@ -122,39 +226,38 @@ int main(int argc, char** argv) {
 	health_bar_amount.setStyle(sf::Text::Bold);
 
 	sf::Text total_energy_text(courier, "0", 20);
+	sf::Text timer_text(courier, "1", 80);
 
-	std::vector<uint8_t>* red_gradient = (generateGradient(WIDTH - BORDER_THICKNESS * 2, 150, {255, 0, 0, 200}, {0, 0, 0, 0}));
+	std::vector<uint8_t>* red_gradient = (generateGradient(WIDTH - total_border * 2, 150, {255, 0, 0, 200}, {0, 0, 0, 0}));
 	
-	sf::Texture red_controlled_area_text({WIDTH - BORDER_THICKNESS * 2, 150});
+	sf::Texture red_controlled_area_text({WIDTH - total_border * 2, 150});
 	red_controlled_area_text.update(red_gradient->data());
 	
 	//sf::Sprite red_controlled_area(red_controlled_area_text);
 	
-	std::vector<uint8_t>* blue_gradient = (generateGradient(WIDTH - BORDER_THICKNESS * 2, 150, {0, 0, 0, 0}, {0, 0, 255, 200}));
+	std::vector<uint8_t>* blue_gradient = (generateGradient(WIDTH - total_border * 2, 150, {0, 0, 0, 0}, {0, 0, 255, 200}));
 	
-	sf::Texture blue_controlled_area_text({WIDTH - BORDER_THICKNESS * 2, 150});
+	sf::Texture blue_controlled_area_text({WIDTH - total_border * 2, 150});
 	blue_controlled_area_text.update(blue_gradient->data());
 
 	//sf::Sprite blue_controlled_area(blue_controlled_area_text);
 
-	Scene* scene = new Scene(WIDTH, HEIGHT, BORDER_THICKNESS, &crash_sound, true);
+	Scene* scene = new Scene(WIDTH, HEIGHT, total_border, &crash_sound, true);
 	
 	std::srand(std::time({}));
-	
-	float radius = 50.f;
-	float mass = radius*radius/100;
-	uint8_t count = 6;
-	float speed_factor = 0.6f;
-	for (uint8_t i = 0; i < count; i++) {
-		scene->balls.push_back(new Ball(i, (i + 1.0) * (WIDTH)/(count + 1.0) - radius, radius * 2.f + 100.f, (i - (count - 1)/2.0) * 200.0/std::pow(mass, 0.3)  * speed_factor, 1000/std::pow(mass, 0.3) * speed_factor, radius, mass, RED, mass * 10));
+
+	for (uint8_t i = 0; i < ball_1_count; i++) {
+		scene->balls.push_back(new Ball(i, 
+		(i + 1.0) * (WIDTH - total_border*2.f)/(ball_1_count + 1.0) - ball_1_radius + total_border, 
+		ball_1_radius * 2.f + total_border + 100.f, 
+		(i - (ball_1_count - 1)/2.0) * 200.0/std::pow(ball_1_mass, 0.3) * ball_1_speed_factor, 1000/std::pow(ball_1_mass, 0.3) * ball_1_speed_factor, ball_1_radius, ball_1_mass, ball_1_color, ball_1_health));
 	}
 
-	radius = 40.f;
-	mass = radius*radius/100; 
-	count = 12;
-	speed_factor = 0.6f;
-	for (uint8_t i = 0; i < count; i++) {
-		scene->balls.push_back(new Ball(i + 100, (i + 1.0) * (WIDTH)/(count + 1.0) - radius, HEIGHT - BORDER_THICKNESS - 100.f, (i - (count - 1)/2.0) * 200.0/std::pow(mass, 0.3) * speed_factor, -1000/std::pow(mass, 0.3) * speed_factor, radius, mass, BLUE, mass * 10));
+	for (uint8_t i = 0; i < ball_2_count; i++) {
+		scene->balls.push_back(new Ball(i + 100, 
+		(i + 1.0) * (WIDTH - total_border*2.f)/(ball_2_count + 1.0) - ball_2_radius + total_border, 
+		HEIGHT - total_border - 100.f, 
+		(i - (ball_2_count - 1)/2.0) * 200.0/std::pow(ball_2_mass, 0.3) * ball_2_speed_factor, -1000/std::pow(ball_2_mass, 0.3) * ball_2_speed_factor, ball_2_radius, ball_2_mass, ball_2_color, ball_2_health));
 	}
 
 	while (window.isOpen()) {
@@ -205,10 +308,20 @@ int main(int argc, char** argv) {
 		sf::Time dt = delta_clock.restart();
 		
 		current_time_progress += dt.asSeconds();
-		if (first_wait) {
-			if (current_time_progress > first_wait_time) {
-				first_wait = false;
+		if (first_delay) {
+			if (current_time_progress > first_delay_time) {
+				first_delay = false;
 				current_time_progress = 0.f;
+			}
+		} else if (second_delay) {
+			if (current_time_progress > second_delay_time) {
+				second_delay = false;
+				current_time_progress = 0.f;
+			} else {
+				//timer_text.setString(std::to_string(second_delay_time - current_time_progress));
+				//sf::FloatRect temp_text_rect = timer_text.getGlobalBounds();
+				//timer_text.setPosition({WIDTH/2.f - temp_text_rect.size.x/2.f, HEIGHT/2.f - temp_text_rect.size.y/2.f});
+				//window.draw(timer_text);
 			}
 		} else {
 			if (current_time_progress > d_t) {
@@ -217,14 +330,14 @@ int main(int argc, char** argv) {
 			}
 		}
 		
-		total_energy_text.setPosition({10, HEIGHT - 30});
+		total_energy_text.setPosition({10 + total_border, HEIGHT - (30 + total_border)});
 		total_energy_text.setString("Total Kinetic Energy (1 pixel = 1 m): " + formatNumber(scene->total_energy, 1) + "J");
 		window.draw(total_energy_text);
 		
-		//red_controlled_area.setPosition({BORDER_THICKNESS, BORDER_THICKNESS});
+		//red_controlled_area.setPosition({total_border, total_border});
 		//window.draw(red_controlled_area);
 		
-		//blue_controlled_area.setPosition({BORDER_THICKNESS, HEIGHT - BORDER_THICKNESS - 150});
+		//blue_controlled_area.setPosition({total_border, HEIGHT - total_border - 150});
 		//window.draw(blue_controlled_area);
 
 		window.display();

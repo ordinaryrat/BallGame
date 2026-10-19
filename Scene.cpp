@@ -134,12 +134,16 @@ void Scene::advanceScene(float d_t) {
 		Ball* this_ball = balls[i];
 		if (!this_ball->display)
 			continue;
+		
+		bool ball_collision = false;
 
 		Collision collision = this_ball->collisionCheck(width, height, border_thickness);
 
 		if (collision.occured) {
-			if (this_ball->collision(collision))
+			if (this_ball->collision(collision)) {
 				crash_sound->play();
+				ball_collision = true;
+			}
 		} else {
 			for (uint16_t s = 0; s < balls.size(); s++) {
 				Ball* other_ball = balls[s];
@@ -150,7 +154,7 @@ void Scene::advanceScene(float d_t) {
 				if (std::find(this_ball->collided_with.begin(), this_ball->collided_with.end(), other_ball->id) != this_ball->collided_with.end())
 					continue;
 
-				bool ball_collision = this_ball->collisionCheck(other_ball);
+				ball_collision = this_ball->collisionCheck(other_ball);
 				
 				if (ball_collision) {
 					VectorD this_ball_mov = this_ball->twoDimCollision(other_ball);
@@ -164,11 +168,11 @@ void Scene::advanceScene(float d_t) {
 					if (have_health && this_ball->color != other_ball->color) {
 						float vel_1 = sf::Vector2f(this_ball->d_x, this_ball->d_y).length(); 
 						float vel_2 = sf::Vector2f(other_ball->d_x, other_ball->d_y).length();
-						float m_1 = this_ball->mass * std::pow(this_ball->health/this_ball->max_health, 0.5);
-						float m_2 = other_ball->mass * std::pow(other_ball->health/other_ball->max_health, 0.5);
+						float m_1 = this_ball->mass * std::pow(this_ball->health/this_ball->max_health, 0.25);
+						float m_2 = other_ball->mass * std::pow(other_ball->health/other_ball->max_health, 0.25);
 						
-						float ball_1_factor = ((float)randint(850, 1150))/1000.f;
-						float ball_2_factor = ((float)randint(850, 1150))/1000.f;
+						float ball_1_factor = ((float)randint(800, 1100))/1000.f;
+						float ball_2_factor = ((float)randint(800, 1100))/1000.f;
 
 						float ball_1_j = ((m_1 * vel_1 + std::pow(m_2 * vel_2, 0.5))/100.f) * ball_1_factor; 
 						float ball_2_j = ((std::pow(m_1 * vel_1, 0.5) + m_2 * vel_2)/100.f) * ball_2_factor; 
