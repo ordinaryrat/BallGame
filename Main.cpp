@@ -30,16 +30,18 @@ float min(float num1, float num2) {
 void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_factor, float* ball_mass, float* ball_health) {
 	switch (ball_color) {
 		case RED: 
+			// Normally 50 and 0.7
 			*ball_radius = 50.f;	
-			*ball_speed_factor = 0.7f;	
+			*ball_speed_factor = 1.35f;	
 			break;
 		case PINK: 
 			*ball_radius = 55.f;	
 			*ball_speed_factor = 1.7f;	
 			break;
-		case BLUE: 
-			*ball_radius = 35.f;	
-			*ball_speed_factor = 1.f;	
+		case BLUE:
+			// Normally 35 and 1
+			*ball_radius = 40.f;	
+			*ball_speed_factor = 1.5f;	
 			break;
 		case GREEN: 
 			*ball_radius = 75.f;	
@@ -67,9 +69,6 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
 		if (val < 0) {
 			break;
 		}
-		std::cout << "Ball" << std::endl;
-		std::cout << val << std::endl;
-		std::cout << *ball_health << std::endl;
 		*ball_health += val * (14 - s*2.f);
 		s++;
 	}
@@ -85,16 +84,31 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
  * ORANGE: 1
 */
 
-BallColor ball_2_color = GREEN; // TOP
-uint8_t ball_2_count = 2;
+BallColor ball_2_color = BLUE; // TOP
+uint8_t ball_2_count = 3;
 
-BallColor ball_1_color = PINK; // BOTTOM
+BallColor ball_1_color = RED; // BOTTOM
 uint8_t ball_1_count = 3;
 
+// SOCCER
 const MatchType MATCH_TYPE = SOCCER;
-float GOAL_WIDTH = 300.f;
+float GOAL_WIDTH = 150.f;
+float SOCCER_BALL_MASS = 6.f;
 
 // --- END OF CONFIGURATION ---
+
+std::map<BallColor, std::string> color_strings = {
+	{RED, "Red"},
+	{GREEN, "Green"},
+	{BLUE, "Blue"},
+	{PURPLE, "Purple"},
+	{ORANGE, "Orange"}, 
+	{YELLOW, "Yellow"},
+	{WHITE, "White"},
+	{PINK, "Pink"},
+	{DARK_GREEN, "Dark Green"},
+	{SOCCER_BALL, "Soccer Ball"},
+};
 
 const uint16_t WIDTH = 108 * 10;
 const uint16_t HEIGHT = 192 * 10;
@@ -126,10 +140,18 @@ std::map<BallColor, sf::Color> ball_colors = {
 };
 
 
-// This sound comes from https://freesound.org/people/Vogyik/sounds/874623/. 
+// https://freesound.org/people/Vogyik/sounds/874623/. 
 sf::SoundBuffer crash_sound_buffer("media/crash.wav");
 
+// https://freesound.org/people/volivieri/sounds/37157/ 
+sf::SoundBuffer kick_sound_buffer("media/kick.wav");
+
+// https://freesound.org/people/NovaSoundTechnology/sounds/198032
+sf::SoundBuffer goal_sound_buffer("media/goal.wav");
+
 sf::Sound crash_sound(crash_sound_buffer);
+sf::Sound kick_sound(kick_sound_buffer);
+sf::Sound goal_sound(goal_sound_buffer);
 
 sf::Font courier("media/Courier.ttf");
 
@@ -190,6 +212,10 @@ std::string formatNumber(float number, uint8_t decimal_places = 3) {
 	return output_string;
 }
 	
+int randint(int low, int high) {
+	return ((std::rand() + 1) % (high - low)) + low;
+}
+	
 const uint16_t total_border = BORDER_THICKNESS + PADDING;
 
 float ball_1_radius = 0;
@@ -204,24 +230,13 @@ float ball_2_mass = 0;
 float ball_1_health = 0;
 float ball_2_health = 0;
 
+uint8_t game_over = 0;
 
 void resetScene(Scene* scene) {
 	scene->balls = {};
 
-	for (uint8_t i = 0; i < ball_1_count; i++) {
-		scene->balls.push_back(new Ball(i + 1, 
-		(i + 1.0) * (WIDTH - total_border*2.f)/(ball_1_count + 1.0) - ball_1_radius + total_border, 
-		ball_1_radius * 2.f + total_border + 100.f, 
-		(i - (ball_1_count - 1)/2.0) * 200.0/std::pow(ball_1_mass, 0.3) * ball_1_speed_factor, 1000/std::pow(ball_1_mass, 0.3) * ball_1_speed_factor, ball_1_radius, ball_1_mass, ball_1_color, ball_1_health));
-	}
+	uint16_t soccer_ball_at = 1;
 
-	for (uint8_t i = 0; i < ball_2_count; i++) {
-		scene->balls.push_back(new Ball(i + 100, 
-		(i + 1.0) * (WIDTH - total_border*2.f)/(ball_2_count + 1.0) - ball_2_radius + total_border, 
-		HEIGHT - total_border - 100.f, 
-		(i - (ball_2_count - 1)/2.0) * 200.0/std::pow(ball_2_mass, 0.3) * ball_2_speed_factor, -1000/std::pow(ball_2_mass, 0.3) * ball_2_speed_factor, ball_2_radius, ball_2_mass, ball_2_color, ball_2_health));
-	}
-			
 	switch (MATCH_TYPE) {
 		case (DUEL): {
 			HEALTH = true;
@@ -231,26 +246,81 @@ void resetScene(Scene* scene) {
 			if (scene->last_winner == 0) {
 				scene->balls.push_back(new Ball(200, 
 				WIDTH/2.f - 50.f, 
-				HEIGHT/2.f - 50.f, 
-				0.0, 0.0, 50.f, 25.f, SOCCER_BALL, 1));
+				HEIGHT/2.f + 50.f, 
+				0.0, 0.0, 50.f, SOCCER_BALL_MASS, SOCCER_BALL, 1));
+				soccer_ball_at = 200;
 			} else if (scene->last_winner == 1) {
 				uint8_t i = (scene->top_score - 1) % ball_1_count;
 				scene->balls.push_back(new Ball(200, 
 				(i + 1.0) * (WIDTH - total_border*2.f)/(ball_1_count + 1.0) - 50.f + total_border, 
 				ball_1_radius * 2.f + total_border + 100.f + ball_1_radius*2.f + 40.f, 
-				0.0, 0.0, 50.f, 25.f, SOCCER_BALL, 1));
+				0.0, 0.0, 50.f, SOCCER_BALL_MASS, SOCCER_BALL, 1));
+				soccer_ball_at = 1 + i;
 			} else if (scene->last_winner == 2) {
 				uint8_t i = (scene->bottom_score - 1) % ball_2_count;
 				scene->balls.push_back(new Ball(200, 
 				(i + 1.0) * (WIDTH - total_border*2.f)/(ball_2_count + 1.0) - 50.f + total_border, 
 				HEIGHT - total_border - 100.f - ball_2_radius*2.f - 40.f, 
-				0.0, 0.0, 50.f, 25.f, SOCCER_BALL, 1));
+				0.0, 0.0, 50.f, SOCCER_BALL_MASS, SOCCER_BALL, 1));
+				soccer_ball_at = 101 + i;
 			}
 			break;
 		}
 		case (BAR): {
 			break;
 		}
+	}
+
+	for (uint8_t i = 0; i < ball_1_count; i++) {
+		float horizontal_speed = 0;
+
+		if (MATCH_TYPE == SOCCER) {
+			if (soccer_ball_at != 200) {
+				if ((i + 1) % 100 == soccer_ball_at) {
+					horizontal_speed = 0;
+				} else {
+					horizontal_speed = randint(-ball_1_count/2.f * 100, ball_1_count/2.f * 100)/100.0 * 200.0/std::pow(ball_1_mass, 0.3) * ball_1_speed_factor;
+				}
+			} else {
+				if ((float)i == (ball_1_count - 1.f)/2.f) {
+					horizontal_speed = 0;
+				} else {
+					horizontal_speed = randint(-ball_1_count/2.f * 100, ball_1_count/2.f * 100)/100.0 * 200.0/std::pow(ball_1_mass, 0.3) * ball_1_speed_factor;
+				}
+			}
+		} else {
+			horizontal_speed = (i - (ball_1_count - 1)/2.0) * 200.0/std::pow(ball_1_mass, 0.3) * ball_1_speed_factor;
+		}
+		scene->balls.push_back(new Ball(i + 1, 
+		(i + 1.0) * (WIDTH - total_border*2.f)/(ball_1_count + 1.0) - ball_1_radius + total_border, 
+		ball_1_radius * 2.f + total_border + 100.f, 
+		horizontal_speed, 1000/std::pow(ball_1_mass, 0.3) * ball_1_speed_factor, ball_1_radius, ball_1_mass, ball_1_color, ball_1_health));
+	}
+
+	for (uint8_t i = 0; i < ball_2_count; i++) {
+		float horizontal_speed = 0;
+
+		if (MATCH_TYPE == SOCCER) {
+			if (soccer_ball_at != 200) {
+				if (i + 1 == soccer_ball_at) {
+					horizontal_speed = 0;
+				} else {
+					horizontal_speed = randint(-ball_2_count/2.f * 100, ball_2_count/2.f * 100)/100.0 * 200.0/std::pow(ball_2_mass, 0.3) * ball_2_speed_factor;
+				}
+			} else {
+				if ((float)i == (ball_2_count - 1.f)/2.f) {
+					horizontal_speed = 0;
+				} else {
+					horizontal_speed = randint(-ball_2_count/2.f * 100, ball_2_count/2.f * 100)/100.0 * 200.0/std::pow(ball_2_mass, 0.3) * ball_2_speed_factor;
+				}
+			}
+		} else {
+			horizontal_speed = (i - (ball_2_count - 1)/2.0) * 200.0/std::pow(ball_2_mass, 0.3) * ball_2_speed_factor;
+		}
+		scene->balls.push_back(new Ball(i + 101, 
+		(i + 1.0) * (WIDTH - total_border*2.f)/(ball_2_count + 1.0) - ball_2_radius + total_border, 
+		HEIGHT - total_border - 100.f, 
+		horizontal_speed, -1000/std::pow(ball_2_mass, 0.3) * ball_2_speed_factor, ball_2_radius, ball_2_mass, ball_2_color, ball_2_health));
 	}
 }
 
@@ -289,6 +359,12 @@ int main(int argc, char** argv) {
 
 	sf::Text total_energy_text(courier, "0", 20);
 	sf::Text timer_text(courier, "1", 80);
+	
+	sf::Text soccer_score_text(courier, "0", 50);
+	soccer_score_text.setStyle(sf::Text::Bold);
+	sf::Text game_winner_text(courier, "0", 80);
+	game_winner_text.setStyle(sf::Text::Bold);
+
 
 	std::vector<uint8_t>* red_gradient = (generateGradient(WIDTH - total_border * 2, 150, {255, 0, 0, 200}, {0, 0, 0, 0}));
 	
@@ -304,7 +380,7 @@ int main(int argc, char** argv) {
 
 	//sf::Sprite blue_controlled_area(blue_controlled_area_text);
 
-	Scene* scene = new Scene(WIDTH, HEIGHT, total_border, &crash_sound, HEALTH, MATCH_TYPE, GOAL_WIDTH);
+	Scene* scene = new Scene(WIDTH, HEIGHT, ball_2_color, ball_1_color, total_border, &crash_sound, &kick_sound, &goal_sound, HEALTH, MATCH_TYPE, GOAL_WIDTH);
 	
 	std::srand(std::time({}));
 	
@@ -332,7 +408,7 @@ int main(int argc, char** argv) {
 			line_part.setFillColor(ball_colors[ball_2_color]);
 			goal.setFillColor(ball_colors[ball_2_color]);
 			for (float x = total_border; x < WIDTH - total_border; x += 40.f) {
-				line_part.setPosition({x, HEIGHT/2.f - 8.f - 4.f});
+				line_part.setPosition({x, HEIGHT/2.f - 12.f});
 				window.draw(line_part);
 			}
 			goal.setPosition({WIDTH/2.f - GOAL_WIDTH, total_border - BORDER_THICKNESS});
@@ -341,7 +417,7 @@ int main(int argc, char** argv) {
 			line_part.setFillColor(ball_colors[ball_1_color]);
 			goal.setFillColor(ball_colors[ball_1_color]);
 			for (float x = total_border; x < WIDTH - total_border; x += 40.f) {
-				line_part.setPosition({x, HEIGHT/2.f + 8.f - 4.f});
+				line_part.setPosition({x, HEIGHT/2.f + 8.f});
 				window.draw(line_part);
 			}
 			goal.setPosition({WIDTH/2.f - GOAL_WIDTH, HEIGHT - total_border});
@@ -402,16 +478,58 @@ int main(int argc, char** argv) {
 			}
 		} else {
 			if (current_time_progress > d_t) {
-				if (scene->advanceScene(current_time_progress)) {
+				if (game_over == 0 && scene->advanceScene(current_time_progress)) {
+					if (MATCH_TYPE == SOCCER) {
+						if (scene->bottom_score >= 2) {
+							game_over = 1;
+						}
+						else if (scene->top_score >= 2) {
+							game_over = 2;
+						}
+					}
 					resetScene(scene);
 				}
 				current_time_progress = 0.f;
 			}
 		}
-		
-		total_energy_text.setPosition({10 + total_border, HEIGHT - (30 + total_border)});
-		total_energy_text.setString("Total Kinetic Energy (1 pixel = 1 m): " + formatNumber(scene->total_energy, 1) + "J");
-		window.draw(total_energy_text);
+	
+		if (MATCH_TYPE != SOCCER) {
+			total_energy_text.setPosition({10 + total_border, HEIGHT - (30 + total_border)});
+			total_energy_text.setString("Total Kinetic Energy (1 pixel = 1 m): " + formatNumber(scene->total_energy, 1) + "J");
+			window.draw(total_energy_text);
+		}
+
+		if (MATCH_TYPE == SOCCER) {
+			soccer_score_text.setPosition({10 + total_border, HEIGHT - (70 + total_border)});
+			soccer_score_text.setString(std::to_string(scene->bottom_score) + "/2");
+			soccer_score_text.setOutlineColor(ball_colors[ball_1_color]);
+			soccer_score_text.setOutlineThickness(1.f);
+			window.draw(soccer_score_text);
+			
+			soccer_score_text.setPosition({10 + total_border, total_border + 20});
+			soccer_score_text.setString(std::to_string(scene->top_score) + "/2");
+			soccer_score_text.setOutlineColor(ball_colors[ball_2_color]);
+			soccer_score_text.setOutlineThickness(1.f);
+			window.draw(soccer_score_text);
+		}
+		if (game_over != 0) {
+			if (game_over == 1) {
+				game_winner_text.setString(color_strings[ball_1_color] + " Wins!");
+				sf::FloatRect temp_text_rect = game_winner_text.getGlobalBounds();
+				game_winner_text.setPosition({WIDTH/2.f - temp_text_rect.size.x/2.f, HEIGHT/2.f - temp_text_rect.size.y + 200.f});
+				game_winner_text.setOutlineColor(ball_colors[ball_1_color]);
+				game_winner_text.setOutlineThickness(1.f);
+				window.draw(game_winner_text);
+			} 
+			else if (game_over == 2) {
+				game_winner_text.setString(color_strings[ball_2_color] + " Wins!");
+				sf::FloatRect temp_text_rect = game_winner_text.getGlobalBounds();
+				game_winner_text.setPosition({WIDTH/2.f - temp_text_rect.size.x/2.f, HEIGHT/2.f - temp_text_rect.size.y - 200.f});
+				game_winner_text.setOutlineColor(ball_colors[ball_2_color]);
+				game_winner_text.setOutlineThickness(1.f);
+				window.draw(game_winner_text);
+			}
+		}
 		
 		//red_controlled_area.setPosition({total_border, total_border});
 		//window.draw(red_controlled_area);

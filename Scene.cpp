@@ -42,7 +42,7 @@ long double VectorD::dot(VectorD rhs) {
 	return x * rhs.x + y * rhs.y;
 }
 
-Collision Ball::collisionCheck(uint16_t width, uint16_t height, uint16_t border_thickness, bool soccer) {
+Collision Ball::collisionCheck(uint16_t width, uint16_t height, uint16_t border_thickness, bool soccer, BallColor top_ball_color) {
 	// Check for wall collision
 	sf::Vector2f collision_pos = {0, 0};
 	if (x <= border_thickness)
@@ -54,12 +54,12 @@ Collision Ball::collisionCheck(uint16_t width, uint16_t height, uint16_t border_
 	if (y >= height - border_thickness)
 		collision_pos.y++;
 	if (soccer && color != SOCCER_BALL) {
-		if (y >= height/2.f) {
-			if (y <= height/2.f + 4.f + radius*2.f) {
+		if (color == top_ball_color) {
+			if (y <= height/2.f + 8.f + radius*2.f) {
 				collision_pos.y--;
 			}
 		}
-		else if (y <= height/2.f) {
+		else if (color != top_ball_color) {
 			if (y >= height/2.f - 12.f) {
 				collision_pos.y++;
 			}
@@ -153,7 +153,7 @@ bool Scene::advanceScene(float d_t) {
 		
 		bool ball_collision = false;
 
-		Collision collision = this_ball->collisionCheck(width, height, border_thickness, match_type == SOCCER);
+		Collision collision = this_ball->collisionCheck(width, height, border_thickness, match_type == SOCCER, ball_color_top);
 
 		if (collision.occured) {
 			if (this_ball->collision(collision)) {
@@ -171,15 +171,19 @@ bool Scene::advanceScene(float d_t) {
 					continue;
 
 				ball_collision = this_ball->collisionCheck(other_ball);
-				
+					
 				if (ball_collision) {
 					// std::cout << "Collision between: " << this_ball->id << " and " << other_ball->id << std::endl;
 					VectorD this_ball_mov = this_ball->twoDimCollision(other_ball);
 					VectorD other_ball_mov = other_ball->twoDimCollision(this_ball);
 					
-					if (this_ball_mov.x != this_ball->d_x || this_ball_mov.y != this_ball->d_y)
-						crash_sound->play();
-					
+					if (this_ball_mov.x != this_ball->d_x || this_ball_mov.y != this_ball->d_y) {
+						if (this_ball->color == SOCCER_BALL || other_ball->color == SOCCER_BALL) {
+							kick_sound->play();
+						} else {
+							crash_sound->play();
+						}
+					}
 					other_ball->collided_with.push_back(this_ball->id);
 					
 					if (have_health && this_ball->color != other_ball->color) {
@@ -220,11 +224,13 @@ bool Scene::advanceScene(float d_t) {
 					end_result = true;	
 					bottom_score += 1;
 					last_winner = 2;
+					goal_sound->play();
 				}
-				else if (this_ball->y < border_thickness + 5.0) {
+				else if (this_ball->y < border_thickness + 5.0 + 100.f) {
 					end_result = true;	
 					top_score += 1;
 					last_winner = 1;
+					goal_sound->play();
 				}
 			}
 		}
