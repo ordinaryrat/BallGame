@@ -219,7 +219,7 @@ bool Scene::advanceScene(float d_t) {
 		this_ball->y += this_ball->d_y * d_t;
 		
 		if (this_ball->color == SOCCER_BALL) {
-			if (this_ball->x >= width/2.f - goal_width && this_ball->x <= width/2.f + goal_width) {
+			if (this_ball->x + this_ball->radius >= width/2.f - goal_width && this_ball->x + this_ball->radius <= width/2.f + goal_width) {
 				if (this_ball->y > height - border_thickness - 5.0) {
 					end_result = true;	
 					bottom_score += 1;

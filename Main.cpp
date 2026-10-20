@@ -32,24 +32,26 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
 		case RED: 
 			// Normally 50 and 0.7
 			*ball_radius = 50.f;	
-			*ball_speed_factor = 1.35f;	
+			*ball_speed_factor = 0.7f;	
 			break;
 		case PINK: 
+			// Normally 55 and 1.7
 			*ball_radius = 55.f;	
-			*ball_speed_factor = 1.7f;	
+			*ball_speed_factor = 2.2f;	
 			break;
 		case BLUE:
 			// Normally 35 and 1
-			*ball_radius = 40.f;	
-			*ball_speed_factor = 1.5f;	
+			*ball_radius = 35.f;	
+			*ball_speed_factor = 1.2f;	
 			break;
 		case GREEN: 
 			*ball_radius = 75.f;	
 			*ball_speed_factor = 0.3f;	
 			break;
-		case YELLOW: 
+		case YELLOW:
+			// Normally 30 and 1.3
 			*ball_radius = 30.f;	
-			*ball_speed_factor = 1.3f;	
+			*ball_speed_factor = 1.35f;	
 			break;
 		case DARK_GREEN: 
 			*ball_radius = 135.f;	
@@ -84,10 +86,10 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
  * ORANGE: 1
 */
 
-BallColor ball_2_color = BLUE; // TOP
-uint8_t ball_2_count = 3;
+BallColor ball_2_color = YELLOW; // TOP
+uint8_t ball_2_count = 5;
 
-BallColor ball_1_color = RED; // BOTTOM
+BallColor ball_1_color = PINK; // BOTTOM
 uint8_t ball_1_count = 3;
 
 // SOCCER
@@ -120,7 +122,7 @@ bool HEALTH = false;
 
 const float d_t = 1.f/60.f;
 
-const float first_delay_time = 0.f;
+const float first_delay_time = 4.f;
 bool first_delay = true;
 
 const float second_delay_time = 0.f;
@@ -518,7 +520,7 @@ int main(int argc, char** argv) {
 				sf::FloatRect temp_text_rect = game_winner_text.getGlobalBounds();
 				game_winner_text.setPosition({WIDTH/2.f - temp_text_rect.size.x/2.f, HEIGHT/2.f - temp_text_rect.size.y + 200.f});
 				game_winner_text.setOutlineColor(ball_colors[ball_1_color]);
-				game_winner_text.setOutlineThickness(1.f);
+				game_winner_text.setOutlineThickness(2.f);
 				window.draw(game_winner_text);
 			} 
 			else if (game_over == 2) {
@@ -526,7 +528,7 @@ int main(int argc, char** argv) {
 				sf::FloatRect temp_text_rect = game_winner_text.getGlobalBounds();
 				game_winner_text.setPosition({WIDTH/2.f - temp_text_rect.size.x/2.f, HEIGHT/2.f - temp_text_rect.size.y - 200.f});
 				game_winner_text.setOutlineColor(ball_colors[ball_2_color]);
-				game_winner_text.setOutlineThickness(1.f);
+				game_winner_text.setOutlineThickness(2.f);
 				window.draw(game_winner_text);
 			}
 		}
