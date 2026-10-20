@@ -139,6 +139,24 @@ VectorD Ball::twoDimCollision(Ball* other_ball) {
 }
 
 bool Scene::advanceScene(float d_t) {
+	uint16_t spawn_chance = 10000 * (powerup_spawn_rate/std::pow(powerups.size() + 1.f, 2));
+	if (randint(0, 10000) <= spawn_chance) {
+		uint8_t tier = randint(0, 100);
+		if (tier <= 5) {
+			tier = 2;
+		} else if (tier <= 25) {
+			tier = 1;
+		} else {
+			tier = 0;
+		}
+		uint8_t choice = randint(0, powerup_options.size()/3);
+		PowerUp* this_powerup = &powerup_options[choice * 3 + tier];
+	
+		float x_pos = (float)(randint(border_thickness, width - border_thickness - 60.f));
+		float y_pos = (float)(randint(border_thickness, height - border_thickness - 60.f));
+		powerups.push_back({{x_pos, y_pos}, this_powerup});
+	}
+
 	bool end_result = false;
 
 	total_energy = 0.f;
@@ -151,6 +169,32 @@ bool Scene::advanceScene(float d_t) {
 		if (!this_ball->display)
 			continue;
 		
+
+		// Speed is a 1 time effect. Mass is an effect that is removed. Health is continuous.
+		float health_mod_increment = 0;
+		if (match_type == POWERUP) {
+			if (std::get<1>(this_ball->current_powerup) != nullptr) {
+				std::get<0>(this_ball->current_powerup) -= d_t;
+				if (std::get<0>(this_ball->current_powerup) <= 0) {
+					PowerUp* this_powerup = std::get<1>(this_ball->current_powerup);
+					if (this_powerup->target == PU_MASS) {
+						this_ball->mass /= this_powerup->amount;	
+					}
+					if (this_powerup->target == PU_SPEED) {
+						this_ball->d_x /= this_powerup->amount;	
+						this_ball->d_y /= this_powerup->amount;
+					}
+					this_ball->current_powerup = {0, nullptr};
+				} else {
+					PowerUp* this_powerup = std::get<1>(this_ball->current_powerup);
+					if (this_powerup->target == PU_HEALTH) {
+						health_mod_increment += this_powerup->amount;	
+					}
+				}
+				health_mod_increment *= this_ball->max_health;
+			}
+		}
+
 		bool ball_collision = false;
 
 		Collision collision = this_ball->collisionCheck(width, height, border_thickness, match_type == SOCCER, ball_color_top);
@@ -217,7 +261,65 @@ bool Scene::advanceScene(float d_t) {
 		}
 		this_ball->x += this_ball->d_x * d_t;
 		this_ball->y += this_ball->d_y * d_t;
+
+		// Powerup Checking/Collision
+		if (match_type == POWERUP && this_ball->color != SOCCER_BALL) {
+			uint16_t s = 0;
+			while (s < powerups.size()) {
+				sf::Vector2f powerup_pos = std::get<0>(powerups[s]);
+				powerup_pos.y = (float)height - powerup_pos.y;
+				
+				float c_1_x = this_ball->x + this_ball->radius;
+				float c_1_y = this_ball->y - this_ball->radius;
+				float c_2_x = powerup_pos.x + 27.f;
+				float c_2_y = powerup_pos.y - 27.f;
+				
+				float magnitude = std::pow((c_1_x - c_2_x)*(c_1_x - c_2_x)+(c_1_y - c_2_y)*(c_1_y - c_2_y), 0.5);
+				if (magnitude <= this_ball->radius + 27.f) {
+					// Need to check pixels though.
+					PowerUp* this_powerup = std::get<1>(powerups[s]);
+					bool apply_powerup = true;
+					
+					PowerUp* prev_powerup = std::get<1>(this_ball->current_powerup); 
+					if (prev_powerup != nullptr) {
+						if (this_powerup->tier >= prev_powerup->tier) {
+							if (prev_powerup->target == PU_MASS) {
+								this_ball->mass /= prev_powerup->amount;	
+							}
+							if (prev_powerup->target == PU_SPEED) {
+								this_ball->d_x /= prev_powerup->amount;	
+								this_ball->d_y /= prev_powerup->amount;	
+							}
+							apply_powerup = true;
+							this_ball->current_powerup = {0, nullptr};
+						} else {
+							apply_powerup = false;
+						}
+					}
+					if (apply_powerup) {
+						if (this_powerup->target == PU_MASS) {
+							this_ball->mass *= this_powerup->amount;	
+						}
+						if (this_powerup->target == PU_SPEED) {
+							this_ball->d_x *= this_powerup->amount;	
+							this_ball->d_y *= this_powerup->amount;	
+						}
+						this_ball->current_powerup = {this_powerup->duration, this_powerup};
+					}
+					powerups.erase(powerups.begin() + s);
+				} else {
+					s++;
+				}
+			}
+		}
 		
+		if (this_ball->health + health_mod_increment <= this_ball->max_health) {
+			this_ball->health += health_mod_increment;
+		} else {
+			this_ball->health = this_ball->max_health;
+		}
+
+		// Goal Checking/Scoring 
 		if (this_ball->color == SOCCER_BALL) {
 			if (this_ball->x + this_ball->radius >= width/2.f - goal_width && this_ball->x + this_ball->radius <= width/2.f + goal_width) {
 				if (this_ball->y > height - border_thickness - 5.0) {
@@ -234,9 +336,9 @@ bool Scene::advanceScene(float d_t) {
 				}
 			}
 		}
+		
 
 		total_energy += (0.5f)*(this_ball->mass)*((this_ball->d_x * this_ball->d_x)+(this_ball->d_y * this_ball->d_y));
 	}
 	return end_result;
 };
-

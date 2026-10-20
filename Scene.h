@@ -10,7 +10,7 @@
 enum MatchType {
 	DUEL,
 	SOCCER,
-	BAR,
+	POWERUP,
 };
 
 enum BallColor {
@@ -31,6 +31,30 @@ enum CollisionType {
 	NONE,
 	HIT,
 	GOAL,
+};
+
+enum Target {
+	PU_HEALTH,
+	PU_SPEED,
+	PU_MASS,
+	
+	PU_END,
+};
+
+struct PowerUp {
+	std::string name;
+	Target target;
+	uint8_t tier;
+	float amount;
+	float duration;
+
+	PowerUp(std::string set_name, Target set_target, uint8_t set_tier, float set_amount, float set_duration) {
+		name = set_name;
+		target = set_target;
+		tier = set_tier;
+		amount = set_amount;
+		duration = set_duration;
+	}
 };
 
 struct Collision {
@@ -83,6 +107,8 @@ struct Ball {
 
 	bool display;
 	
+	std::tuple<float, PowerUp*> current_powerup;
+
 	std::vector<uint16_t> collided_with = {};
 
 	Collision collisionCheck(uint16_t width, uint16_t height, uint16_t border_thickness, bool soccer, BallColor top_ball_color);
@@ -106,6 +132,8 @@ struct Ball {
 		health = max_health;
 
 		display = true;
+	
+		current_powerup = {0, nullptr};
 	};
 };
 
@@ -134,14 +162,19 @@ struct Scene {
 	MatchType match_type;
 	
 	float goal_width;
+	
+	std::vector<std::tuple<sf::Vector2f, PowerUp*>> powerups;
+	float powerup_spawn_rate;
+	std::vector<PowerUp> powerup_options;
+	const uint8_t* powerup_backer;
 
 	bool have_health = false;
 
 	int randint(int low, int high) {
 		return ((std::rand() + 1) % (high - low)) + low;
 	}
-	
-	Scene(uint16_t set_width, uint16_t set_height, BallColor set_ball_color_top, BallColor set_ball_color_bottom, uint16_t set_border_thickness, sf::Sound* set_crash_sound, sf::Sound* set_kick_sound, sf::Sound* set_goal_sound, bool set_have_health, MatchType set_match_type, float set_goal_width) {
+
+	Scene(uint16_t set_width, uint16_t set_height, BallColor set_ball_color_top, BallColor set_ball_color_bottom, uint16_t set_border_thickness, sf::Sound* set_crash_sound, sf::Sound* set_kick_sound, sf::Sound* set_goal_sound, bool set_have_health, MatchType set_match_type, float set_goal_width, float set_powerup_spawn_rate, std::vector<PowerUp>* set_powerup_options, const uint8_t* set_powerup_backer) {
 		width = set_width;
 		height = set_height;
 		border_thickness = set_border_thickness;
@@ -162,6 +195,11 @@ struct Scene {
 		last_winner = 0;
 
 		total_energy = 0.f;
+	
+		powerups = {};
+		powerup_spawn_rate = set_powerup_spawn_rate;
+		powerup_options = *set_powerup_options;
+		powerup_backer = set_powerup_backer;
 	};
 };
 

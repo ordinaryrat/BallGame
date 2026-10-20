@@ -87,17 +87,43 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
 */
 
 BallColor ball_2_color = YELLOW; // TOP
-uint8_t ball_2_count = 5;
+uint8_t ball_2_count = 2;
 
-BallColor ball_1_color = PINK; // BOTTOM
-uint8_t ball_1_count = 3;
+BallColor ball_1_color = RED; // BOTTOM
+uint8_t ball_1_count = 1;
+
+const MatchType MATCH_TYPE = POWERUP;
 
 // SOCCER
-const MatchType MATCH_TYPE = SOCCER;
 float GOAL_WIDTH = 150.f;
 float SOCCER_BALL_MASS = 6.f;
 
+// POWERUP
+sf::Texture powerup_tier_textures[3] = {sf::Texture("media/bronzepu.png"), sf::Texture("media/silverpu.png"), sf::Texture("media/goldpu.png")};
+sf::Image powerup_backer("media/goldpu.png");
+
+const float POWERUP_SPAWN_RATE = 0.03f;
+std::vector<PowerUp> POWERUP_OPTIONS = {
+	PowerUp("Heal 10%", PU_HEALTH, 0, 0.0017, 1), 
+	PowerUp("Heal 25%", PU_HEALTH, 1, 0.0021, 2), 
+	PowerUp("Heal 50%", PU_HEALTH, 2, 0.0028, 3),
+	
+	PowerUp("Speed +10%", PU_SPEED, 0, 1.1, 10), 
+	PowerUp("Speed +25%", PU_SPEED, 1, 1.25, 15), 
+	PowerUp("Speed +50%", PU_SPEED, 2, 1.5, 20),
+	
+	PowerUp("Mass +10%", PU_MASS, 0, 1.1, 7), 
+	PowerUp("Mass +25%", PU_MASS, 1, 1.25, 9), 
+	PowerUp("Mass +50%", PU_MASS, 2, 1.5, 12),
+};
+
 // --- END OF CONFIGURATION ---
+
+std::map<Target, sf::Texture> powerup_textures = {
+	{PU_HEALTH, sf::Texture("media/health.png")},
+	{PU_SPEED, sf::Texture("media/speed.png")},
+	{PU_MASS, sf::Texture("media/mass.png")},
+};
 
 std::map<BallColor, std::string> color_strings = {
 	{RED, "Red"},
@@ -122,7 +148,7 @@ bool HEALTH = false;
 
 const float d_t = 1.f/60.f;
 
-const float first_delay_time = 4.f;
+const float first_delay_time = 1.f;
 bool first_delay = true;
 
 const float second_delay_time = 0.f;
@@ -268,7 +294,8 @@ void resetScene(Scene* scene) {
 			}
 			break;
 		}
-		case (BAR): {
+		case (POWERUP): {
+			HEALTH = true;
 			break;
 		}
 	}
@@ -329,7 +356,15 @@ void resetScene(Scene* scene) {
 int main(int argc, char** argv) {
 	getBallValues(ball_1_color, &ball_1_radius, &ball_1_speed_factor, &ball_1_mass, &ball_1_health);
 	getBallValues(ball_2_color, &ball_2_radius, &ball_2_speed_factor, &ball_2_mass, &ball_2_health);
+	
+	sf::Sprite powerup_tier_sprites[] = {sf::Sprite(powerup_tier_textures[0]), sf::Sprite(powerup_tier_textures[1]), sf::Sprite(powerup_tier_textures[2])};
 
+	std::map<Target, sf::Sprite*> powerup_sprites = {};
+	
+	for (int i = 0; i != PU_END; i++) {
+		powerup_sprites.insert_or_assign(static_cast<Target>(i), new sf::Sprite(powerup_textures[static_cast<Target>(i)]));
+	}
+	
 	sf::RenderWindow window(sf::VideoMode({WIDTH, HEIGHT}), "Game");
 
 	float current_time_progress = 0.f;
@@ -382,7 +417,10 @@ int main(int argc, char** argv) {
 
 	//sf::Sprite blue_controlled_area(blue_controlled_area_text);
 
-	Scene* scene = new Scene(WIDTH, HEIGHT, ball_2_color, ball_1_color, total_border, &crash_sound, &kick_sound, &goal_sound, HEALTH, MATCH_TYPE, GOAL_WIDTH);
+	// Setting for HEALTH 
+	HEALTH = MATCH_TYPE == DUEL || MATCH_TYPE == POWERUP;
+
+	Scene* scene = new Scene(WIDTH, HEIGHT, ball_2_color, ball_1_color, total_border, &crash_sound, &kick_sound, &goal_sound, HEALTH, MATCH_TYPE, GOAL_WIDTH, POWERUP_SPAWN_RATE, &POWERUP_OPTIONS, powerup_backer.getPixelsPtr());
 	
 	std::srand(std::time({}));
 	
@@ -459,6 +497,26 @@ int main(int argc, char** argv) {
 				
 				//window.draw(health_bar_amount);
 			}
+			if (MATCH_TYPE == POWERUP) {
+				PowerUp* prev_powerup = std::get<1>(this_ball->current_powerup); 
+				
+				if (prev_powerup != nullptr) {
+					float health_bar_width = this_ball->radius*(0.9f);
+					float health_bar_height = this_ball->radius*(0.3f);
+					health_bar.setPosition({(float)this_ball->x + this_ball->radius - (health_bar_width*0.5f), (float)(HEIGHT - this_ball->y) + this_ball->radius - (this_ball->radius*0.6f + health_bar_height/2.f)});	
+					health_bar.setSize({health_bar_width, health_bar_height});
+					window.draw(health_bar);
+				/*	
+					powerup_sprites[prev_powerup->target]->setPosition({(float)this_ball->x + this_ball->radius - (health_bar_width*0.5f) - 16.f, (float)(HEIGHT - this_ball->y) + this_ball->radius - (this_ball->radius*0.6f + health_bar_height)});
+					window.draw(*(powerup_sprites[prev_powerup->target]));
+				*/	
+					health_bar_width *= ((float)std::get<0>(this_ball->current_powerup)/(float)prev_powerup->duration);
+					filled_in_health_bar.setPosition({(float)this_ball->x + this_ball->radius - (health_bar_width*0.5f), (float)(HEIGHT - this_ball->y) + this_ball->radius - (this_ball->radius*0.6f + health_bar_height/2.f)});	
+					filled_in_health_bar.setSize({health_bar_width, health_bar_height});
+					filled_in_health_bar.setFillColor({0, 0, 255});
+					window.draw(filled_in_health_bar);
+				}
+			}
 		}
 		sf::Time dt = delta_clock.restart();
 		
@@ -514,6 +572,18 @@ int main(int argc, char** argv) {
 			soccer_score_text.setOutlineThickness(1.f);
 			window.draw(soccer_score_text);
 		}
+		if (MATCH_TYPE == POWERUP) {
+			for (uint16_t i = 0; i < scene->powerups.size(); i++) {
+				std::tuple<sf::Vector2f, PowerUp*> this_powerup = scene->powerups[i];
+				
+				powerup_tier_sprites[std::get<1>(this_powerup)->tier].setPosition({std::get<0>(this_powerup).x, std::get<0>(this_powerup).y});
+				window.draw(powerup_tier_sprites[std::get<1>(this_powerup)->tier]);
+				
+				powerup_sprites[std::get<1>(this_powerup)->target]->setPosition({std::get<0>(this_powerup).x + 16.f, std::get<0>(this_powerup).y + 16.f});
+				window.draw(*(powerup_sprites[std::get<1>(this_powerup)->target]));
+			}
+		}
+
 		if (game_over != 0) {
 			if (game_over == 1) {
 				game_winner_text.setString(color_strings[ball_1_color] + " Wins!");

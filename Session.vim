@@ -4,32 +4,24 @@ let s:cpo_save=&cpo
 set cpo&vim
 xmap gx <Plug>(open-word-under-cursor)
 nmap gx <Plug>(open-word-under-cursor)
-nnoremap <silent> <Plug>NetrwBrowseX :call netrw#BrowseX(netrw#GX(),netrw#CheckIfRemote(netrw#GX()))
-xnoremap <silent> <Plug>NetrwBrowseXVis :call netrw#BrowseXVis()
 xnoremap <Plug>(open-word-under-cursor) <ScriptCmd>vim9.Open(getregion(getpos('v'), getpos('.'), { type: mode() })->join())
 nnoremap <Plug>(open-word-under-cursor) <ScriptCmd>vim9.Open(GetWordUnderCursor())
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set autoindent
 set background=dark
-set cmdheight=17
-set completeopt=
 set fileencodings=ucs-bom,utf-8,default,latin1
-set grepformat=
 set helplang=en
 set hlsearch
 set incsearch
 set nomodeline
 set omnifunc=syntaxcomplete#Complete
-set printoptions=paper:letter
 set runtimepath=~/.vim,/var/lib/vim/addons,/etc/vim,/usr/share/vim/vimfiles,/usr/share/vim/vim91,/usr/share/vim/vim91/pack/dist/opt/netrw,/usr/share/vim/vimfiles/after,/etc/vim/after,/var/lib/vim/addons/after,~/.vim/after
 set shiftwidth=4
 set smartindent
 set suffixes=.bak,~,.swp,.o,.info,.aux,.log,.dvi,.bbl,.blg,.brf,.cb,.ind,.idx,.ilg,.inx,.out,.toc
 set tabline=%!MyTabLine()
 set tabstop=4
-set winminheight=0
-set winminwidth=0
 let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
 let v:this_session=expand("<sfile>:p")
 silent only
@@ -39,11 +31,9 @@ if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
   let s:wipebuf = bufnr('%')
 endif
 set shortmess+=aoO
-badd +1 Main.cpp
-badd +1 Scene.cpp
-badd +1 Scene.h
-badd +1 makefile
-badd +2 old
+badd +0 Main.cpp
+badd +0 Scene.cpp
+badd +0 Scene.h
 argglobal
 %argdel
 $argadd Main.cpp
@@ -210,18 +200,16 @@ setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal wrap
 setlocal wrapmargin=0
-31
-sil! normal! zo
-let s:l = 79 - ((0 * winheight(0) + 18) / 36)
+let s:l = 1 - ((0 * winheight(0) + 26) / 52)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
-keepjumps 79
+keepjumps 1
 normal! 0
 wincmd w
 argglobal
-terminal ++curwin ++cols=115 ++rows=36 
-let s:term_buf_8 = bufnr()
+terminal ++curwin ++cols=115 ++rows=52 
+let s:term_buf_4 = bufnr()
 balt Main.cpp
 setlocal keymap=
 setlocal noarabic
@@ -363,14 +351,13 @@ setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal wrap
 setlocal wrapmargin=0
-let s:l = 1 - ((0 * winheight(0) + 18) / 36)
+let s:l = 1 - ((0 * winheight(0) + 26) / 52)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
 keepjumps 1
 normal! 0
 wincmd w
-2wincmd w
 exe 'vert 1resize ' . ((&columns * 114 + 115) / 230)
 exe 'vert 2resize ' . ((&columns * 115 + 115) / 230)
 tabnext
@@ -391,8 +378,8 @@ set winminheight=0
 set winheight=1
 set winminwidth=0
 set winwidth=1
-exe 'vert 1resize ' . ((&columns * 78 + 115) / 230)
-exe 'vert 2resize ' . ((&columns * 151 + 115) / 230)
+exe 'vert 1resize ' . ((&columns * 115 + 115) / 230)
+exe 'vert 2resize ' . ((&columns * 114 + 115) / 230)
 argglobal
 balt Scene.cpp
 setlocal keymap=
@@ -413,7 +400,7 @@ setlocal cinscopedecls=public,protected,private
 setlocal cinwords=if,else,while,do,for,switch
 setlocal colorcolumn=
 setlocal comments=sO:*\ -,mO:*\ \ ,exO:*/,s1:/*,mb:*,ex:*/,:///,://
-setlocal commentstring=/*%s*/
+setlocal commentstring=/*\ %s\ */
 setlocal complete=.,w,b,u,t,i
 setlocal completefunc=
 setlocal completeopt=
@@ -535,17 +522,11 @@ setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal wrap
 setlocal wrapmargin=0
-30
-sil! normal! zo
-61
-sil! normal! zo
-89
-sil! normal! zo
-let s:l = 91 - ((47 * winheight(0) + 26) / 52)
+let s:l = 1 - ((0 * winheight(0) + 26) / 52)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
-keepjumps 91
+keepjumps 1
 normal! 0
 wincmd w
 argglobal
@@ -691,39 +672,15 @@ setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal wrap
 setlocal wrapmargin=0
-8
-sil! normal! zo
-12
-sil! normal! zo
-21
-sil! normal! zo
-35
-sil! normal! zo
-42
-sil! normal! zo
-46
-sil! normal! zo
-64
-sil! normal! zo
-75
-sil! normal! zo
-80
-sil! normal! zo
-93
-sil! normal! zo
-106
-sil! normal! zo
-128
-sil! normal! zo
-let s:l = 98 - ((48 * winheight(0) + 26) / 52)
+let s:l = 1 - ((0 * winheight(0) + 26) / 52)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
-keepjumps 98
-normal! 021|
+keepjumps 1
+normal! 0
 wincmd w
-exe 'vert 1resize ' . ((&columns * 78 + 115) / 230)
-exe 'vert 2resize ' . ((&columns * 151 + 115) / 230)
+exe 'vert 1resize ' . ((&columns * 115 + 115) / 230)
+exe 'vert 2resize ' . ((&columns * 114 + 115) / 230)
 tabnext 1
 set stal=1
 if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0
@@ -739,6 +696,7 @@ if filereadable(s:sx)
   exe "source " . fnameescape(s:sx)
 endif
 let &g:so = s:so_save | let &g:siso = s:siso_save
+nohlsearch
 doautoall SessionLoadPost
 unlet SessionLoad
 " vim: set ft=vim :
