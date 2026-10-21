@@ -86,11 +86,11 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
  * ORANGE: 1
 */
 
-BallColor ball_2_color = YELLOW; // TOP
-uint8_t ball_2_count = 2;
+BallColor ball_2_color = ORANGE; // TOP
+uint8_t ball_2_count = 1;
 
 BallColor ball_1_color = RED; // BOTTOM
-uint8_t ball_1_count = 1;
+uint8_t ball_1_count = 2;
 
 const MatchType MATCH_TYPE = POWERUP;
 
@@ -177,9 +177,13 @@ sf::SoundBuffer kick_sound_buffer("media/kick.wav");
 // https://freesound.org/people/NovaSoundTechnology/sounds/198032
 sf::SoundBuffer goal_sound_buffer("media/goal.wav");
 
+// https://freesound.org/people/jeremysykes/sounds/341227/
+sf::SoundBuffer powerup_sound_buffer("media/powerup.wav");
+
 sf::Sound crash_sound(crash_sound_buffer);
 sf::Sound kick_sound(kick_sound_buffer);
 sf::Sound goal_sound(goal_sound_buffer);
+sf::Sound powerup_sound(powerup_sound_buffer);
 
 sf::Font courier("media/Courier.ttf");
 
@@ -420,7 +424,7 @@ int main(int argc, char** argv) {
 	// Setting for HEALTH 
 	HEALTH = MATCH_TYPE == DUEL || MATCH_TYPE == POWERUP;
 
-	Scene* scene = new Scene(WIDTH, HEIGHT, ball_2_color, ball_1_color, total_border, &crash_sound, &kick_sound, &goal_sound, HEALTH, MATCH_TYPE, GOAL_WIDTH, POWERUP_SPAWN_RATE, &POWERUP_OPTIONS, powerup_backer.getPixelsPtr());
+	Scene* scene = new Scene(WIDTH, HEIGHT, ball_2_color, ball_1_color, total_border, &crash_sound, &kick_sound, &goal_sound, &powerup_sound, HEALTH, MATCH_TYPE, GOAL_WIDTH, POWERUP_SPAWN_RATE, &POWERUP_OPTIONS, powerup_backer.getPixelsPtr());
 	
 	std::srand(std::time({}));
 	

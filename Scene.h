@@ -152,6 +152,7 @@ struct Scene {
 	sf::Sound* crash_sound;
 	sf::Sound* kick_sound;
 	sf::Sound* goal_sound;
+	sf::Sound* powerup_sound;
 	
 	float total_energy;
 	
@@ -174,7 +175,7 @@ struct Scene {
 		return ((std::rand() + 1) % (high - low)) + low;
 	}
 
-	Scene(uint16_t set_width, uint16_t set_height, BallColor set_ball_color_top, BallColor set_ball_color_bottom, uint16_t set_border_thickness, sf::Sound* set_crash_sound, sf::Sound* set_kick_sound, sf::Sound* set_goal_sound, bool set_have_health, MatchType set_match_type, float set_goal_width, float set_powerup_spawn_rate, std::vector<PowerUp>* set_powerup_options, const uint8_t* set_powerup_backer) {
+	Scene(uint16_t set_width, uint16_t set_height, BallColor set_ball_color_top, BallColor set_ball_color_bottom, uint16_t set_border_thickness, sf::Sound* set_crash_sound, sf::Sound* set_kick_sound, sf::Sound* set_goal_sound, sf::Sound* set_powerup_sound, bool set_have_health, MatchType set_match_type, float set_goal_width, float set_powerup_spawn_rate, std::vector<PowerUp>* set_powerup_options, const uint8_t* set_powerup_backer) {
 		width = set_width;
 		height = set_height;
 		border_thickness = set_border_thickness;
@@ -182,6 +183,7 @@ struct Scene {
 		crash_sound = set_crash_sound;
 		kick_sound = set_kick_sound;
 		goal_sound = set_goal_sound;
+		powerup_sound = set_powerup_sound;
 		
 		have_health = set_have_health;
 		match_type = set_match_type;

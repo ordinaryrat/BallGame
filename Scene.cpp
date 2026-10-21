@@ -139,22 +139,24 @@ VectorD Ball::twoDimCollision(Ball* other_ball) {
 }
 
 bool Scene::advanceScene(float d_t) {
-	uint16_t spawn_chance = 10000 * (powerup_spawn_rate/std::pow(powerups.size() + 1.f, 2));
-	if (randint(0, 10000) <= spawn_chance) {
-		uint8_t tier = randint(0, 100);
-		if (tier <= 5) {
-			tier = 2;
-		} else if (tier <= 25) {
-			tier = 1;
-		} else {
-			tier = 0;
+	if (match_type == POWERUP) {
+		uint16_t spawn_chance = 10000 * (powerup_spawn_rate/std::pow(powerups.size() + 1.f, 2));
+		if (randint(0, 10000) <= spawn_chance) {
+			uint8_t tier = randint(0, 100);
+			if (tier <= 5) {
+				tier = 2;
+			} else if (tier <= 25) {
+				tier = 1;
+			} else {
+				tier = 0;
+			}
+			uint8_t choice = randint(0, powerup_options.size()/3);
+			PowerUp* this_powerup = &powerup_options[choice * 3 + tier];
+		
+			float x_pos = (float)(randint(border_thickness, width - border_thickness - 60.f));
+			float y_pos = (float)(randint(border_thickness, height - border_thickness - 60.f));
+			powerups.push_back({{x_pos, y_pos}, this_powerup});
 		}
-		uint8_t choice = randint(0, powerup_options.size()/3);
-		PowerUp* this_powerup = &powerup_options[choice * 3 + tier];
-	
-		float x_pos = (float)(randint(border_thickness, width - border_thickness - 60.f));
-		float y_pos = (float)(randint(border_thickness, height - border_thickness - 60.f));
-		powerups.push_back({{x_pos, y_pos}, this_powerup});
 	}
 
 	bool end_result = false;
@@ -276,7 +278,6 @@ bool Scene::advanceScene(float d_t) {
 				
 				float magnitude = std::pow((c_1_x - c_2_x)*(c_1_x - c_2_x)+(c_1_y - c_2_y)*(c_1_y - c_2_y), 0.5);
 				if (magnitude <= this_ball->radius + 27.f) {
-					// Need to check pixels though.
 					PowerUp* this_powerup = std::get<1>(powerups[s]);
 					bool apply_powerup = true;
 					
@@ -305,6 +306,7 @@ bool Scene::advanceScene(float d_t) {
 							this_ball->d_y *= this_powerup->amount;	
 						}
 						this_ball->current_powerup = {this_powerup->duration, this_powerup};
+						powerup_sound->play();
 					}
 					powerups.erase(powerups.begin() + s);
 				} else {
