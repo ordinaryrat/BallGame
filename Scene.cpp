@@ -138,7 +138,8 @@ VectorD Ball::twoDimCollision(Ball* other_ball) {
 	}
 }
 
-bool Scene::advanceScene(float d_t) {
+BackSend Scene::advanceScene(float d_t) {
+	BackSend send_back_info;
 	if (match_type == POWERUP) {
 		uint16_t spawn_chance = 10000 * (powerup_spawn_rate/std::pow(powerups.size() + 1.f, 2));
 		if (randint(0, 10000) <= spawn_chance) {
@@ -158,8 +159,6 @@ bool Scene::advanceScene(float d_t) {
 			powerups.push_back({{x_pos, y_pos}, this_powerup});
 		}
 	}
-
-	bool end_result = false;
 
 	total_energy = 0.f;
 	for (uint16_t i = 0; i < balls.size(); i++) {
@@ -308,6 +307,7 @@ bool Scene::advanceScene(float d_t) {
 						this_ball->current_powerup = {this_powerup->duration, this_powerup};
 						powerup_sound->play();
 					}
+					send_back_info.taken_powerups.push_back(powerups[s]);
 					powerups.erase(powerups.begin() + s);
 				} else {
 					s++;
@@ -325,13 +325,13 @@ bool Scene::advanceScene(float d_t) {
 		if (this_ball->color == SOCCER_BALL) {
 			if (this_ball->x + this_ball->radius >= width/2.f - goal_width && this_ball->x + this_ball->radius <= width/2.f + goal_width) {
 				if (this_ball->y > height - border_thickness - 5.0) {
-					end_result = true;	
+					send_back_info.end_result = true;	
 					bottom_score += 1;
 					last_winner = 2;
 					goal_sound->play();
 				}
 				else if (this_ball->y < border_thickness + 5.0 + 100.f) {
-					end_result = true;	
+					send_back_info.end_result = true;	
 					top_score += 1;
 					last_winner = 1;
 					goal_sound->play();
@@ -342,5 +342,5 @@ bool Scene::advanceScene(float d_t) {
 
 		total_energy += (0.5f)*(this_ball->mass)*((this_ball->d_x * this_ball->d_x)+(this_ball->d_y * this_ball->d_y));
 	}
-	return end_result;
+	return send_back_info;
 };

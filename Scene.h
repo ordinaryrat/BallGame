@@ -57,6 +57,16 @@ struct PowerUp {
 	}
 };
 
+struct BackSend {
+	// Container for all the information that is sent back from advancing the scene.
+	bool end_result;
+	std::vector<std::tuple<sf::Vector2f, PowerUp*>> taken_powerups;
+	BackSend() {
+		end_result = false;
+		taken_powerups = {};
+	};
+};
+
 struct Collision {
 	bool occured;
 	
@@ -143,7 +153,7 @@ struct Scene {
 	BallColor ball_color_top;
 	BallColor ball_color_bottom;
 
-	bool advanceScene(float d_t);
+	BackSend advanceScene(float d_t);
 	
 	uint16_t width;
 	uint16_t height;
