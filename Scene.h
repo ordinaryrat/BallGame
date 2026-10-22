@@ -60,7 +60,7 @@ struct PowerUp {
 struct BackSend {
 	// Container for all the information that is sent back from advancing the scene.
 	bool end_result;
-	std::vector<std::tuple<sf::Vector2f, PowerUp*>> taken_powerups;
+	std::vector<std::tuple<sf::Vector2f, PowerUp*, bool>> taken_powerups;
 	BackSend() {
 		end_result = false;
 		taken_powerups = {};

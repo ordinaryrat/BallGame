@@ -307,7 +307,7 @@ BackSend Scene::advanceScene(float d_t) {
 						this_ball->current_powerup = {this_powerup->duration, this_powerup};
 						powerup_sound->play();
 					}
-					send_back_info.taken_powerups.push_back(powerups[s]);
+					send_back_info.taken_powerups.push_back({std::get<0>(powerups[s]), std::get<1>(powerups[s]), apply_powerup});
 					powerups.erase(powerups.begin() + s);
 				} else {
 					s++;

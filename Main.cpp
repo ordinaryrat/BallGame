@@ -110,15 +110,15 @@ const float POWERUP_SPAWN_RATE = 0.005f;
 std::vector<PowerUp> POWERUP_OPTIONS = {
 	PowerUp("Heal 25%", PU_HEALTH, 0, 0.0021, 2), 
 	PowerUp("Heal 50%", PU_HEALTH, 1, 0.0042, 2), 
-	PowerUp("Heal 75%", PU_HEALTH, 2, 0.0063, 2),
+	PowerUp("Heal 100%", PU_HEALTH, 2, 0.0083, 2),
 	
 	PowerUp("Speed +25%", PU_SPEED, 0, 1.25, 6), 
-	PowerUp("Speed +50%", PU_SPEED, 1, 1.5, 6), 
-	PowerUp("Speed +75%", PU_SPEED, 2, 1.75, 6),
+	PowerUp("Speed +75%", PU_SPEED, 1, 1.75, 6), 
+	PowerUp("Speed +150%", PU_SPEED, 2, 2.5, 6),
 	
 	PowerUp("Mass +25%", PU_MASS, 0, 1.25, 6), 
 	PowerUp("Mass +50%", PU_MASS, 1, 1.5, 6), 
-	PowerUp("Mass +75%", PU_MASS, 2, 1.75, 6),
+	PowerUp("Mass +100%", PU_MASS, 2, 2.0, 6),
 };
 
 // --- END OF CONFIGURATION ---
@@ -128,6 +128,8 @@ std::map<Target, sf::Texture> powerup_textures = {
 	{PU_SPEED, sf::Texture("media/speed.png")},
 	{PU_MASS, sf::Texture("media/mass.png")},
 };
+
+sf::Color powerup_tier_colors[3] = {sf::Color(198, 73, 0), sf::Color(198, 198, 198), sf::Color(255, 216, 0)};
 
 std::map<BallColor, std::string> color_strings = {
 	{RED, "Red"},
@@ -365,11 +367,13 @@ struct EventText {
 	sf::Text* text;
 	float current_duration;
 	float total_duration;
+	sf::Vector2f text_pos;
 
-	EventText(sf::Text* set_text, float set_total_duration) {
+	EventText(sf::Text* set_text, float set_total_duration, sf::Vector2f set_text_pos) {
 		text = set_text;
 		current_duration = 0;
 		total_duration = set_total_duration;
+		text_pos = set_text_pos;
 	}
 };
 
@@ -582,11 +586,17 @@ int main(int argc, char** argv) {
 					}
 					resetScene(scene);
 				}
-				for (std::tuple<sf::Vector2f, PowerUp*> powerup_info : received_info.taken_powerups) {
+				for (std::tuple<sf::Vector2f, PowerUp*, bool> powerup_info : received_info.taken_powerups) {
 					PowerUp* this_powerup = std::get<1>(powerup_info);
-					sf::Text* new_text = new sf::Text(courier, this_powerup->name, 18);
+					sf::Text* new_text = new sf::Text(courier, "", 30);
+					if (std::get<2>(powerup_info)) {
+						new_text->setString(this_powerup->name);
+					} else {
+						new_text->setString("Ignored");
+					}
 					new_text->setPosition(std::get<0>(powerup_info));
-					event_texts.push_back(EventText(new_text, 2.25));
+					new_text->setFillColor(powerup_tier_colors[this_powerup->tier]);
+					event_texts.push_back(EventText(new_text, 2.25, std::get<0>(powerup_info)));
 				}
 				current_time_progress = 0.f;
 			}
@@ -628,8 +638,10 @@ int main(int argc, char** argv) {
 			sf::Text* this_text = event_texts[i].text;
 			//float font_size = (event_texts[i].end_font_size - event_texts[i].initial_font_size) * (event_texts[i].current_duration/event_texts[i].total_duration) + event_texts[i].initial_font_size;
 			//this_text->setCharacterSize((uint8_t)font_size);
-			float scale_change = 1 + (event_texts[i].current_duration/event_texts[i].total_duration) * 2; 
+			float scale_change = 0.3 + (event_texts[i].current_duration/event_texts[i].total_duration) * 2; 
 			this_text->setScale({scale_change, scale_change});
+			sf::FloatRect temp_text_rect = this_text->getGlobalBounds();
+			this_text->setPosition({event_texts[i].text_pos.x - temp_text_rect.size.x/2.f, event_texts[i].text_pos.y - temp_text_rect.size.y/2.f});
 			window.draw(*this_text);
 			i++;
 		}
