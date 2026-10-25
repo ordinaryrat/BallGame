@@ -121,6 +121,12 @@ std::vector<PowerUp> POWERUP_OPTIONS = {
 	PowerUp("Mass +100%", PU_MASS, 2, 2.0, 6),
 };
 
+const float first_delay_time = 1.f;
+bool first_delay = true;
+
+const float second_delay_time = 0.5f;
+bool second_delay = true;
+
 // --- END OF CONFIGURATION ---
 
 std::map<Target, sf::Texture> powerup_textures = {
@@ -153,13 +159,6 @@ const uint16_t PADDING = 95;
 bool HEALTH = false;
 
 const float d_t = 1.f/60.f;
-
-const float first_delay_time = 1.f;
-bool first_delay = true;
-
-const float second_delay_time = 0.f;
-bool second_delay = true;
-
 
 std::map<BallColor, sf::Color> ball_colors = {
 	{RED, sf::Color(255, 0, 0)},
@@ -408,6 +407,9 @@ int main(int argc, char** argv) {
 	border.setOutlineThickness(BORDER_THICKNESS);
 	border.setPosition({total_border, total_border});
 	
+	sf::RectangleShape delay_cover({WIDTH, HEIGHT});
+	delay_cover.setFillColor(sf::Color(255, 255, 255, 100));
+	
 	sf::RectangleShape health_bar({10, 10});
 	health_bar.setFillColor(sf::Color(0, 0, 0, 255));
 	health_bar.setOutlineColor({255, 255, 255});
@@ -628,7 +630,7 @@ int main(int argc, char** argv) {
 				powerup_tier_sprites[std::get<1>(this_powerup)->tier].setPosition({std::get<0>(this_powerup).x, std::get<0>(this_powerup).y});
 				window.draw(powerup_tier_sprites[std::get<1>(this_powerup)->tier]);
 				
-				powerup_sprites[std::get<1>(this_powerup)->target]->setPosition({std::get<0>(this_powerup).x + 16.f, std::get<0>(this_powerup).y + 16.f});
+				powerup_sprites[std::get<1>(this_powerup)->target]->setPosition({std::get<0>(this_powerup).x + 15.f, std::get<0>(this_powerup).y + 16.f});
 				window.draw(*(powerup_sprites[std::get<1>(this_powerup)->target]));
 			}
 		}
@@ -664,7 +666,12 @@ int main(int argc, char** argv) {
 				window.draw(game_winner_text);
 			}
 		}
-		
+	
+		if (!first_delay && second_delay) {
+			delay_cover.setFillColor({255, 255, 255, (uint8_t)((1 - (current_time_progress/second_delay_time)) * 90.f)});
+			window.draw(delay_cover);
+		}
+
 		//red_controlled_area.setPosition({total_border, total_border});
 		//window.draw(red_controlled_area);
 		
