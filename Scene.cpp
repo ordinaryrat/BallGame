@@ -141,7 +141,7 @@ VectorD Ball::twoDimCollision(Ball* other_ball) {
 BackSend Scene::advanceScene(float d_t) {
 	BackSend send_back_info;
 	if (match_type == POWERUP) {
-		uint16_t spawn_chance = 10000 * (powerup_spawn_rate/std::pow(powerups.size() + 1.f, 2));
+		uint16_t spawn_chance = 10000 * (powerup_spawn_rate/std::pow(powerups.size() + 1.f, 3));
 		if (randint(0, 10000) <= spawn_chance) {
 			uint8_t tier = randint(0, 100);
 			if (tier <= 5) {
@@ -307,7 +307,7 @@ BackSend Scene::advanceScene(float d_t) {
 						this_ball->current_powerup = {this_powerup->duration, this_powerup};
 						powerup_sound->play();
 					}
-					send_back_info.taken_powerups.push_back({std::get<0>(powerups[s]), std::get<1>(powerups[s]), apply_powerup});
+					send_back_info.taken_powerups.push_back({std::get<0>(powerups[s]), std::get<1>(powerups[s]), apply_powerup, this_ball});
 					powerups.erase(powerups.begin() + s);
 				} else {
 					s++;

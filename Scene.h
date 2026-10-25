@@ -57,16 +57,6 @@ struct PowerUp {
 	}
 };
 
-struct BackSend {
-	// Container for all the information that is sent back from advancing the scene.
-	bool end_result;
-	std::vector<std::tuple<sf::Vector2f, PowerUp*, bool>> taken_powerups;
-	BackSend() {
-		end_result = false;
-		taken_powerups = {};
-	};
-};
-
 struct Collision {
 	bool occured;
 	
@@ -144,6 +134,16 @@ struct Ball {
 		display = true;
 	
 		current_powerup = {0, nullptr};
+	};
+};
+
+struct BackSend {
+	// Container for all the information that is sent back from advancing the scene.
+	bool end_result;
+	std::vector<std::tuple<sf::Vector2f, PowerUp*, bool, Ball*>> taken_powerups; // This should probably be its own struct at this point.
+	BackSend() {
+		end_result = false;
+		taken_powerups = {};
 	};
 };
 

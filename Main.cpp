@@ -27,7 +27,7 @@ float min(float num1, float num2) {
 
 // --- CONFIGURATION ---
 
-const MatchType MATCH_TYPE = POWERUP;
+const MatchType MATCH_TYPE = SOCCER;
 
 void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_factor, float* ball_mass, float* ball_health) {
 	switch (ball_color) {
@@ -43,17 +43,18 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
 			break;
 		case BLUE:
 			// Normally 35 and 1
-			*ball_radius = 50.f;	
-			*ball_speed_factor = 1.4f;	
+			*ball_radius = 40.f;	
+			*ball_speed_factor = 1.9f;	
 			break;
 		case GREEN: 
+			// Normally 75 and 0.3
 			*ball_radius = 75.f;	
-			*ball_speed_factor = 0.3f;	
+			*ball_speed_factor = 1.5f;	
 			break;
 		case YELLOW:
 			// Normally 30 and 1.3
-			*ball_radius = 30.f;	
-			*ball_speed_factor = 1.35f;	
+			*ball_radius = 40.f;	
+			*ball_speed_factor = 1.5f;	
 			break;
 		case DARK_GREEN: 
 			*ball_radius = 135.f;	
@@ -95,8 +96,8 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
 BallColor ball_2_color = BLUE; // TOP
 uint8_t ball_2_count = 3;
 
-BallColor ball_1_color = RED; // BOTTOM
-uint8_t ball_1_count = 3;
+BallColor ball_1_color = GREEN; // BOTTOM
+uint8_t ball_1_count = 2;
 
 // SOCCER
 float GOAL_WIDTH = 150.f;
@@ -106,7 +107,7 @@ float SOCCER_BALL_MASS = 6.f;
 sf::Texture powerup_tier_textures[3] = {sf::Texture("media/bronzepu.png"), sf::Texture("media/silverpu.png"), sf::Texture("media/goldpu.png")};
 sf::Image powerup_backer("media/goldpu.png");
 
-const float POWERUP_SPAWN_RATE = 0.005f;
+const float POWERUP_SPAWN_RATE = 0.01f;
 std::vector<PowerUp> POWERUP_OPTIONS = {
 	PowerUp("Heal 25%", PU_HEALTH, 0, 0.0021, 2), 
 	PowerUp("Heal 50%", PU_HEALTH, 1, 0.0042, 2), 
@@ -154,7 +155,7 @@ bool HEALTH = false;
 
 const float d_t = 1.f/60.f;
 
-const float first_delay_time = 1.f;
+const float first_delay_time = 4.f;
 bool first_delay = true;
 
 const float second_delay_time = 0.f;
@@ -368,12 +369,14 @@ struct EventText {
 	float current_duration;
 	float total_duration;
 	sf::Vector2f text_pos;
+	Ball* follow_ball;
 
-	EventText(sf::Text* set_text, float set_total_duration, sf::Vector2f set_text_pos) {
+	EventText(sf::Text* set_text, float set_total_duration, sf::Vector2f set_text_pos, Ball* set_follow_ball) {
 		text = set_text;
 		current_duration = 0;
 		total_duration = set_total_duration;
 		text_pos = set_text_pos;
+		follow_ball = set_follow_ball;
 	}
 };
 
@@ -573,8 +576,10 @@ int main(int argc, char** argv) {
 						i++;
 					}
 				}
-				
-				BackSend received_info = scene->advanceScene(current_time_progress);
+				BackSend received_info;
+				if (game_over == 0) {	
+					received_info = scene->advanceScene(current_time_progress);
+				}
 				if (game_over == 0 && received_info.end_result) {
 					if (MATCH_TYPE == SOCCER) {
 						if (scene->bottom_score >= 2) {
@@ -586,17 +591,18 @@ int main(int argc, char** argv) {
 					}
 					resetScene(scene);
 				}
-				for (std::tuple<sf::Vector2f, PowerUp*, bool> powerup_info : received_info.taken_powerups) {
+				for (std::tuple<sf::Vector2f, PowerUp*, bool, Ball*> powerup_info : received_info.taken_powerups) {
 					PowerUp* this_powerup = std::get<1>(powerup_info);
-					sf::Text* new_text = new sf::Text(courier, "", 30);
+					sf::Text* new_text = new sf::Text(courier, "", 50);
 					if (std::get<2>(powerup_info)) {
 						new_text->setString(this_powerup->name);
 					} else {
 						new_text->setString("Ignored");
 					}
+					new_text->setStyle(sf::Text::Bold);
 					new_text->setPosition(std::get<0>(powerup_info));
 					new_text->setFillColor(powerup_tier_colors[this_powerup->tier]);
-					event_texts.push_back(EventText(new_text, 2.25, std::get<0>(powerup_info)));
+					event_texts.push_back(EventText(new_text, 1.5, std::get<0>(powerup_info), std::get<3>(powerup_info)));
 				}
 				current_time_progress = 0.f;
 			}
@@ -628,7 +634,7 @@ int main(int argc, char** argv) {
 				powerup_tier_sprites[std::get<1>(this_powerup)->tier].setPosition({std::get<0>(this_powerup).x, std::get<0>(this_powerup).y});
 				window.draw(powerup_tier_sprites[std::get<1>(this_powerup)->tier]);
 				
-				powerup_sprites[std::get<1>(this_powerup)->target]->setPosition({std::get<0>(this_powerup).x + 16.f, std::get<0>(this_powerup).y + 16.f});
+				powerup_sprites[std::get<1>(this_powerup)->target]->setPosition({std::get<0>(this_powerup).x + 14.f, std::get<0>(this_powerup).y + 13.f});
 				window.draw(*(powerup_sprites[std::get<1>(this_powerup)->target]));
 			}
 		}
@@ -638,10 +644,14 @@ int main(int argc, char** argv) {
 			sf::Text* this_text = event_texts[i].text;
 			//float font_size = (event_texts[i].end_font_size - event_texts[i].initial_font_size) * (event_texts[i].current_duration/event_texts[i].total_duration) + event_texts[i].initial_font_size;
 			//this_text->setCharacterSize((uint8_t)font_size);
-			float scale_change = 0.3 + (event_texts[i].current_duration/event_texts[i].total_duration) * 2; 
+			float scale_change = 0.05 + (event_texts[i].current_duration/event_texts[i].total_duration) * 1.2; 
 			this_text->setScale({scale_change, scale_change});
 			sf::FloatRect temp_text_rect = this_text->getGlobalBounds();
-			this_text->setPosition({event_texts[i].text_pos.x - temp_text_rect.size.x/2.f, event_texts[i].text_pos.y - temp_text_rect.size.y/2.f});
+			//if (event_texts[i].follow_ball != nullptr && event_texts[i].follow_ball->display) {
+				//this_text->setPosition({event_texts[i].follow_ball->x - temp_text_rect.size.x/2.f, (HEIGHT - event_texts[i].follow_ball->y) - temp_text_rect.size.y/2.f});
+			//} else {
+				this_text->setPosition({event_texts[i].text_pos.x - temp_text_rect.size.x/2.f, event_texts[i].text_pos.y - temp_text_rect.size.y/2.f});
+			//}
 			window.draw(*this_text);
 			i++;
 		}
