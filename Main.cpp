@@ -99,6 +99,8 @@ uint8_t ball_2_count = 3;
 BallColor ball_1_color = GREEN; // BOTTOM
 uint8_t ball_1_count = 2;
 
+sf::Music music("media/Peloc.mp3");
+
 // SOCCER
 float GOAL_WIDTH = 150.f;
 float SOCCER_BALL_MASS = 6.f;
@@ -411,7 +413,7 @@ int main(int argc, char** argv) {
 	border.setPosition({total_border, total_border});
 	
 	sf::RectangleShape delay_cover({WIDTH, HEIGHT});
-	delay_cover.setFillColor(sf::Color(255, 255, 255, 100));
+	delay_cover.setFillColor(sf::Color(255, 255, 255, 160));
 	
 	sf::RectangleShape health_bar({10, 10});
 	health_bar.setFillColor(sf::Color(0, 0, 0, 255));
@@ -433,6 +435,7 @@ int main(int argc, char** argv) {
 	sf::Text game_winner_text(courier, "0", 80);
 	game_winner_text.setStyle(sf::Text::Bold);
 
+	music.setLooping(true);
 
 	std::vector<uint8_t>* red_gradient = (generateGradient(WIDTH - total_border * 2, 150, {255, 0, 0, 200}, {0, 0, 0, 0}));
 	
@@ -556,6 +559,7 @@ int main(int argc, char** argv) {
 			if (current_time_progress > first_delay_time) {
 				first_delay = false;
 				current_time_progress = 0.f;
+				//music.play();
 			}
 		} else if (second_delay) {
 			if (current_time_progress > second_delay_time) {
@@ -678,7 +682,7 @@ int main(int argc, char** argv) {
 		}
 	
 		if (!first_delay && second_delay) {
-			delay_cover.setFillColor({255, 255, 255, (uint8_t)((1 - (current_time_progress/second_delay_time)) * 90.f)});
+			delay_cover.setFillColor({255, 255, 255, (uint8_t)((1 - (current_time_progress/second_delay_time)) * 150.f)});
 			window.draw(delay_cover);
 		}
 
