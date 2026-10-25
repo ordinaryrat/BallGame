@@ -122,7 +122,7 @@ std::vector<PowerUp> POWERUP_OPTIONS = {
 	PowerUp("Mass +100%", PU_MASS, 2, 2.0, 6),
 };
 
-const float first_delay_time = 1.f;
+const float first_delay_time = 4.f;
 bool first_delay = true;
 
 const float second_delay_time = 0.5f;
@@ -161,16 +161,6 @@ bool HEALTH = false;
 
 const float d_t = 1.f/60.f;
 
-<<<<<<< HEAD
-const float first_delay_time = 4.f;
-bool first_delay = true;
-
-const float second_delay_time = 0.f;
-bool second_delay = true;
-
-
-=======
->>>>>>> 20b5bdb7bdbe6ebdea8d7908d7db56ee06465148
 std::map<BallColor, sf::Color> ball_colors = {
 	{RED, sf::Color(255, 0, 0)},
 	{GREEN, sf::Color(0, 255, 0)},
@@ -646,11 +636,7 @@ int main(int argc, char** argv) {
 				powerup_tier_sprites[std::get<1>(this_powerup)->tier].setPosition({std::get<0>(this_powerup).x, std::get<0>(this_powerup).y});
 				window.draw(powerup_tier_sprites[std::get<1>(this_powerup)->tier]);
 				
-<<<<<<< HEAD
-				powerup_sprites[std::get<1>(this_powerup)->target]->setPosition({std::get<0>(this_powerup).x + 14.f, std::get<0>(this_powerup).y + 13.f});
-=======
 				powerup_sprites[std::get<1>(this_powerup)->target]->setPosition({std::get<0>(this_powerup).x + 15.f, std::get<0>(this_powerup).y + 16.f});
->>>>>>> 20b5bdb7bdbe6ebdea8d7908d7db56ee06465148
 				window.draw(*(powerup_sprites[std::get<1>(this_powerup)->target]));
 			}
 		}
