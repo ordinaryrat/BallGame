@@ -27,7 +27,7 @@ float min(float num1, float num2) {
 
 // --- CONFIGURATION ---
 
-const MatchType MATCH_TYPE = POWERUP;
+const MatchType MATCH_TYPE = SOCCER;
 
 void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_factor, float* ball_mass, float* ball_health) {
 	switch (ball_color) {
@@ -384,6 +384,10 @@ struct EventText {
 
 std::vector<EventText> event_texts = {};
 
+sf::Color toRGBA(sf::Color prev_color, uint8_t a_val) {
+	return sf::Color(prev_color.r, prev_color.g, prev_color.b, a_val);
+}
+
 int main(int argc, char** argv) {
 	getBallValues(ball_1_color, &ball_1_radius, &ball_1_speed_factor, &ball_1_mass, &ball_1_health);
 	getBallValues(ball_2_color, &ball_2_radius, &ball_2_speed_factor, &ball_2_mass, &ball_2_health);
@@ -437,20 +441,16 @@ int main(int argc, char** argv) {
 	game_winner_text.setStyle(sf::Text::Bold);
 
 	music.setLooping(true);
+	
+	sf::Texture bottom_area_grad_text({WIDTH - total_border * 2, 200});
+	bottom_area_grad_text.update(generateGradient(WIDTH - total_border * 2, 200, {0, 0, 0, 0},  toRGBA(ball_colors[ball_1_color], 255))->data());
+	
+	sf::Sprite bottom_area_grad(bottom_area_grad_text);
+	
+	sf::Texture top_area_grad_text({WIDTH - total_border * 2, 200});
+	top_area_grad_text.update(generateGradient(WIDTH - total_border * 2, 200, toRGBA(ball_colors[ball_2_color], 255), {0, 0, 0, 0})->data());
 
-	std::vector<uint8_t>* red_gradient = (generateGradient(WIDTH - total_border * 2, 150, {255, 0, 0, 200}, {0, 0, 0, 0}));
-	
-	sf::Texture red_controlled_area_text({WIDTH - total_border * 2, 150});
-	red_controlled_area_text.update(red_gradient->data());
-	
-	//sf::Sprite red_controlled_area(red_controlled_area_text);
-	
-	std::vector<uint8_t>* blue_gradient = (generateGradient(WIDTH - total_border * 2, 150, {0, 0, 0, 0}, {0, 0, 255, 200}));
-	
-	sf::Texture blue_controlled_area_text({WIDTH - total_border * 2, 150});
-	blue_controlled_area_text.update(blue_gradient->data());
-
-	//sf::Sprite blue_controlled_area(blue_controlled_area_text);
+	sf::Sprite top_area_grad(top_area_grad_text);
 
 	// Setting for HEALTH 
 	HEALTH = MATCH_TYPE == DUEL || MATCH_TYPE == POWERUP;
@@ -480,6 +480,12 @@ int main(int argc, char** argv) {
 		window.draw(border);
 		
 		if (MATCH_TYPE == SOCCER) {
+			top_area_grad.setPosition({total_border, total_border});
+			window.draw(top_area_grad);
+			
+			bottom_area_grad.setPosition({total_border, HEIGHT - total_border - 200});
+			window.draw(bottom_area_grad);
+			
 			line_part.setFillColor(ball_colors[ball_2_color]);
 			goal.setFillColor(ball_colors[ball_2_color]);
 			for (float x = total_border; x < WIDTH - total_border; x += 40.f) {
@@ -687,12 +693,6 @@ int main(int argc, char** argv) {
 			delay_cover.setFillColor({255, 255, 255, (uint8_t)((1 - (current_time_progress/second_delay_time)) * 150.f)});
 			window.draw(delay_cover);
 		}
-
-		//red_controlled_area.setPosition({total_border, total_border});
-		//window.draw(red_controlled_area);
-		
-		//blue_controlled_area.setPosition({total_border, HEIGHT - total_border - 150});
-		//window.draw(blue_controlled_area);
 
 		window.display();
 	}
