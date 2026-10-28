@@ -27,14 +27,14 @@ float min(float num1, float num2) {
 
 // --- CONFIGURATION ---
 
-const MatchType MATCH_TYPE = SOCCER;
+const MatchType MATCH_TYPE = POWERUP;
 
 void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_factor, float* ball_mass, float* ball_health) {
 	switch (ball_color) {
 		case RED: 
 			// Normally 50 and 0.7
 			*ball_radius = 55.f;	
-			*ball_speed_factor = 1.1f;	
+			*ball_speed_factor = 1.3f;	
 			break;
 		case PINK: 
 			// Normally 55 and 1.7
@@ -49,7 +49,7 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
 		case GREEN: 
 			// Normally 75 and 0.3
 			*ball_radius = 75.f;	
-			*ball_speed_factor = 1.5f;	
+			*ball_speed_factor = 1.7f;	
 			break;
 		case YELLOW:
 			// Normally 30 and 1.3
@@ -79,7 +79,6 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
 	}
 
 	if (MATCH_TYPE == POWERUP) {
-		*ball_health *= 2.f;
 	}
 }
 
@@ -93,17 +92,17 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
  * ORANGE: 1
 */
 
-BallColor ball_2_color = BLUE; // TOP
+BallColor ball_2_color = RED; // TOP
 uint8_t ball_2_count = 3;
 
-BallColor ball_1_color = GREEN; // BOTTOM
-uint8_t ball_1_count = 2;
+BallColor ball_1_color = BLUE; // BOTTOM
+uint8_t ball_1_count = 6;
 
 sf::Music music("media/Peloc.mp3");
 
 // SOCCER
 float GOAL_WIDTH = 150.f;
-float SOCCER_BALL_MASS = 6.f;
+float SOCCER_BALL_MASS = 10.f;
 
 // POWERUP
 sf::Texture powerup_tier_textures[3] = {sf::Texture("media/bronzepu.png"), sf::Texture("media/silverpu.png"), sf::Texture("media/goldpu.png")};
@@ -187,6 +186,8 @@ sf::SoundBuffer goal_sound_buffer("media/goal.wav");
 
 // https://freesound.org/people/jeremysykes/sounds/341227/
 sf::SoundBuffer powerup_sound_buffer("media/powerup.wav");
+
+// https://freesound.org/people/JimHurt/sounds/875793/
 
 sf::Sound crash_sound(crash_sound_buffer);
 sf::Sound kick_sound(kick_sound_buffer);
@@ -560,6 +561,7 @@ int main(int argc, char** argv) {
 				first_delay = false;
 				current_time_progress = 0.f;
 				//music.play();
+				//start_sound.play();
 			}
 		} else if (second_delay) {
 			if (current_time_progress > second_delay_time) {
