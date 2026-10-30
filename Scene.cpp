@@ -225,6 +225,7 @@ BackSend Scene::advanceScene(float d_t) {
 					if (this_ball_mov.x != this_ball->d_x || this_ball_mov.y != this_ball->d_y) {
 						if (this_ball->color == SOCCER_BALL || other_ball->color == SOCCER_BALL) {
 							kick_sound->play();
+							send_back_info.collision_with_soccer_ball = true;
 						} else {
 							crash_sound->play();
 						}

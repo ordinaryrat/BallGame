@@ -141,9 +141,12 @@ struct BackSend {
 	// Container for all the information that is sent back from advancing the scene.
 	bool end_result;
 	std::vector<std::tuple<sf::Vector2f, PowerUp*, bool, Ball*>> taken_powerups; // This should probably be its own struct at this point.
+	
+	bool collision_with_soccer_ball;
 	BackSend() {
 		end_result = false;
 		taken_powerups = {};
+		collision_with_soccer_ball = false;
 	};
 };
 
