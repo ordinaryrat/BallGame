@@ -4,15 +4,14 @@ let s:cpo_save=&cpo
 set cpo&vim
 xmap gx <Plug>(open-word-under-cursor)
 nmap gx <Plug>(open-word-under-cursor)
-nnoremap <Plug>(open-word-under-cursor) <ScriptCmd>vim9.Open(GetWordUnderCursor())
-xnoremap <Plug>(open-word-under-cursor) <ScriptCmd>vim9.Open(getregion(getpos('v'), getpos('.'), { type: mode() })->join())
-xnoremap <silent> <Plug>NetrwBrowseXVis :call netrw#BrowseXVis()
 nnoremap <silent> <Plug>NetrwBrowseX :call netrw#BrowseX(netrw#GX(),netrw#CheckIfRemote(netrw#GX()))
+xnoremap <silent> <Plug>NetrwBrowseXVis :call netrw#BrowseXVis()
+xnoremap <Plug>(open-word-under-cursor) <ScriptCmd>vim9.Open(getregion(getpos('v'), getpos('.'), { type: mode() })->join())
+nnoremap <Plug>(open-word-under-cursor) <ScriptCmd>vim9.Open(GetWordUnderCursor())
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set autoindent
 set background=dark
-set backspace=indent,eol,start
 set completeopt=
 set fileencodings=ucs-bom,utf-8,default,latin1
 set grepformat=
@@ -22,7 +21,6 @@ set incsearch
 set nomodeline
 set omnifunc=syntaxcomplete#Complete
 set printoptions=paper:letter
-set ruler
 set runtimepath=~/.vim,/var/lib/vim/addons,/etc/vim,/usr/share/vim/vimfiles,/usr/share/vim/vim91,/usr/share/vim/vim91/pack/dist/opt/netrw,/usr/share/vim/vimfiles/after,/etc/vim/after,/var/lib/vim/addons/after,~/.vim/after
 set shiftwidth=4
 set smartindent
@@ -40,11 +38,7 @@ cd ~/Documents/BallGame
 if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
   let s:wipebuf = bufnr('%')
 endif
-if &shortmess =~ 'A'
-  set shortmess=aoOA
-else
-  set shortmess=aoO
-endif
+set shortmess+=aoO
 badd +1 Main.cpp
 badd +1 Scene.cpp
 badd +1 Scene.h
@@ -71,9 +65,10 @@ set winminheight=0
 set winheight=1
 set winminwidth=0
 set winwidth=1
-exe 'vert 1resize ' . ((&columns * 84 + 84) / 168)
-exe 'vert 2resize ' . ((&columns * 83 + 84) / 168)
+exe 'vert 1resize ' . ((&columns * 114 + 115) / 230)
+exe 'vert 2resize ' . ((&columns * 115 + 115) / 230)
 argglobal
+balt Scene.h
 setlocal keymap=
 setlocal noarabic
 setlocal autoindent
@@ -95,6 +90,7 @@ setlocal comments=sO:*\ -,mO:*\ \ ,exO:*/,s1:/*,mb:*,ex:*/,:///,://
 setlocal commentstring=//\ %s
 setlocal complete=.,w,b,u,t,i
 setlocal completefunc=
+setlocal completeopt=
 setlocal concealcursor=
 setlocal conceallevel=0
 setlocal nocopyindent
@@ -106,13 +102,16 @@ setlocal cursorlineopt=both
 setlocal define=^\\s*#\\s*define
 setlocal dictionary=
 setlocal nodiff
+setlocal diffanchors=
 setlocal equalprg=
 setlocal errorformat=
+setlocal eventignorewin=
 setlocal noexpandtab
 if &filetype != 'cpp'
 setlocal filetype=cpp
 endif
 setlocal fillchars=
+setlocal findfunc=
 setlocal fixendofline
 setlocal foldcolumn=0
 setlocal foldenable
@@ -130,6 +129,7 @@ setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=croql
 setlocal formatprg=
+setlocal grepformat=
 setlocal grepprg=
 setlocal iminsert=0
 setlocal imsearch=-1
@@ -140,6 +140,7 @@ setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
 setlocal noinfercase
 setlocal iskeyword=@,48-57,_,192-255
 setlocal keywordprg=
+setlocal lhistory=10
 setlocal nolinebreak
 setlocal nolisp
 setlocal lispoptions=
@@ -203,20 +204,21 @@ setlocal varsofttabstop=
 setlocal vartabstop=
 setlocal virtualedit=
 setlocal wincolor=
+setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal wrap
 setlocal wrapmargin=0
-let s:l = 30 - ((29 * winheight(0) + 18) / 36)
+let s:l = 1 - ((0 * winheight(0) + 26) / 52)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
-keepjumps 30
+keepjumps 1
 normal! 0
 wincmd w
 argglobal
-terminal ++curwin ++cols=83 ++rows=36 
-let s:term_buf_6 = bufnr()
+terminal ++curwin ++cols=115 ++rows=52 
+let s:term_buf_7 = bufnr()
 balt Main.cpp
 setlocal keymap=
 setlocal noarabic
@@ -239,6 +241,7 @@ setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-
 setlocal commentstring=/*\ %s\ */
 setlocal complete=.,w,b,u,t,i
 setlocal completefunc=
+setlocal completeopt=
 setlocal concealcursor=
 setlocal conceallevel=0
 setlocal nocopyindent
@@ -250,13 +253,16 @@ setlocal cursorlineopt=both
 setlocal define=
 setlocal dictionary=
 setlocal nodiff
+setlocal diffanchors=
 setlocal equalprg=
 setlocal errorformat=
+setlocal eventignorewin=
 setlocal noexpandtab
 if &filetype != ''
 setlocal filetype=
 endif
 setlocal fillchars=
+setlocal findfunc=
 setlocal fixendofline
 setlocal foldcolumn=0
 setlocal foldenable
@@ -274,6 +280,7 @@ setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcq
 setlocal formatprg=
+setlocal grepformat=
 setlocal grepprg=
 setlocal iminsert=0
 setlocal imsearch=-1
@@ -284,6 +291,7 @@ setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
 setlocal noinfercase
 setlocal iskeyword=@,48-57,_,192-255
 setlocal keywordprg=
+setlocal lhistory=10
 setlocal nolinebreak
 setlocal nolisp
 setlocal lispoptions=
@@ -347,19 +355,20 @@ setlocal varsofttabstop=
 setlocal vartabstop=
 setlocal virtualedit=
 setlocal wincolor=
+setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal wrap
 setlocal wrapmargin=0
-let s:l = 1 - ((0 * winheight(0) + 18) / 36)
+let s:l = 1 - ((0 * winheight(0) + 26) / 52)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
 keepjumps 1
 normal! 0
 wincmd w
-exe 'vert 1resize ' . ((&columns * 84 + 84) / 168)
-exe 'vert 2resize ' . ((&columns * 83 + 84) / 168)
+exe 'vert 1resize ' . ((&columns * 114 + 115) / 230)
+exe 'vert 2resize ' . ((&columns * 115 + 115) / 230)
 tabnext
 edit Scene.h
 let s:save_splitbelow = &splitbelow
@@ -378,8 +387,8 @@ set winminheight=0
 set winheight=1
 set winminwidth=0
 set winwidth=1
-exe 'vert 1resize ' . ((&columns * 84 + 84) / 168)
-exe 'vert 2resize ' . ((&columns * 83 + 84) / 168)
+exe 'vert 1resize ' . ((&columns * 115 + 115) / 230)
+exe 'vert 2resize ' . ((&columns * 114 + 115) / 230)
 argglobal
 balt Scene.cpp
 setlocal keymap=
@@ -403,6 +412,7 @@ setlocal comments=sO:*\ -,mO:*\ \ ,exO:*/,s1:/*,mb:*,ex:*/,:///,://
 setlocal commentstring=/*%s*/
 setlocal complete=.,w,b,u,t,i
 setlocal completefunc=
+setlocal completeopt=
 setlocal concealcursor=
 setlocal conceallevel=0
 setlocal nocopyindent
@@ -414,13 +424,16 @@ setlocal cursorlineopt=both
 setlocal define=^\\s*#\\s*define
 setlocal dictionary=
 setlocal nodiff
+setlocal diffanchors=
 setlocal equalprg=
 setlocal errorformat=
+setlocal eventignorewin=
 setlocal noexpandtab
 if &filetype != 'c'
 setlocal filetype=c
 endif
 setlocal fillchars=
+setlocal findfunc=
 setlocal fixendofline
 setlocal foldcolumn=0
 setlocal foldenable
@@ -438,6 +451,7 @@ setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=croql
 setlocal formatprg=
+setlocal grepformat=
 setlocal grepprg=
 setlocal iminsert=0
 setlocal imsearch=-1
@@ -448,6 +462,7 @@ setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
 setlocal noinfercase
 setlocal iskeyword=@,48-57,_,192-255
 setlocal keywordprg=
+setlocal lhistory=10
 setlocal nolinebreak
 setlocal nolisp
 setlocal lispoptions=
@@ -511,11 +526,12 @@ setlocal varsofttabstop=
 setlocal vartabstop=
 setlocal virtualedit=
 setlocal wincolor=
+setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal wrap
 setlocal wrapmargin=0
-let s:l = 1 - ((0 * winheight(0) + 18) / 36)
+let s:l = 1 - ((0 * winheight(0) + 26) / 53)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
@@ -546,6 +562,7 @@ setlocal comments=sO:*\ -,mO:*\ \ ,exO:*/,s1:/*,mb:*,ex:*/,:///,://
 setlocal commentstring=//\ %s
 setlocal complete=.,w,b,u,t,i
 setlocal completefunc=
+setlocal completeopt=
 setlocal concealcursor=
 setlocal conceallevel=0
 setlocal nocopyindent
@@ -557,13 +574,16 @@ setlocal cursorlineopt=both
 setlocal define=^\\s*#\\s*define
 setlocal dictionary=
 setlocal nodiff
+setlocal diffanchors=
 setlocal equalprg=
 setlocal errorformat=
+setlocal eventignorewin=
 setlocal noexpandtab
 if &filetype != 'cpp'
 setlocal filetype=cpp
 endif
 setlocal fillchars=
+setlocal findfunc=
 setlocal fixendofline
 setlocal foldcolumn=0
 setlocal foldenable
@@ -581,6 +601,7 @@ setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=croql
 setlocal formatprg=
+setlocal grepformat=
 setlocal grepprg=
 setlocal iminsert=0
 setlocal imsearch=-1
@@ -591,6 +612,7 @@ setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
 setlocal noinfercase
 setlocal iskeyword=@,48-57,_,192-255
 setlocal keywordprg=
+setlocal lhistory=10
 setlocal nolinebreak
 setlocal nolisp
 setlocal lispoptions=
@@ -654,19 +676,20 @@ setlocal varsofttabstop=
 setlocal vartabstop=
 setlocal virtualedit=
 setlocal wincolor=
+setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal wrap
 setlocal wrapmargin=0
-let s:l = 1 - ((0 * winheight(0) + 18) / 36)
+let s:l = 1 - ((0 * winheight(0) + 26) / 53)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
 keepjumps 1
 normal! 0
 wincmd w
-exe 'vert 1resize ' . ((&columns * 84 + 84) / 168)
-exe 'vert 2resize ' . ((&columns * 83 + 84) / 168)
+exe 'vert 1resize ' . ((&columns * 115 + 115) / 230)
+exe 'vert 2resize ' . ((&columns * 114 + 115) / 230)
 tabnext 1
 set stal=1
 if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0

@@ -25,6 +25,11 @@ float min(float num1, float num2) {
 		return num2;
 }
 
+enum BallTexture {
+	BALL_SOCCER,
+	BALL_PUMPKIN,
+};
+
 // --- CONFIGURATION ---
 
 const MatchType MATCH_TYPE = SOCCER;
@@ -41,6 +46,11 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
 			*ball_radius = 55.f;	
 			*ball_speed_factor = 2.2f;	
 			break;
+		case PURPLE: 
+			// Normally 55 and 1.7
+			*ball_radius = 45.f;	
+			*ball_speed_factor = 2.2f;	
+			break;
 		case BLUE:
 			// Normally 35 and 1
 			*ball_radius = 40.f;	
@@ -49,7 +59,7 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
 		case GREEN: 
 			// Normally 75 and 0.3
 			*ball_radius = 75.f;	
-			*ball_speed_factor = 1.7f;	
+			*ball_speed_factor = 2.0f;	
 			break;
 		case YELLOW:
 			// Normally 30 and 1.3
@@ -92,10 +102,10 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
  * ORANGE: 1
 */
 
-BallColor ball_2_color = YELLOW; // TOP
-uint8_t ball_2_count = 4;
+BallColor ball_2_color = GREEN; // TOP
+uint8_t ball_2_count = 2;
 
-BallColor ball_1_color = RED; // BOTTOM
+BallColor ball_1_color = PURPLE; // BOTTOM
 uint8_t ball_1_count = 3;
 
 sf::Music music("media/Peloc.mp3");
@@ -103,6 +113,7 @@ sf::Music music("media/Peloc.mp3");
 // SOCCER
 float GOAL_WIDTH = 150.f;
 float SOCCER_BALL_MASS = 10.f;
+BallTexture BALL_TEXTURE = BALL_PUMPKIN;
 
 // POWERUP
 sf::Texture powerup_tier_textures[3] = {sf::Texture("media/bronzepu.png"), sf::Texture("media/silverpu.png"), sf::Texture("media/goldpu.png")};
@@ -148,6 +159,7 @@ std::map<BallColor, std::string> color_strings = {
 	{GREEN, "Green"},
 	{BLUE, "Blue"},
 	{PURPLE, "Purple"},
+	{VIOLET, "Violet"},
 	{ORANGE, "Orange"}, 
 	{YELLOW, "Yellow"},
 	{WHITE, "White"},
@@ -171,6 +183,7 @@ std::map<BallColor, sf::Color> ball_colors = {
 	{GREEN, sf::Color(0, 255, 0)},
 	{BLUE, sf::Color(0, 0, 255)},
 	{PURPLE, sf::Color(255, 0, 255)},
+	{VIOLET, sf::Color(255, 0, 200)},
 	{ORANGE, sf::Color(255, 125, 0)},
 	{YELLOW, sf::Color(255, 255, 0)},
 	{WHITE, sf::Color(255, 255, 255)},
@@ -201,6 +214,7 @@ sf::Sound powerup_sound(powerup_sound_buffer);
 sf::Font courier("media/Courier.ttf");
 
 sf::Texture soccer_ball_texture("media/soccerball.png");
+sf::Texture pumpkin_ball_texture("media/pumpkin.png");
 
 sf::Clock delta_clock;
 
@@ -304,14 +318,14 @@ void resetScene(Scene* scene, bool full_reset = false) {
 				uint8_t i = (scene->top_score - 1) % ball_1_count;
 				scene->balls.push_back(new Ball(200, 
 				(i + 1.0) * (WIDTH - total_border*2.f)/(ball_1_count + 1.0) - 50.f + total_border, 
-				ball_1_radius * 2.f + total_border + 100.f + ball_1_radius*2.f + 40.f, 
+				ball_1_radius * 2.f + total_border + 150.f + ball_1_radius*2.f + 40.f, 
 				0.0, 0.0, 50.f, SOCCER_BALL_MASS, SOCCER_BALL, 1));
 				soccer_ball_at = 1 + i;
 			} else if (scene->last_winner == 2) {
 				uint8_t i = (scene->bottom_score - 1) % ball_2_count;
 				scene->balls.push_back(new Ball(200, 
 				(i + 1.0) * (WIDTH - total_border*2.f)/(ball_2_count + 1.0) - 50.f + total_border, 
-				HEIGHT - total_border - 100.f - ball_2_radius*2.f - 40.f, 
+				HEIGHT - total_border - 150.f - ball_2_radius*2.f - 40.f, 
 				0.0, 0.0, 50.f, SOCCER_BALL_MASS, SOCCER_BALL, 1));
 				soccer_ball_at = 101 + i;
 			}
@@ -345,7 +359,7 @@ void resetScene(Scene* scene, bool full_reset = false) {
 		}
 		scene->balls.push_back(new Ball(i + 1, 
 		(i + 1.0) * (WIDTH - total_border*2.f)/(ball_1_count + 1.0) - ball_1_radius + total_border, 
-		ball_1_radius * 2.f + total_border + 100.f, 
+		ball_1_radius * 2.f + total_border + 150.f, 
 		horizontal_speed, 1000/std::pow(ball_1_mass, 0.3) * ball_1_speed_factor, ball_1_radius, ball_1_mass, ball_1_color, ball_1_health));
 	}
 
@@ -371,7 +385,7 @@ void resetScene(Scene* scene, bool full_reset = false) {
 		}
 		scene->balls.push_back(new Ball(i + 101, 
 		(i + 1.0) * (WIDTH - total_border*2.f)/(ball_2_count + 1.0) - ball_2_radius + total_border, 
-		HEIGHT - total_border - 100.f, 
+		HEIGHT - total_border - 150.f, 
 		horizontal_speed, -1000/std::pow(ball_2_mass, 0.3) * ball_2_speed_factor, ball_2_radius, ball_2_mass, ball_2_color, ball_2_health));
 	}
 }
@@ -416,10 +430,19 @@ int main(int argc, char** argv) {
 	float total_game_duration = 0.f;
 
 	sf::CircleShape ball(5.f);
-	
+
 	sf::CircleShape soccer_ball(50.f);
 	soccer_ball_texture.setSmooth(true);
-	soccer_ball.setTexture(&soccer_ball_texture);
+	pumpkin_ball_texture.setSmooth(true);	
+
+	switch (BALL_TEXTURE) {
+		case BALL_SOCCER:	
+			soccer_ball.setTexture(&soccer_ball_texture);
+			break;
+		case BALL_PUMPKIN:
+			soccer_ball.setTexture(&pumpkin_ball_texture);
+			break;
+	}
 	sf::RectangleShape goal({GOAL_WIDTH * 2.f, BORDER_THICKNESS});
 
 	sf::RectangleShape border({WIDTH - total_border*2, HEIGHT - total_border*2});
@@ -629,13 +652,13 @@ int main(int argc, char** argv) {
 						if (game_over != 0) {
 							std::cout << "Total Duration is " << total_game_duration << std::endl;
 							std::cout << "Kick frequency is " << total_soccer_kicks/total_game_duration << std::endl;
-							if (
+							/*if (
 								(!(MATCH_TYPE == DUEL) || (total_game_duration > 14.f && total_game_duration < 27.f))
 								&& (!(MATCH_TYPE == SOCCER) || (((float)total_soccer_kicks)/total_game_duration > 2.f && total_game_duration > 13.f && total_game_duration < 19.f))
 								) {
 								std::cout << "not repeating" << std::endl;
 								repeat = false;
-							}
+							}*/
 							current_time_progress = 0.f;
 						}
 					}
@@ -746,7 +769,8 @@ int main(int argc, char** argv) {
 		}
 
 		if (!first_delay && second_delay) {
-			delay_cover.setFillColor({255, 255, 255, (uint8_t)((1 - (current_time_progress/second_delay_time)) * 150.f)});
+			delay_cover.setFillColor({0, 0, 0, 255}); // Removing delay and making this more of a deliminator.
+		//	delay_cover.setFillColor({255, 255, 255, (uint8_t)((1 - (current_time_progress/second_delay_time)) * 150.f)});
 			window.draw(delay_cover);
 		}
 

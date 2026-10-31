@@ -18,6 +18,7 @@ enum BallColor {
 	GREEN,
 	BLUE,
 	PURPLE,
+	VIOLET,
 	ORANGE,
 	YELLOW,
 	WHITE,
