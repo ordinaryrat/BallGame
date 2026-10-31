@@ -102,10 +102,10 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
  * ORANGE: 1
 */
 
-BallColor ball_2_color = GREEN; // TOP
-uint8_t ball_2_count = 2;
+BallColor ball_2_color = RED; // TOP
+uint8_t ball_2_count = 3;
 
-BallColor ball_1_color = PURPLE; // BOTTOM
+BallColor ball_1_color = BLUE; // BOTTOM
 uint8_t ball_1_count = 4;
 
 sf::Music music("media/Peloc.mp3");
@@ -113,7 +113,7 @@ sf::Music music("media/Peloc.mp3");
 // SOCCER
 float GOAL_WIDTH = 150.f;
 float SOCCER_BALL_MASS = 10.f;
-BallTexture BALL_TEXTURE = BALL_PUMPKIN;
+BallTexture BALL_TEXTURE = BALL_SOCCER;
 
 // POWERUP
 sf::Texture powerup_tier_textures[3] = {sf::Texture("media/bronzepu.png"), sf::Texture("media/silverpu.png"), sf::Texture("media/goldpu.png")};
@@ -134,10 +134,10 @@ std::vector<PowerUp> POWERUP_OPTIONS = {
 	PowerUp("Mass +100%", PU_MASS, 2, 2.0, 6),
 };
 
-const float first_delay_time = 4.f;
+float first_delay_time = 4.f;
 bool first_delay = true;
 
-const float second_delay_time = 0.5f;
+const float second_delay_time = 0.3f;
 bool second_delay = true;
 
 const float end_delay_time = 1.5f;
@@ -505,6 +505,9 @@ int main(int argc, char** argv) {
 			}
 			if (const auto* key_pressed = event->getIf<sf::Event::KeyPressed>()) {
 				if (key_pressed->scancode == sf::Keyboard::Scancode::Enter) {
+					first_delay = true;
+					first_delay_time = 0.5f;
+
 					second_delay = true;
 					current_time_progress = 0.f;
 					total_game_duration = 0.f;
@@ -611,6 +614,9 @@ int main(int argc, char** argv) {
 		
 		current_time_progress += dt.asSeconds();
 		if (total_game_duration > 24.f) { // Preventing overly long games.
+			first_delay = true;
+			first_delay_time = 0.5f;
+
 			second_delay = true;
 			current_time_progress = 0.f;
 			total_game_duration = 0.f;
@@ -771,6 +777,9 @@ int main(int argc, char** argv) {
 				end_delay = true;
 				game_over = 0;
 				
+				first_delay = true;
+				first_delay_time = 0.5f;
+				
 				second_delay = true;
 				current_time_progress = 0.f;
 				total_game_duration = 0.f;
@@ -780,9 +789,13 @@ int main(int argc, char** argv) {
 			}
 		}
 
-		if (!first_delay && second_delay) {
+		if (first_delay) {
 			delay_cover.setFillColor({0, 0, 0, 255}); // Removing delay and making this more of a deliminator.
 		//	delay_cover.setFillColor({255, 255, 255, (uint8_t)((1 - (current_time_progress/second_delay_time)) * 150.f)});
+			window.draw(delay_cover);
+		}
+		if (!first_delay && second_delay) {
+			delay_cover.setFillColor({255, 255, 255, (uint8_t)((1 - (current_time_progress/second_delay_time)) * 150.f)});
 			window.draw(delay_cover);
 		}
 
