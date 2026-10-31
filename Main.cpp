@@ -49,7 +49,7 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
 		case PURPLE: 
 			// Normally 55 and 1.7
 			*ball_radius = 45.f;	
-			*ball_speed_factor = 2.2f;	
+			*ball_speed_factor = 2.25f;	
 			break;
 		case BLUE:
 			// Normally 35 and 1
@@ -59,7 +59,7 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
 		case GREEN: 
 			// Normally 75 and 0.3
 			*ball_radius = 75.f;	
-			*ball_speed_factor = 2.0f;	
+			*ball_speed_factor = 2.7f;	
 			break;
 		case YELLOW:
 			// Normally 30 and 1.3
@@ -106,7 +106,7 @@ BallColor ball_2_color = GREEN; // TOP
 uint8_t ball_2_count = 2;
 
 BallColor ball_1_color = PURPLE; // BOTTOM
-uint8_t ball_1_count = 3;
+uint8_t ball_1_count = 4;
 
 sf::Music music("media/Peloc.mp3");
 
@@ -503,6 +503,18 @@ int main(int argc, char** argv) {
                 window.close();
 				return 0;
 			}
+			if (const auto* key_pressed = event->getIf<sf::Event::KeyPressed>()) {
+				if (key_pressed->scancode == sf::Keyboard::Scancode::Enter) {
+					second_delay = true;
+					current_time_progress = 0.f;
+					total_game_duration = 0.f;
+
+					total_soccer_kicks = 0;
+					resetScene(scene, true);
+					
+					break;
+				}
+			}
 		}
 
 		window.clear();
@@ -598,7 +610,7 @@ int main(int argc, char** argv) {
 		sf::Time dt = delta_clock.restart();
 		
 		current_time_progress += dt.asSeconds();
-		if (total_game_duration > 30.f) { // Preventing overly long games.
+		if (total_game_duration > 24.f) { // Preventing overly long games.
 			second_delay = true;
 			current_time_progress = 0.f;
 			total_game_duration = 0.f;
