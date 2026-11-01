@@ -32,7 +32,7 @@ enum BallTexture {
 
 // --- CONFIGURATION ---
 
-const MatchType MATCH_TYPE = SOCCER;
+const MatchType MATCH_TYPE = POWERUP;
 
 void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_factor, float* ball_mass, float* ball_health) {
 	switch (ball_color) {
@@ -44,7 +44,7 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
 		case PINK: 
 			// Normally 55 and 1.7
 			*ball_radius = 55.f;	
-			*ball_speed_factor = 2.2f;	
+			*ball_speed_factor = 2.6f;	
 			break;
 		case PURPLE: 
 			// Normally 55 and 1.7
@@ -70,9 +70,10 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
 			*ball_radius = 135.f;	
 			*ball_speed_factor = 0.1f;	
 			break;
-		case ORANGE: 
+		case ORANGE:
+			// Normally 110, 0.6
 			*ball_radius = 110.f;	
-			*ball_speed_factor = 0.6f;	
+			*ball_speed_factor = 1.2f;	
 			break;
 	}
 
@@ -89,6 +90,7 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
 	}
 
 	if (MATCH_TYPE == POWERUP) {
+		*ball_health *= 2;
 	}
 }
 
@@ -102,14 +104,17 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
  * ORANGE: 1
 */
 
-BallColor ball_2_color = PURPLE; // TOP
+BallColor ball_2_color = PINK; // TOP
 uint8_t ball_2_count = 4;
 
-BallColor ball_1_color = GREEN; // BOTTOM
-uint8_t ball_1_count = 3;
+BallColor ball_1_color = ORANGE; // BOTTOM
+uint8_t ball_1_count = 1;
 
-bool show_gourds = true; // In future make enum which top right decor and bottom right decor set to.
-bool show_web = true;
+bool initial_acceleration = true;
+float ball_initial_speed = 0.25;
+
+bool show_gourds = false; // In future make enum which top right decor and bottom right decor set to.
+bool show_web = false;
 
 // SOCCER
 float GOAL_WIDTH = 150.f;
@@ -120,7 +125,7 @@ BallTexture BALL_TEXTURE = BALL_SOCCER;
 sf::Texture powerup_tier_textures[3] = {sf::Texture("media/bronzepu.png"), sf::Texture("media/silverpu.png"), sf::Texture("media/goldpu.png")};
 sf::Image powerup_backer("media/goldpu.png");
 
-const float POWERUP_SPAWN_RATE = 0.01f;
+const float POWERUP_SPAWN_RATE = 0.32f;
 std::vector<PowerUp> POWERUP_OPTIONS = {
 	PowerUp("Heal 25%", PU_HEALTH, 0, 0.0021, 2), 
 	PowerUp("Heal 50%", PU_HEALTH, 1, 0.0042, 2), 
@@ -134,6 +139,10 @@ std::vector<PowerUp> POWERUP_OPTIONS = {
 	PowerUp("Mass +50%", PU_MASS, 1, 1.5, 6), 
 	PowerUp("Mass +100%", PU_MASS, 2, 2.0, 6),
 };
+
+bool hide_initial_powerups = true;
+
+// DELAYS
 
 float first_delay_time = 2.f;
 bool first_delay = true;
@@ -302,6 +311,7 @@ uint8_t game_over = 0;
 
 void resetScene(Scene* scene, bool full_reset = false) {
 	scene->balls = {};
+	scene->powerups = {};
 
 	uint16_t soccer_ball_at = 1;
 	
@@ -321,21 +331,21 @@ void resetScene(Scene* scene, bool full_reset = false) {
 				scene->balls.push_back(new Ball(200, 
 				WIDTH/2.f - 50.f, 
 				HEIGHT/2.f + 50.f, 
-				0.0, 0.0, 50.f, SOCCER_BALL_MASS, SOCCER_BALL, 1));
+				0.0, 0.0, 50.f, SOCCER_BALL_MASS, SOCCER_BALL, 1, ball_initial_speed));
 				soccer_ball_at = 200;
 			} else if (scene->last_winner == 1) {
 				uint8_t i = (scene->top_score - 1) % ball_1_count;
 				scene->balls.push_back(new Ball(200, 
 				(i + 1.0) * (WIDTH - total_border*2.f)/(ball_1_count + 1.0) - 50.f + total_border, 
 				ball_1_radius * 2.f + total_border + 150.f + ball_1_radius*2.f + 40.f, 
-				0.0, 0.0, 50.f, SOCCER_BALL_MASS, SOCCER_BALL, 1));
+				0.0, 0.0, 50.f, SOCCER_BALL_MASS, SOCCER_BALL, 1, 1));
 				soccer_ball_at = 1 + i;
 			} else if (scene->last_winner == 2) {
 				uint8_t i = (scene->bottom_score - 1) % ball_2_count;
 				scene->balls.push_back(new Ball(200, 
 				(i + 1.0) * (WIDTH - total_border*2.f)/(ball_2_count + 1.0) - 50.f + total_border, 
 				HEIGHT - total_border - 150.f - ball_2_radius*2.f - 40.f, 
-				0.0, 0.0, 50.f, SOCCER_BALL_MASS, SOCCER_BALL, 1));
+				0.0, 0.0, 50.f, SOCCER_BALL_MASS, SOCCER_BALL, 1, 1));
 				soccer_ball_at = 101 + i;
 			}
 			break;
@@ -369,7 +379,7 @@ void resetScene(Scene* scene, bool full_reset = false) {
 		scene->balls.push_back(new Ball(i + 1, 
 		(i + 1.0) * (WIDTH - total_border*2.f)/(ball_1_count + 1.0) - ball_1_radius + total_border, 
 		ball_1_radius * 2.f + total_border + 150.f, 
-		horizontal_speed, 1000/std::pow(ball_1_mass, 0.3) * ball_1_speed_factor, ball_1_radius, ball_1_mass, ball_1_color, ball_1_health));
+		horizontal_speed, 1000/std::pow(ball_1_mass, 0.3) * ball_1_speed_factor, ball_1_radius, ball_1_mass, ball_1_color, ball_1_health, ball_initial_speed));
 	}
 
 	for (uint8_t i = 0; i < ball_2_count; i++) {
@@ -395,8 +405,10 @@ void resetScene(Scene* scene, bool full_reset = false) {
 		scene->balls.push_back(new Ball(i + 101, 
 		(i + 1.0) * (WIDTH - total_border*2.f)/(ball_2_count + 1.0) - ball_2_radius + total_border, 
 		HEIGHT - total_border - 150.f, 
-		horizontal_speed, -1000/std::pow(ball_2_mass, 0.3) * ball_2_speed_factor, ball_2_radius, ball_2_mass, ball_2_color, ball_2_health));
+		horizontal_speed, -1000/std::pow(ball_2_mass, 0.3) * ball_2_speed_factor, ball_2_radius, ball_2_mass, ball_2_color, ball_2_health, ball_initial_speed));
 	}
+
+	scene->total_time = 0.f;
 }
 
 struct EventText {
@@ -502,8 +514,9 @@ int main(int argc, char** argv) {
 	// Setting for HEALTH 
 	HEALTH = MATCH_TYPE == DUEL || MATCH_TYPE == POWERUP;
 
-	Scene* scene = new Scene(WIDTH, HEIGHT, ball_2_color, ball_1_color, total_border, &crash_sound, &kick_sound, &goal_sound, &powerup_sound, HEALTH, MATCH_TYPE, GOAL_WIDTH, POWERUP_SPAWN_RATE, &POWERUP_OPTIONS, powerup_backer.getPixelsPtr());
-	
+	// Maybe make a new struct called scene_config or something and load these values in so its not as messy. But not much need right now.
+	Scene* scene = new Scene(WIDTH, HEIGHT, ball_2_color, ball_1_color, total_border, &crash_sound, &kick_sound, &goal_sound, &powerup_sound, HEALTH, MATCH_TYPE, GOAL_WIDTH, POWERUP_SPAWN_RATE, &POWERUP_OPTIONS, initial_acceleration, hide_initial_powerups, ball_initial_speed);
+
 	std::srand(std::time({}));
 	
 	gourds_sprite.setScale({0.3f, 0.3f});

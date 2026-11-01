@@ -139,10 +139,12 @@ VectorD Ball::twoDimCollision(Ball* other_ball) {
 }
 
 BackSend Scene::advanceScene(float d_t) {
+	total_time += d_t;
+
 	BackSend send_back_info;
 	if (match_type == POWERUP) {
 		uint16_t spawn_chance = 10000 * (powerup_spawn_rate/std::pow(powerups.size() + 1.f, 3));
-		if (randint(0, 10000) <= spawn_chance) {
+		if (((!hide_initial_powerups) || total_time > 3.f) && randint(0, 10000) <= spawn_chance) {
 			uint8_t tier = randint(0, 100);
 			if (tier <= 5) {
 				tier = 2;
@@ -340,6 +342,10 @@ BackSend Scene::advanceScene(float d_t) {
 			}
 		}
 		
+		if (initial_acceleration && total_time < 4.f) {
+			this_ball->d_x = (fastAbs(this_ball->d_x) + 0.003f * fastAbs(this_ball->max_initial_speed.x)) * sign(this_ball->d_x);
+			this_ball->d_y = (fastAbs(this_ball->d_y) + 0.003f * fastAbs(this_ball->max_initial_speed.y)) * sign(this_ball->d_y);
+		}
 
 		total_energy += (0.5f)*(this_ball->mass)*((this_ball->d_x * this_ball->d_x)+(this_ball->d_y * this_ball->d_y));
 	}

@@ -119,12 +119,16 @@ struct Ball {
 	
 	std::map<uint16_t, uint8_t> frames_since_hit = {}; // To prevent balls from sticking together.
 
-	Ball(uint16_t set_id, long double set_x, long double set_y, long double set_d_x, long double set_d_y, float set_radius, float set_mass, BallColor set_color, float initial_hitpoints) {
+	sf::Vector2f max_initial_speed;
+
+	Ball(uint16_t set_id, long double set_x, long double set_y, long double set_d_x, long double set_d_y, float set_radius, float set_mass, BallColor set_color, float initial_hitpoints, float initial_speed_mod) {
 		id = set_id;
 		x = set_x;
 		y = set_y;
-		d_x = set_d_x;
-		d_y = set_d_y;
+		max_initial_speed = sf::Vector2f(set_d_x, set_d_y);
+		d_x = set_d_x * initial_speed_mod;
+		d_y = set_d_y * initial_speed_mod;
+		
 		radius = set_radius;
 		mass = set_mass;
 		color = set_color;
@@ -159,6 +163,8 @@ struct Scene {
 
 	BackSend advanceScene(float d_t);
 	
+	float total_time = 0.f;
+
 	uint16_t width;
 	uint16_t height;
 	uint16_t border_thickness;
@@ -178,18 +184,35 @@ struct Scene {
 	
 	float goal_width;
 	
+	bool initial_acceleration;
+
 	std::vector<std::tuple<sf::Vector2f, PowerUp*>> powerups;
 	float powerup_spawn_rate;
 	std::vector<PowerUp> powerup_options;
-	const uint8_t* powerup_backer;
+	bool hide_initial_powerups;
+	float initial_speed_mod = 0.f;
 
 	bool have_health = false;
 
 	int randint(int low, int high) {
 		return ((std::rand() + 1) % (high - low)) + low;
 	}
+	
+	float fastAbs(float num) {
+		if (num < 0) {
+			return num * -1.f;
+		}
+		return num;
+	}
+	
+	float sign(float num) {
+		if (num < 0) {
+			return -1.f;
+		}
+		return 1.f;
+	}
 
-	Scene(uint16_t set_width, uint16_t set_height, BallColor set_ball_color_top, BallColor set_ball_color_bottom, uint16_t set_border_thickness, sf::Sound* set_crash_sound, sf::Sound* set_kick_sound, sf::Sound* set_goal_sound, sf::Sound* set_powerup_sound, bool set_have_health, MatchType set_match_type, float set_goal_width, float set_powerup_spawn_rate, std::vector<PowerUp>* set_powerup_options, const uint8_t* set_powerup_backer) {
+	Scene(uint16_t set_width, uint16_t set_height, BallColor set_ball_color_top, BallColor set_ball_color_bottom, uint16_t set_border_thickness, sf::Sound* set_crash_sound, sf::Sound* set_kick_sound, sf::Sound* set_goal_sound, sf::Sound* set_powerup_sound, bool set_have_health, MatchType set_match_type, float set_goal_width, float set_powerup_spawn_rate, std::vector<PowerUp>* set_powerup_options, bool set_initial_acceleration, bool set_hide_initial_powerups, float set_initial_speed_mod) {
 		width = set_width;
 		height = set_height;
 		border_thickness = set_border_thickness;
@@ -215,7 +238,10 @@ struct Scene {
 		powerups = {};
 		powerup_spawn_rate = set_powerup_spawn_rate;
 		powerup_options = *set_powerup_options;
-		powerup_backer = set_powerup_backer;
+
+		initial_acceleration = set_initial_acceleration;
+		hide_initial_powerups = set_hide_initial_powerups;
+		initial_speed_mod = set_initial_speed_mod;
 	};
 };
 
