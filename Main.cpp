@@ -38,8 +38,8 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
 	switch (ball_color) {
 		case RED: 
 			// Normally 50 and 0.7
-			*ball_radius = 55.f;	
-			*ball_speed_factor = 1.8f;	
+			*ball_radius = 60.f;	
+			*ball_speed_factor = 1.3f;	
 			break;
 		case PINK: 
 			// Normally 55 and 1.7
@@ -102,13 +102,14 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
  * ORANGE: 1
 */
 
-BallColor ball_2_color = RED; // TOP
-uint8_t ball_2_count = 3;
+BallColor ball_2_color = PURPLE; // TOP
+uint8_t ball_2_count = 4;
 
-BallColor ball_1_color = BLUE; // BOTTOM
-uint8_t ball_1_count = 4;
+BallColor ball_1_color = GREEN; // BOTTOM
+uint8_t ball_1_count = 3;
 
-sf::Music music("media/Peloc.mp3");
+bool show_gourds = true; // In future make enum which top right decor and bottom right decor set to.
+bool show_web = true;
 
 // SOCCER
 float GOAL_WIDTH = 150.f;
@@ -134,10 +135,10 @@ std::vector<PowerUp> POWERUP_OPTIONS = {
 	PowerUp("Mass +100%", PU_MASS, 2, 2.0, 6),
 };
 
-float first_delay_time = 4.f;
+float first_delay_time = 2.f;
 bool first_delay = true;
 
-const float second_delay_time = 0.3f;
+const float second_delay_time = 0.25f;
 bool second_delay = true;
 
 const float end_delay_time = 1.5f;
@@ -145,6 +146,8 @@ bool end_delay = true;
 bool repeat = true;
 
 // --- END OF CONFIGURATION ---
+
+sf::Music music("media/Peloc.mp3");
 
 std::map<Target, sf::Texture> powerup_textures = {
 	{PU_HEALTH, sf::Texture("media/health.png")},
@@ -215,6 +218,12 @@ sf::Font courier("media/Courier.ttf");
 
 sf::Texture soccer_ball_texture("media/soccerball.png");
 sf::Texture pumpkin_ball_texture("media/pumpkin.png");
+
+sf::Texture gourds_texture("media/gourds.png");
+sf::Sprite gourds_sprite(gourds_texture);
+
+sf::Texture web_texture("media/spiderweb.png");
+sf::Sprite web_sprite(web_texture);
 
 sf::Clock delta_clock;
 
@@ -434,6 +443,8 @@ int main(int argc, char** argv) {
 	sf::CircleShape soccer_ball(50.f);
 	soccer_ball_texture.setSmooth(true);
 	pumpkin_ball_texture.setSmooth(true);	
+	gourds_texture.setSmooth(true);
+	web_texture.setSmooth(true);	
 
 	switch (BALL_TEXTURE) {
 		case BALL_SOCCER:	
@@ -447,7 +458,7 @@ int main(int argc, char** argv) {
 
 	sf::RectangleShape border({WIDTH - total_border*2, HEIGHT - total_border*2});
 	border.setFillColor(sf::Color(0, 0, 0, 0));
-	border.setOutlineColor({255, 255, 255});
+	border.setOutlineColor({200, 200, 200});
 	border.setOutlineThickness(BORDER_THICKNESS);
 	border.setPosition({total_border, total_border});
 	
@@ -477,14 +488,14 @@ int main(int argc, char** argv) {
 	music.setLooping(true);
 	
 	sf::Texture bottom_area_grad_text({WIDTH - total_border * 2, 200});
-	bottom_area_grad_text.update(generateGradient(WIDTH - total_border * 2, 200, {0, 0, 0, 0},  toRGBA(ball_colors[ball_1_color], 200))->data());
+	bottom_area_grad_text.update(generateGradient(WIDTH - total_border * 2, 175, {0, 0, 0, 0},  toRGBA(ball_colors[ball_1_color], 200))->data());
 	
 	sf::Sprite bottom_area_grad(bottom_area_grad_text);
 
 	uint32_t total_soccer_kicks = 0;
 	
 	sf::Texture top_area_grad_text({WIDTH - total_border * 2, 200});
-	top_area_grad_text.update(generateGradient(WIDTH - total_border * 2, 200, toRGBA(ball_colors[ball_2_color], 200), {0, 0, 0, 0})->data());
+	top_area_grad_text.update(generateGradient(WIDTH - total_border * 2, 175, toRGBA(ball_colors[ball_2_color], 200), {0, 0, 0, 0})->data());
 
 	sf::Sprite top_area_grad(top_area_grad_text);
 
@@ -494,6 +505,12 @@ int main(int argc, char** argv) {
 	Scene* scene = new Scene(WIDTH, HEIGHT, ball_2_color, ball_1_color, total_border, &crash_sound, &kick_sound, &goal_sound, &powerup_sound, HEALTH, MATCH_TYPE, GOAL_WIDTH, POWERUP_SPAWN_RATE, &POWERUP_OPTIONS, powerup_backer.getPixelsPtr());
 	
 	std::srand(std::time({}));
+	
+	gourds_sprite.setScale({0.3f, 0.3f});
+	gourds_sprite.setPosition({WIDTH - total_border - 190, HEIGHT - total_border - 90});
+	
+	web_sprite.setScale({0.3f, 0.3f});
+	web_sprite.setPosition({WIDTH - total_border - 108, total_border});
 	
 	resetScene(scene);
 
@@ -534,7 +551,7 @@ int main(int argc, char** argv) {
 			top_area_grad.setPosition({total_border, total_border});
 			window.draw(top_area_grad);
 			
-			bottom_area_grad.setPosition({total_border, HEIGHT - total_border - 200});
+			bottom_area_grad.setPosition({total_border, HEIGHT - total_border - 175});
 			window.draw(bottom_area_grad);
 			
 			line_part.setFillColor(ball_colors[ball_2_color]);
@@ -787,6 +804,13 @@ int main(int argc, char** argv) {
 				total_soccer_kicks = 0;
 				resetScene(scene, true);
 			}
+		}
+		
+		if (show_gourds) {
+			window.draw(gourds_sprite);
+		}
+		if (show_web) {
+			window.draw(web_sprite);
 		}
 
 		if (first_delay) {
