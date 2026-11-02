@@ -2,6 +2,8 @@
 #define SCENE_H 
 
 #include <SFML/Audio.hpp>
+#include <SFML/Graphics.hpp>
+
 #include <cstdint>
 
 #include <map>
@@ -112,7 +114,7 @@ struct Ball {
 
 	std::vector<uint16_t> collided_with = {};
 
-	Collision collisionCheck(uint16_t width, uint16_t height, uint16_t border_thickness, bool soccer, BallColor top_ball_color);
+	Collision collisionCheck(uint16_t width, uint16_t height, float total_border, sf::FloatRect& border_rect, bool soccer, BallColor top_ball_color); 
 	bool collisionCheck(Ball* other_ball);
 	bool collision(Collision collision);
 	VectorD twoDimCollision(Ball* other_ball);
@@ -185,6 +187,8 @@ struct Scene {
 	float goal_width;
 	
 	bool initial_acceleration;
+	
+	sf::FloatRect border_rect;
 
 	std::vector<std::tuple<sf::Vector2f, PowerUp*>> powerups;
 	float powerup_spawn_rate;
@@ -212,7 +216,7 @@ struct Scene {
 		return 1.f;
 	}
 
-	Scene(uint16_t set_width, uint16_t set_height, BallColor set_ball_color_top, BallColor set_ball_color_bottom, uint16_t set_border_thickness, sf::Sound* set_crash_sound, sf::Sound* set_kick_sound, sf::Sound* set_goal_sound, sf::Sound* set_powerup_sound, bool set_have_health, MatchType set_match_type, float set_goal_width, float set_powerup_spawn_rate, std::vector<PowerUp>* set_powerup_options, bool set_initial_acceleration, bool set_hide_initial_powerups, float set_initial_speed_mod) {
+	Scene(uint16_t set_width, uint16_t set_height, BallColor set_ball_color_top, BallColor set_ball_color_bottom, sf::FloatRect set_border_rect, uint16_t set_border_thickness, sf::Sound* set_crash_sound, sf::Sound* set_kick_sound, sf::Sound* set_goal_sound, sf::Sound* set_powerup_sound, bool set_have_health, MatchType set_match_type, float set_goal_width, float set_powerup_spawn_rate, std::vector<PowerUp>* set_powerup_options, bool set_initial_acceleration, bool set_hide_initial_powerups, float set_initial_speed_mod) {
 		width = set_width;
 		height = set_height;
 		border_thickness = set_border_thickness;
@@ -242,6 +246,8 @@ struct Scene {
 		initial_acceleration = set_initial_acceleration;
 		hide_initial_powerups = set_hide_initial_powerups;
 		initial_speed_mod = set_initial_speed_mod;
+		
+		border_rect = set_border_rect;
 	};
 };
 

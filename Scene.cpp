@@ -42,17 +42,21 @@ long double VectorD::dot(VectorD rhs) {
 	return x * rhs.x + y * rhs.y;
 }
 
-Collision Ball::collisionCheck(uint16_t width, uint16_t height, uint16_t border_thickness, bool soccer, BallColor top_ball_color) {
+Collision Ball::collisionCheck(uint16_t width, uint16_t height, float total_border, sf::FloatRect& border_rect, bool soccer, BallColor top_ball_color) {
 	// Check for wall collision
 	sf::Vector2f collision_pos = {0, 0};
-	if (x <= border_thickness)
+	if (x <= border_rect.position.x)
 		collision_pos.x--;
-	if (x + radius*2.f >= width - border_thickness)
+	if (x + radius*2.f >= border_rect.position.x + border_rect.size.x)
 		collision_pos.x++;
-	if (y <= border_thickness + radius*2.f)
+	if (y - radius*2.f <= height - (border_rect.size.y + border_rect.position.y)) {
+		//Bottom collision
 		collision_pos.y--;
-	if (y >= height - border_thickness)
+	}
+	if (y >= (height - border_rect.position.y)) {
+		//Top collision
 		collision_pos.y++;
+	}
 	if (soccer && color != SOCCER_BALL) {
 		if (color == top_ball_color) {
 			if (y <= height/2.f + 8.f + radius*2.f) {
@@ -64,7 +68,6 @@ Collision Ball::collisionCheck(uint16_t width, uint16_t height, uint16_t border_
 				collision_pos.y++;
 			}
 		}
-
 	}
 	if (collision_pos.x != 0 || collision_pos.y != 0) {
 		return Collision(collision_pos);
@@ -156,8 +159,8 @@ BackSend Scene::advanceScene(float d_t) {
 			uint8_t choice = randint(0, powerup_options.size()/3);
 			PowerUp* this_powerup = &powerup_options[choice * 3 + tier];
 		
-			float x_pos = (float)(randint(border_thickness, width - border_thickness - 60.f));
-			float y_pos = (float)(randint(border_thickness, height - border_thickness - 60.f));
+			float x_pos = (float)(randint(border_rect.position.x, border_rect.position.x + border_rect.size.x - 45));
+			float y_pos = (float)(randint(border_rect.position.y, border_rect.size.y + border_rect.position.y - 45));
 			powerups.push_back({{x_pos, y_pos}, this_powerup});
 		}
 	}
@@ -200,7 +203,7 @@ BackSend Scene::advanceScene(float d_t) {
 
 		bool ball_collision = false;
 
-		Collision collision = this_ball->collisionCheck(width, height, border_thickness, match_type == SOCCER, ball_color_top);
+		Collision collision = this_ball->collisionCheck(width, height, border_thickness, border_rect, match_type == SOCCER, ball_color_top);
 
 		if (collision.occured) {
 			if (this_ball->collision(collision)) {
