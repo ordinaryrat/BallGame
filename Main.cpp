@@ -36,9 +36,9 @@ const uint16_t WIDTH = 108 * 10;
 const uint16_t HEIGHT = 192 * 10;
 const uint16_t BORDER_THICKNESS = 8;
 
-const std::string top_text_string = "SAMPLE";
+const std::string top_text_string = "Pink vs. Orange";
 
-sf::RectangleShape border({700.f, 1200.f});
+sf::RectangleShape border({700.f, 900.f});
 sf::Vector2f border_top_left = {WIDTH/2.f - 350.f, 500.f};
 
 const MatchType MATCH_TYPE = POWERUP;
@@ -53,7 +53,7 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
 		case PINK: 
 			// Normally 55 and 1.7
 			*ball_radius = 55.f;	
-			*ball_speed_factor = 2.6f;	
+			*ball_speed_factor = 1.8f;	
 			break;
 		case PURPLE: 
 			// Normally 55 and 1.7
@@ -82,7 +82,7 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
 		case ORANGE:
 			// Normally 110, 0.6
 			*ball_radius = 110.f;	
-			*ball_speed_factor = 1.2f;	
+			*ball_speed_factor = 1.1f;	
 			break;
 	}
 
@@ -114,7 +114,7 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
 */
 
 BallColor ball_2_color = PINK; // TOP
-uint8_t ball_2_count = 2;
+uint8_t ball_2_count = 4;
 
 BallColor ball_1_color = ORANGE; // BOTTOM
 uint8_t ball_1_count = 1;
@@ -134,7 +134,7 @@ BallTexture BALL_TEXTURE = BALL_SOCCER;
 sf::Texture powerup_tier_textures[3] = {sf::Texture("media/bronzepu.png"), sf::Texture("media/silverpu.png"), sf::Texture("media/goldpu.png")};
 sf::Image powerup_backer("media/goldpu.png");
 
-const float POWERUP_SPAWN_RATE = 2.32f;
+const float POWERUP_SPAWN_RATE = 0.03f;
 std::vector<PowerUp> POWERUP_OPTIONS = {
 	PowerUp("Heal 25%", PU_HEALTH, 0, 0.0021, 2), 
 	PowerUp("Heal 50%", PU_HEALTH, 1, 0.0042, 2), 
@@ -497,6 +497,7 @@ int main(int argc, char** argv) {
 	sf::Text timer_text(courier, "1", 80);
 	
 	sf::Text top_text(courier, top_text_string, 100);
+	top_text.setStyle(sf::Text::Bold);
 	
 	sf::Text soccer_score_text(courier, "0", 50);
 	soccer_score_text.setStyle(sf::Text::Bold);
@@ -742,7 +743,7 @@ int main(int argc, char** argv) {
 		}
 	
 		if (MATCH_TYPE != SOCCER) {
-			total_energy_text.setPosition({10 + border_rect.position.x, HEIGHT - (30 + border_rect.position.y + border_rect.size.y)});
+			total_energy_text.setPosition({border_rect.position.x, (10 + border_rect.position.y + border_rect.size.y)});
 			total_energy_text.setString("Total Kinetic Energy (1 pixel = 1 m): " + formatNumber(scene->total_energy, 1) + "J");
 			window.draw(total_energy_text);
 		}
@@ -844,8 +845,8 @@ int main(int argc, char** argv) {
 			window.draw(delay_cover);
 		}
 		if (!first_delay && second_delay) {
-			delay_cover.setFillColor({255, 255, 255, (uint8_t)((1 - (current_time_progress/second_delay_time)) * 150.f)});
-			window.draw(delay_cover);
+			//delay_cover.setFillColor({255, 255, 255, (uint8_t)((1 - (current_time_progress/second_delay_time)) * 150.f)});
+			//window.draw(delay_cover);
 		}
 
 		window.display();
