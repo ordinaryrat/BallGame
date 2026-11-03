@@ -45,15 +45,15 @@ long double VectorD::dot(VectorD rhs) {
 Collision Ball::collisionCheck(uint16_t width, uint16_t height, float total_border, sf::FloatRect& border_rect, bool soccer, BallColor top_ball_color) {
 	// Check for wall collision
 	sf::Vector2f collision_pos = {0, 0};
-	if (x <= border_rect.position.x)
+	if (x <= border_rect.position.x + total_border)
 		collision_pos.x--;
-	if (x + radius*2.f >= border_rect.position.x + border_rect.size.x)
+	if (x + radius*2.f >= border_rect.position.x + border_rect.size.x - total_border)
 		collision_pos.x++;
-	if (y - radius*2.f <= height - (border_rect.size.y + border_rect.position.y)) {
+	if (y - radius*2.f <= height - (border_rect.size.y + border_rect.position.y) + total_border) {
 		//Bottom collision
 		collision_pos.y--;
 	}
-	if (y >= (height - border_rect.position.y)) {
+	if (y >= (height - border_rect.position.y) - total_border - total_border) {
 		//Top collision
 		collision_pos.y++;
 	}
@@ -159,8 +159,8 @@ BackSend Scene::advanceScene(float d_t) {
 			uint8_t choice = randint(0, powerup_options.size()/3);
 			PowerUp* this_powerup = &powerup_options[choice * 3 + tier];
 		
-			float x_pos = (float)(randint(border_rect.position.x, border_rect.position.x + border_rect.size.x - 45));
-			float y_pos = (float)(randint(border_rect.position.y, border_rect.size.y + border_rect.position.y - 45));
+			float x_pos = (float)(randint(border_rect.position.x + border_thickness, border_rect.position.x + border_rect.size.x - 75));
+			float y_pos = (float)(randint(border_rect.position.y + border_thickness, border_rect.size.y + border_rect.position.y - 75));
 			powerups.push_back({{x_pos, y_pos}, this_powerup});
 		}
 	}
