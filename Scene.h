@@ -9,12 +9,6 @@
 #include <map>
 #include <vector>
 
-enum MatchType {
-	DUEL,
-	SOCCER,
-	POWERUP,
-};
-
 enum BallColor {
 	RED,
 	GREEN,
@@ -28,6 +22,26 @@ enum BallColor {
 
 	DARK_GREEN,
 	SOCCER_BALL,
+};
+
+static std::map<BallColor, sf::Color> ball_colors = {
+	{RED, sf::Color(255, 0, 0)},
+	{GREEN, sf::Color(0, 255, 0)},
+	{BLUE, sf::Color(0, 0, 255)},
+	{PURPLE, sf::Color(255, 0, 255)},
+	{VIOLET, sf::Color(255, 0, 200)},
+	{ORANGE, sf::Color(255, 125, 0)},
+	{YELLOW, sf::Color(255, 255, 0)},
+	{WHITE, sf::Color(255, 255, 255)},
+	{PINK, sf::Color(255, 100, 235)},
+	{DARK_GREEN, sf::Color(0, 75, 0)},
+};
+
+enum MatchType {
+	DUEL,
+	SOCCER,
+	POWERUP,
+	DRAW,
 };
 
 enum CollisionType {
@@ -197,6 +211,12 @@ struct Scene {
 	float initial_speed_mod = 0.f;
 
 	bool have_health = false;
+	
+	std::vector<uint8_t>* drawn_scene_data;
+	std::vector<uint8_t>* drawn_owners;
+
+	uint32_t total_color_1 = 0;
+	uint32_t total_color_2 = 0;
 
 	int randint(int low, int high) {
 		return ((std::rand() + 1) % (high - low)) + low;
@@ -216,7 +236,7 @@ struct Scene {
 		return 1.f;
 	}
 
-	Scene(uint16_t set_width, uint16_t set_height, BallColor set_ball_color_top, BallColor set_ball_color_bottom, sf::FloatRect set_border_rect, uint16_t set_border_thickness, sf::Sound* set_crash_sound, sf::Sound* set_kick_sound, sf::Sound* set_goal_sound, sf::Sound* set_powerup_sound, bool set_have_health, MatchType set_match_type, float set_goal_width, float set_powerup_spawn_rate, std::vector<PowerUp>* set_powerup_options, bool set_initial_acceleration, bool set_hide_initial_powerups, float set_initial_speed_mod) {
+	Scene(uint16_t set_width, uint16_t set_height, BallColor set_ball_color_top, BallColor set_ball_color_bottom, sf::FloatRect set_border_rect, uint16_t set_border_thickness, sf::Sound* set_crash_sound, sf::Sound* set_kick_sound, sf::Sound* set_goal_sound, sf::Sound* set_powerup_sound, bool set_have_health, MatchType set_match_type, float set_goal_width, float set_powerup_spawn_rate, std::vector<PowerUp>* set_powerup_options, bool set_initial_acceleration, bool set_hide_initial_powerups, float set_initial_speed_mod, std::vector<uint8_t>* set_drawn_scene_data, std::vector<uint8_t>* set_drawn_owners) {
 		width = set_width;
 		height = set_height;
 		border_thickness = set_border_thickness;
@@ -248,6 +268,9 @@ struct Scene {
 		initial_speed_mod = set_initial_speed_mod;
 		
 		border_rect = set_border_rect;
+	
+		drawn_scene_data = set_drawn_scene_data;
+		drawn_owners = set_drawn_owners;
 	};
 };
 

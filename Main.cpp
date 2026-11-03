@@ -36,12 +36,12 @@ const uint16_t WIDTH = 108 * 10;
 const uint16_t HEIGHT = 192 * 10;
 const uint16_t BORDER_THICKNESS = 8;
 
-const std::string top_text_string = "Pink vs. Orange";
+const std::string top_text_string = "Who can fill the most\nin 15 secs?";
 
 sf::RectangleShape border({700.f, 900.f});
 sf::Vector2f border_top_left = {WIDTH/2.f - 350.f, 500.f};
 
-const MatchType MATCH_TYPE = POWERUP;
+const MatchType MATCH_TYPE = DRAW;
 
 void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_factor, float* ball_mass, float* ball_health) {
 	switch (ball_color) {
@@ -62,8 +62,8 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
 			break;
 		case BLUE:
 			// Normally 35 and 1
-			*ball_radius = 40.f;	
-			*ball_speed_factor = 1.9f;	
+			*ball_radius = 45.f;	
+			*ball_speed_factor = 1.8f;	
 			break;
 		case GREEN: 
 			// Normally 75 and 0.3
@@ -101,6 +101,10 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
 	if (MATCH_TYPE == POWERUP) {
 		*ball_health *= 2;
 	}
+	if (MATCH_TYPE == DRAW) {
+		*ball_speed_factor *= 0.5;
+		*ball_health *= 1.5;
+	}
 }
 
 /* Normal Amounts:
@@ -113,11 +117,11 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
  * ORANGE: 1
 */
 
-BallColor ball_2_color = PINK; // TOP
-uint8_t ball_2_count = 4;
+BallColor ball_2_color = RED; // TOP
+uint8_t ball_2_count = 2;
 
-BallColor ball_1_color = ORANGE; // BOTTOM
-uint8_t ball_1_count = 1;
+BallColor ball_1_color = BLUE; // BOTTOM
+uint8_t ball_1_count = 4;
 
 bool initial_acceleration = false;
 float ball_initial_speed = 1;
@@ -151,12 +155,15 @@ std::vector<PowerUp> POWERUP_OPTIONS = {
 
 bool hide_initial_powerups = true;
 
+// DRAW
+float draw_total_time = 15.f;
+
 // DELAYS
 
 float first_delay_time = 2.f;
 bool first_delay = true;
 
-const float second_delay_time = 0.25f;
+const float second_delay_time = 0.5f;
 bool second_delay = true;
 
 const float end_delay_time = 1.5f;
@@ -191,24 +198,9 @@ std::map<BallColor, std::string> color_strings = {
 	{SOCCER_BALL, "Soccer Ball"},
 };
 
-
 bool HEALTH = false;
 
 const float d_t = 1.f/60.f;
-
-std::map<BallColor, sf::Color> ball_colors = {
-	{RED, sf::Color(255, 0, 0)},
-	{GREEN, sf::Color(0, 255, 0)},
-	{BLUE, sf::Color(0, 0, 255)},
-	{PURPLE, sf::Color(255, 0, 255)},
-	{VIOLET, sf::Color(255, 0, 200)},
-	{ORANGE, sf::Color(255, 125, 0)},
-	{YELLOW, sf::Color(255, 255, 0)},
-	{WHITE, sf::Color(255, 255, 255)},
-	{PINK, sf::Color(255, 100, 235)},
-	{DARK_GREEN, sf::Color(0, 75, 0)},
-};
-
 
 // https://freesound.org/people/Vogyik/sounds/874623/. 
 sf::SoundBuffer crash_sound_buffer("media/crash.wav");
@@ -258,7 +250,7 @@ std::vector<uint8_t>* generateGradient(uint16_t width, uint16_t height, sf::Colo
 	return output;
 }
 
-std::string formatNumber(float number, uint8_t decimal_places = 3) {
+std::string formatNumber(float number, uint8_t decimal_places = 3, bool add_space = true) {
 	uint16_t power = 1;
 	for (uint8_t i = 0; i < decimal_places; i++) {
 		power *= 10;
@@ -273,9 +265,13 @@ std::string formatNumber(float number, uint8_t decimal_places = 3) {
 		output_string = std::to_string(number / 1e6) + " M";
 	else if (number >= 1e3)
 		output_string = std::to_string(number / 1e3) + " k";
-	else if (number >= 1)
-		output_string = std::to_string(number) + " ";
-	else 
+	else if (number >= 1) {
+		if (add_space) {
+			output_string = std::to_string(number) + " ";
+		} else {
+			output_string = std::to_string(number);
+		}
+	} else 
 		output_string = std::to_string(number / 1e-3) + " m";
 	
 	uint8_t decimal_at = 0;
@@ -356,6 +352,35 @@ void resetScene(Scene* scene, bool full_reset = false) {
 		}
 		case (POWERUP): {
 			HEALTH = true;
+			break;
+		}
+		case (DRAW): {
+			HEALTH = true;
+			
+			uint32_t board_width = scene->border_rect.size.x - BORDER_THICKNESS*2;
+			uint32_t board_height = scene->border_rect.size.y - BORDER_THICKNESS*2;
+			for (uint16_t x = 0; x < board_width; x++) {
+				for (uint16_t y = 0; y < board_height; y++) {
+					uint32_t this_pixel = 4 * (x + y * board_width);
+					if (y > board_height/2.f) {
+						(*(scene->drawn_scene_data))[this_pixel + 0] = ball_colors[ball_1_color].r; 
+						(*(scene->drawn_scene_data))[this_pixel + 1] = ball_colors[ball_1_color].g; 
+						(*(scene->drawn_scene_data))[this_pixel + 2] = ball_colors[ball_1_color].b; 
+						(*(scene->drawn_scene_data))[this_pixel + 3] = 150; 
+						
+						(*(scene->drawn_owners))[x + y * board_width] = 1;
+					} else {
+						(*(scene->drawn_scene_data))[this_pixel + 0] = ball_colors[ball_2_color].r; 
+						(*(scene->drawn_scene_data))[this_pixel + 1] = ball_colors[ball_2_color].g; 
+						(*(scene->drawn_scene_data))[this_pixel + 2] = ball_colors[ball_2_color].b; 
+						(*(scene->drawn_scene_data))[this_pixel + 3] = 150; 
+					
+						(*(scene->drawn_owners))[x + y * board_width] = 2;
+					}
+				}
+			}
+			scene->total_color_1 = board_width * (board_height/2);
+			scene->total_color_2 = scene->total_color_1;
 			break;
 		}
 	}
@@ -449,7 +474,10 @@ int main(int argc, char** argv) {
 		powerup_sprites.insert_or_assign(static_cast<Target>(i), new sf::Sprite(powerup_textures[static_cast<Target>(i)]));
 	}
 	
-	sf::RenderWindow window(sf::VideoMode({WIDTH, HEIGHT}), "Game");
+	sf::ContextSettings settings;
+	settings.antiAliasingLevel = 8;
+
+	sf::RenderWindow window(sf::VideoMode({WIDTH, HEIGHT}), "Game", sf::Style::Default, sf::State::Windowed, settings);
 
 	float current_time_progress = 0.f;
 	float total_game_duration = 0.f;
@@ -478,6 +506,16 @@ int main(int argc, char** argv) {
 	border.setPosition(border_top_left);
 	border_rect = border.getGlobalBounds();
 	
+	std::vector<uint8_t>* drawn_scene_data = new std::vector<uint8_t>(border_rect.size.x * border_rect.size.y * 4);
+	std::vector<uint8_t>* drawn_owners = new std::vector<uint8_t>(border_rect.size.x * border_rect.size.y);
+	
+	sf::Texture drawn_scene_texture({(uint32_t)(border_rect.size.x - BORDER_THICKNESS*2), (uint32_t)(border_rect.size.y - BORDER_THICKNESS*2)});
+	drawn_scene_texture.update(drawn_scene_data->data());
+	drawn_scene_texture.setSmooth(true);
+
+	sf::Sprite drawn_scene(drawn_scene_texture);
+	drawn_scene.setPosition(border_top_left);
+	
 	sf::RectangleShape delay_cover({WIDTH, HEIGHT});
 	delay_cover.setFillColor(sf::Color(255, 255, 255, 160));
 	
@@ -485,6 +523,13 @@ int main(int argc, char** argv) {
 	health_bar.setFillColor(sf::Color(0, 0, 0, 255));
 	health_bar.setOutlineColor({255, 255, 255});
 	health_bar.setOutlineThickness(3);
+	
+	sf::RectangleShape draw_share_bar({border_rect.size.x, 50});
+	sf::RectangleShape draw_share_bar_c1({border_rect.size.x, 50});
+	sf::RectangleShape draw_share_bar_c2({border_rect.size.x, 50});
+	
+	sf::Text draw_share_percent_text(courier, "0", 40);
+	draw_share_percent_text.setStyle(sf::Text::Bold);
 	
 	sf::RectangleShape filled_in_health_bar({10, 10});
 
@@ -496,13 +541,16 @@ int main(int argc, char** argv) {
 	sf::Text total_energy_text(courier, "0", 20);
 	sf::Text timer_text(courier, "1", 80);
 	
-	sf::Text top_text(courier, top_text_string, 100);
+	sf::Text top_text(courier, top_text_string, 80);
 	top_text.setStyle(sf::Text::Bold);
 	
 	sf::Text soccer_score_text(courier, "0", 50);
 	soccer_score_text.setStyle(sf::Text::Bold);
 	sf::Text game_winner_text(courier, "0", 80);
 	game_winner_text.setStyle(sf::Text::Bold);
+	
+	sf::Text total_draw_time_remaining(courier, "0", 60);
+	total_draw_time_remaining.setStyle(sf::Text::Bold);
 
 	music.setLooping(true);
 	
@@ -519,10 +567,10 @@ int main(int argc, char** argv) {
 	sf::Sprite top_area_grad(top_area_grad_text);
 
 	// Setting for HEALTH 
-	HEALTH = MATCH_TYPE == DUEL || MATCH_TYPE == POWERUP;
+	HEALTH = MATCH_TYPE == DUEL || MATCH_TYPE == POWERUP || MATCH_TYPE == DRAW;
 
 	// Maybe make a new struct called scene_config or something and load these values in so its not as messy. But not much need right now.
-	Scene* scene = new Scene(WIDTH, HEIGHT, ball_2_color, ball_1_color, border_rect, BORDER_THICKNESS, &crash_sound, &kick_sound, &goal_sound, &powerup_sound, HEALTH, MATCH_TYPE, GOAL_WIDTH, POWERUP_SPAWN_RATE, &POWERUP_OPTIONS, initial_acceleration, hide_initial_powerups, ball_initial_speed);
+	Scene* scene = new Scene(WIDTH, HEIGHT, ball_2_color, ball_1_color, border_rect, BORDER_THICKNESS, &crash_sound, &kick_sound, &goal_sound, &powerup_sound, HEALTH, MATCH_TYPE, GOAL_WIDTH, POWERUP_SPAWN_RATE, &POWERUP_OPTIONS, initial_acceleration, hide_initial_powerups, ball_initial_speed, drawn_scene_data, drawn_owners);
 
 	std::srand(std::time({}));
 	
@@ -532,7 +580,15 @@ int main(int argc, char** argv) {
 	web_sprite.setScale({0.3f, 0.3f});
 	web_sprite.setPosition({border_rect.position.x + border_rect.size.x - 108, border_rect.position.y + border_rect.size.y});
 	
+	draw_share_bar.setPosition({border_rect.position.x, border_rect.position.y + border_rect.size.y + 30});
+	draw_share_bar_c1.setPosition({border_rect.position.x, border_rect.position.y + border_rect.size.y + 30});
+	draw_share_bar_c2.setPosition({border_rect.position.x, border_rect.position.y + border_rect.size.y + 30});
+	
+	draw_share_bar_c1.setFillColor(ball_colors[ball_1_color]);
+	draw_share_bar_c2.setFillColor(ball_colors[ball_2_color]);
+	
 	resetScene(scene);
+	drawn_scene_texture.update(drawn_scene_data->data());
 	
 	sf::FloatRect temp_text_rect = top_text.getGlobalBounds();
 	float top_text_width = temp_text_rect.size.x;
@@ -555,6 +611,8 @@ int main(int argc, char** argv) {
 					total_soccer_kicks = 0;
 					resetScene(scene, true);
 					
+					drawn_scene_texture.update(drawn_scene_data->data());
+					
 					break;
 				}
 			}
@@ -570,6 +628,10 @@ int main(int argc, char** argv) {
       	
 		window.draw(border);
 		
+		if (MATCH_TYPE == DRAW) {
+			window.draw(drawn_scene);
+		}
+
 		/* if (MATCH_TYPE == SOCCER) {
 			top_area_grad.setPosition({total_border, total_border});
 			window.draw(top_area_grad);
@@ -653,6 +715,14 @@ int main(int argc, char** argv) {
 		sf::Time dt = delta_clock.restart();
 		
 		current_time_progress += dt.asSeconds();
+		if (MATCH_TYPE == DRAW && total_game_duration > draw_total_time) {
+			if (scene->total_color_1 > scene->total_color_2) {
+				game_over = 1;
+			}
+			else if (scene->total_color_1 < scene->total_color_2) {
+				game_over = 2;
+			}
+		}
 		if (total_game_duration > 24.f) { // Preventing overly long games.
 			first_delay = true;
 			first_delay_time = 0.5f;
@@ -663,6 +733,7 @@ int main(int argc, char** argv) {
 
 			total_soccer_kicks = 0;
 			resetScene(scene, true);
+			drawn_scene_texture.update(drawn_scene_data->data());
 		}
 		
 		if (first_delay) {
@@ -696,6 +767,9 @@ int main(int argc, char** argv) {
 				BackSend received_info;
 				if (game_over == 0) {	
 					received_info = scene->advanceScene(current_time_progress);
+					if (MATCH_TYPE == DRAW) {
+						drawn_scene_texture.update(drawn_scene_data->data());
+					}
 				}
 				total_soccer_kicks += received_info.collision_with_soccer_ball;
 
@@ -721,6 +795,7 @@ int main(int argc, char** argv) {
 						}
 					}
 					resetScene(scene);
+					drawn_scene_texture.update(drawn_scene_data->data());
 				}
 				for (std::tuple<sf::Vector2f, PowerUp*, bool, Ball*> powerup_info : received_info.taken_powerups) {
 					PowerUp* this_powerup = std::get<1>(powerup_info);
@@ -742,7 +817,7 @@ int main(int argc, char** argv) {
 			}
 		}
 	
-		if (MATCH_TYPE != SOCCER) {
+		if (MATCH_TYPE != SOCCER && MATCH_TYPE != DRAW) {
 			total_energy_text.setPosition({border_rect.position.x, (10 + border_rect.position.y + border_rect.size.y)});
 			total_energy_text.setString("Total Kinetic Energy (1 pixel = 1 m): " + formatNumber(scene->total_energy, 1) + "J");
 			window.draw(total_energy_text);
@@ -772,7 +847,7 @@ int main(int argc, char** argv) {
 				window.draw(*(powerup_sprites[std::get<1>(this_powerup)->target]));
 			}
 		}
-	
+		
 		uint16_t i = 0;
 		while (i < event_texts.size()) {
 			sf::Text* this_text = event_texts[i].text;
@@ -795,7 +870,7 @@ int main(int argc, char** argv) {
 				if (game_over == 1) {
 					game_winner_text.setString(color_strings[ball_1_color] + " Wins!");
 					sf::FloatRect temp_text_rect = game_winner_text.getGlobalBounds();
-					game_winner_text.setPosition({WIDTH/2.f - temp_text_rect.size.x/2.f, HEIGHT/2.f - temp_text_rect.size.y + 200.f});
+					game_winner_text.setPosition({border_rect.position.x + (border_rect.size.x/2.f) - temp_text_rect.size.x/2.f, border_rect.position.y + (border_rect.size.y/2.f) - temp_text_rect.size.y/2.f});
 					game_winner_text.setOutlineColor(ball_colors[ball_1_color]);
 					game_winner_text.setOutlineThickness(2.f);
 					window.draw(game_winner_text);
@@ -803,7 +878,7 @@ int main(int argc, char** argv) {
 				else if (game_over == 2) {
 					game_winner_text.setString(color_strings[ball_2_color] + " Wins!");
 					sf::FloatRect temp_text_rect = game_winner_text.getGlobalBounds();
-					game_winner_text.setPosition({WIDTH/2.f - temp_text_rect.size.x/2.f, HEIGHT/2.f - temp_text_rect.size.y - 200.f});
+					game_winner_text.setPosition({border_rect.position.x + (border_rect.size.x/2.f) - temp_text_rect.size.x/2.f, border_rect.position.y + (border_rect.size.y/2.f) - temp_text_rect.size.y/2.f});
 					game_winner_text.setOutlineColor(ball_colors[ball_2_color]);
 					game_winner_text.setOutlineThickness(2.f);
 					window.draw(game_winner_text);
@@ -826,15 +901,51 @@ int main(int argc, char** argv) {
 				
 				total_soccer_kicks = 0;
 				resetScene(scene, true);
+				drawn_scene_texture.update(drawn_scene_data->data());
 			}
 		}
 		
-		top_text.setPosition({WIDTH/2.f - top_text_width/2.f, 250.f});
+		top_text.setPosition({WIDTH/2.f - top_text_width/2.f, 150.f});
 		window.draw(top_text);
 		
+		if (MATCH_TYPE == DRAW) {
+			window.draw(draw_share_bar);
+			float intermediary_point = border_rect.size.x * scene->total_color_1/(scene->total_color_1 + scene->total_color_2);
+			draw_share_bar_c1.setSize({intermediary_point, 50.f});
+			window.draw(draw_share_bar_c1);
+			
+			draw_share_bar_c2.setSize({border_rect.size.x - intermediary_point, 50.f});
+			draw_share_bar_c2.setPosition({border_rect.position.x + intermediary_point, border_rect.position.y + border_rect.size.y + 30});
+			window.draw(draw_share_bar_c2);
+		
+			if (scene->total_color_1 > scene->total_color_2) {
+				draw_share_percent_text.setFillColor(ball_colors[ball_1_color]);
+				draw_share_percent_text.setString("+" + formatNumber(((float)(scene->total_color_1)/(scene->total_color_1 + scene->total_color_2) - 0.5f) * 200.f, 1, false) + "%");
+			} else if (scene->total_color_1 < scene->total_color_2) {
+				draw_share_percent_text.setFillColor(ball_colors[ball_2_color]);
+				draw_share_percent_text.setString("+" + formatNumber(((float)(scene->total_color_2)/(scene->total_color_1 + scene->total_color_2) - 0.5f) * 200.f, 1, false) + "%");
+			} else {
+				draw_share_percent_text.setFillColor({200, 200, 200});
+				draw_share_percent_text.setString("0%");
+			}
+			temp_text_rect = draw_share_percent_text.getGlobalBounds();
+			draw_share_percent_text.setPosition({border_rect.position.x + intermediary_point - temp_text_rect.size.x/2.f, border_rect.position.y + border_rect.size.y + 110});
+			window.draw(draw_share_percent_text);
+				
+			total_draw_time_remaining.setString(std::to_string((uint16_t)std::ceilf(draw_total_time - total_game_duration)));
+			if (draw_total_time - total_game_duration < 10) {
+				total_draw_time_remaining.setFillColor({255, 0, 0, 255});
+			}
+			temp_text_rect = total_draw_time_remaining.getGlobalBounds();
+
+			total_draw_time_remaining.setPosition({border_rect.position.x + border_rect.size.x/2.f - temp_text_rect.size.x/2.f, border_rect.position.y - 110});
+			window.draw(total_draw_time_remaining);
+		}
+
 		if (show_gourds) {
 			window.draw(gourds_sprite);
 		}
+
 		if (show_web) {
 			window.draw(web_sprite);
 		}

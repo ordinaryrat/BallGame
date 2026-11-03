@@ -326,6 +326,56 @@ BackSend Scene::advanceScene(float d_t) {
 		} else {
 			this_ball->health = this_ball->max_health;
 		}
+		
+		if (match_type == DRAW) {
+			for (uint8_t x = 0; x < this_ball->radius*2; x++) {
+				for (uint8_t y = 0; y < this_ball->radius*2; y++) {
+					//uint32_t center_pixel = 4 * (this_ball->x + x + ((this_ball->y + y) - (height - (border_rect.position.y + border_rect.size.y))) * border_rect.size.x);
+					uint16_t this_pixel_x = (this_ball->x - (border_rect.position.x + border_thickness)) + x;
+					uint16_t this_pixel_y = ((height - this_ball->y) - (border_rect.position.y)) + y;
+					if (this_pixel_x < 0 || this_pixel_x >= border_rect.size.x - border_thickness*2 || this_pixel_y < 0 || this_pixel_y >= border_rect.size.y - border_thickness*2) {
+						continue;
+					}
+					if (sf::Vector2f(x - this_ball->radius, y - this_ball->radius).length() > this_ball->radius) {
+						continue;
+					}
+
+					uint32_t this_a_pixel = (this_pixel_x + this_pixel_y * (border_rect.size.x - border_thickness*2));
+					uint32_t this_pixel = 4 * this_a_pixel;
+					
+					uint8_t this_ball_color = 0;
+					if (this_ball->color == ball_color_top) {
+						this_ball_color = 2;
+					}
+					if (this_ball->color == ball_color_bottom) {
+						this_ball_color = 1;
+					}
+					
+					if ((*drawn_owners)[this_a_pixel] != this_ball_color) {
+						(*drawn_scene_data)[this_pixel + 0] = ball_colors[this_ball->color].r;
+						(*drawn_scene_data)[this_pixel + 1] = ball_colors[this_ball->color].g;
+						(*drawn_scene_data)[this_pixel + 2] = ball_colors[this_ball->color].b;
+						(*drawn_scene_data)[this_pixel + 3] = 150;
+					
+						if ((*drawn_owners)[this_a_pixel] == 1) {
+							total_color_1 -= 1;
+						} 
+						if ((*drawn_owners)[this_a_pixel] == 2) {
+							total_color_2 -= 1;
+						}
+						(*drawn_owners)[this_a_pixel] = this_ball_color;
+						
+						if (this_ball_color == 1) {
+							total_color_1 += 1;
+						} else {
+							total_color_2 += 1;
+						}
+					}
+					//std::cout << "Writing at " << 4 * (this_ball->x + this_ball->y * width) << std::endl;
+					//std::cout << (uint16_t)ball_colors[this_ball->color].r << std::endl;
+				}
+			}
+		}
 
 		// Goal Checking/Scoring 
 		if (this_ball->color == SOCCER_BALL) {
