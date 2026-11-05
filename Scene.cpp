@@ -395,9 +395,9 @@ BackSend Scene::advanceScene(float d_t) {
 			}
 		}
 		
-		if (initial_acceleration && total_time < 4.f) {
-			this_ball->d_x = (fastAbs(this_ball->d_x) + 0.003f * fastAbs(this_ball->max_initial_speed.x)) * sign(this_ball->d_x);
-			this_ball->d_y = (fastAbs(this_ball->d_y) + 0.003f * fastAbs(this_ball->max_initial_speed.y)) * sign(this_ball->d_y);
+		if (initial_acceleration && total_time < 1.5f) {
+			this_ball->d_x = (fastAbs(this_ball->d_x) + 0.03f * fastAbs(this_ball->max_initial_speed.x)) * sign(this_ball->d_x);
+			this_ball->d_y = (fastAbs(this_ball->d_y) + 0.03f * fastAbs(this_ball->max_initial_speed.y)) * sign(this_ball->d_y);
 		}
 
 		total_energy += (0.5f)*(this_ball->mass)*((this_ball->d_x * this_ball->d_x)+(this_ball->d_y * this_ball->d_y));

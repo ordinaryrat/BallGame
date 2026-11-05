@@ -48,12 +48,12 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
 		case RED: 
 			// Normally 50 and 0.7
 			*ball_radius = 60.f;	
-			*ball_speed_factor = 1.3f;	
+			*ball_speed_factor = 1.2f;	
 			break;
 		case PINK: 
 			// Normally 55 and 1.7
-			*ball_radius = 55.f;	
-			*ball_speed_factor = 1.7f;	
+			*ball_radius = 60.f;	
+			*ball_speed_factor = 1.9f;	
 			break;
 		case PURPLE: 
 			// Normally 55 and 1.7
@@ -68,12 +68,12 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
 		case GREEN: 
 			// Normally 75 and 0.3
 			*ball_radius = 75.f;	
-			*ball_speed_factor = 2.7f;	
+			*ball_speed_factor = 2.2f;	
 			break;
 		case YELLOW:
 			// Normally 30 and 1.3
 			*ball_radius = 40.f;	
-			*ball_speed_factor = 2.2f;	
+			*ball_speed_factor = 1.8f;	
 			break;
 		case DARK_GREEN: 
 			*ball_radius = 135.f;	
@@ -117,14 +117,14 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
  * ORANGE: 1
 */
 
-BallColor ball_2_color = RED; // TOP
-uint8_t ball_2_count = 3;
+BallColor ball_2_color = BLUE; // TOP
+uint8_t ball_2_count = 6;
 
 BallColor ball_1_color = GREEN; // BOTTOM
 uint8_t ball_1_count = 2;
 
-bool initial_acceleration = false;
-float ball_initial_speed = 1;
+bool initial_acceleration = true;
+float ball_initial_speed = 0.15;
 
 bool change_border_color = true;
 
@@ -165,7 +165,7 @@ float draw_total_time = 15.f;
 float first_delay_time = 2.f;
 bool first_delay = true;
 
-const float second_delay_time = 0.5f;
+const float second_delay_time = 0.0f;
 bool second_delay = true;
 
 const float end_delay_time = 1.5f;
@@ -589,8 +589,8 @@ int main(int argc, char** argv) {
 	draw_share_bar_c1.setPosition({border_rect.position.x, border_rect.position.y + border_rect.size.y + 30});
 	draw_share_bar_c2.setPosition({border_rect.position.x, border_rect.position.y + border_rect.size.y + 30});
 	
-	draw_share_bar_c1.setFillColor(ball_colors[ball_1_color]);
-	draw_share_bar_c2.setFillColor(ball_colors[ball_2_color]);
+	draw_share_bar_c1.setFillColor(ball_colors[ball_2_color]);
+	draw_share_bar_c2.setFillColor(ball_colors[ball_1_color]);
 	
 	resetScene(scene);
 	drawn_scene_texture.update(drawn_scene_data->data());
@@ -919,7 +919,7 @@ int main(int argc, char** argv) {
 		
 		if (MATCH_TYPE == DRAW) {
 			window.draw(draw_share_bar);
-			float intermediary_point = border_rect.size.x * scene->total_color_1/(scene->total_color_1 + scene->total_color_2);
+			float intermediary_point = border_rect.size.x * scene->total_color_2/(scene->total_color_1 + scene->total_color_2);
 			draw_share_bar_c1.setSize({intermediary_point, 50.f});
 			window.draw(draw_share_bar_c1);
 			
