@@ -117,10 +117,10 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
  * ORANGE: 1
 */
 
-BallColor ball_2_color = BLUE; // TOP
-uint8_t ball_2_count = 6;
+BallColor ball_2_color = RED; // TOP
+uint8_t ball_2_count = 5;
 
-BallColor ball_1_color = GREEN; // BOTTOM
+BallColor ball_1_color = ORANGE; // BOTTOM
 uint8_t ball_1_count = 2;
 
 bool initial_acceleration = true;
@@ -236,12 +236,71 @@ sf::Sprite web_sprite(web_texture);
 
 sf::Clock delta_clock;
 
-std::vector<uint8_t>* generateGradient(uint16_t width, uint16_t height, sf::Color color_1, sf::Color color_2) {
+float fastMax(float num1, float num2) {
+	if (num1 >= num2) {
+		return num1;
+	}
+	return num2;
+}
+
+std::vector<uint8_t>* generateRectGrad(uint16_t width, uint16_t height, uint16_t outline_width, uint16_t outline_height, sf::Color color_1, sf::Color color_2) {
+	std::vector<uint8_t>* output = new std::vector<uint8_t>((width) * (height) * 4);
+	for (uint16_t y = 0; y < outline_height; y++) {
+		for (uint16_t x = 0; x < width; x++) {
+			uint32_t pixel = (x + y * width) * 4;
+			
+			float percentile = (float)y/(float)outline_height;
+			if (x < outline_width) {
+				if (outline_width - x > outline_height - y) {
+					percentile = (float)x/(float)outline_width;
+				}
+			}
+			if (x > width - outline_width) {
+				if (x - (width - outline_width) > outline_height - y) {
+					percentile = 1 - (float)(x - (width - outline_width))/(float)(outline_width);
+				}
+			}
+			(*output)[pixel + 0] = (uint8_t)((percentile * color_2.r + (1.f - percentile) * color_1.r));
+			(*output)[pixel + 1] = (uint8_t)((percentile * color_2.g + (1.f - percentile) * color_1.g));
+			(*output)[pixel + 2] = (uint8_t)((percentile * color_2.b + (1.f - percentile) * color_1.b));
+			(*output)[pixel + 3] = (uint8_t)((percentile * color_2.a + (1.f - percentile) * color_1.a));
+		}
+	}
+	for (uint16_t y = height - outline_height; y < height; y++) {
+		for (uint16_t x = 0; x < width; x++) {
+			uint32_t pixel = (x + y * width) * 4;
+			float percentile = 1 - (float)(y - (height - outline_height))/(float)outline_height;
+			if (x < outline_width) {
+				if (outline_width - x > outline_height - y) {
+					percentile = (float)x/(float)outline_width;
+				}
+			}
+			if (x > width - outline_width) {
+				if (x - (width - outline_width) > outline_height - y) {
+					percentile = 1 - (float)(x - (width - outline_width))/(float)(outline_width);
+				}
+			}
+			(*output)[pixel + 0] = (uint8_t)((percentile * color_2.r + (1.f - percentile) * color_1.r));
+			(*output)[pixel + 1] = (uint8_t)((percentile * color_2.g + (1.f - percentile) * color_1.g));
+			(*output)[pixel + 2] = (uint8_t)((percentile * color_2.b + (1.f - percentile) * color_1.b));
+			(*output)[pixel + 3] = (uint8_t)((percentile * color_2.a + (1.f - percentile) * color_1.a));
+		}
+	}
+
+	return output;
+}
+
+std::vector<uint8_t>* generateGradient(uint16_t width, uint16_t height, sf::Color color_1, sf::Color color_2, bool vertical = true) {
 	std::vector<uint8_t>* output = new std::vector<uint8_t>(width * height * 4);
 	for (uint16_t y = 0; y < height; y++) {
 		for (uint16_t x = 0; x < width; x++) {
 			uint32_t pixel = (x + y * width) * 4;
-			float percentile = ((float)y/(float)height);
+			float percentile;
+			if (vertical) {
+				percentile = ((float)y/(float)height);
+			} else {
+				percentile = ((float)x/(float)width);
+			}
 			(*output)[pixel + 0] = (uint8_t)((percentile * color_2.r + (1.f - percentile) * color_1.r));
 			(*output)[pixel + 1] = (uint8_t)((percentile * color_2.g + (1.f - percentile) * color_1.g));
 			(*output)[pixel + 2] = (uint8_t)((percentile * color_2.b + (1.f - percentile) * color_1.b));
@@ -504,7 +563,7 @@ int main(int argc, char** argv) {
 
 	border.setFillColor(sf::Color(0, 0, 0, 0));
 	
-	sf::Color border_color = {60, 60, 60};
+	sf::Color border_color = {60, 60, 60, 125};
 	border.setOutlineColor(border_color);
 
 	border.setOutlineThickness(BORDER_THICKNESS);
@@ -568,9 +627,17 @@ int main(int argc, char** argv) {
 	
 	sf::Texture top_area_grad_text({WIDTH - 1 * 2, 200});
 	top_area_grad_text.update(generateGradient(WIDTH - border_rect.size.x * 2, 175, toRGBA(ball_colors[ball_2_color], 200), {0, 0, 0, 0})->data());
-
+	
 	sf::Sprite top_area_grad(top_area_grad_text);
-
+	
+	sf::Texture left_outer_grad_text({(uint32_t)border_rect.size.x + 100, (uint32_t)border_rect.size.y + 100});
+	sf::Texture top_outer_grad_text({(uint32_t)border_rect.size.x, 50});
+	
+	sf::Sprite left_outer_grad(left_outer_grad_text);
+	sf::Sprite top_outer_grad(top_outer_grad_text);
+	
+	left_outer_grad.setPosition({border_rect.position.x - 50, border_rect.position.y - 50});
+	
 	// Setting for HEALTH 
 	HEALTH = MATCH_TYPE == DUEL || MATCH_TYPE == POWERUP || MATCH_TYPE == DRAW;
 
@@ -631,10 +698,6 @@ int main(int argc, char** argv) {
 			ball.setFillColor({(uint8_t)(105.5 + 50 * (this_ball->health)), 0, 0});	
 		*/
       	
-		if (change_border_color) {
-			border_color = {(uint8_t)(60 + 30.f * std::cos(total_game_duration/1.f)), 10, (uint8_t)(60+ 30.f * std::sin(total_game_duration/1.f))};
-			border.setOutlineColor(border_color);
-		}
 		window.draw(border);
 		
 		if (MATCH_TYPE == DRAW) {
@@ -778,6 +841,36 @@ int main(int argc, char** argv) {
 					received_info = scene->advanceScene(current_time_progress);
 					if (MATCH_TYPE == DRAW) {
 						drawn_scene_texture.update(drawn_scene_data->data());
+					}
+					if (change_border_color) {
+						if (MATCH_TYPE == DRAW) {
+							/* 
+							float temp_square_c1 = std::pow(scene->total_color_1/100, 2);
+							float temp_square_c2 = std::pow(scene->total_color_2/100, 2);
+							float share_1 = temp_square_c1/(temp_square_c1 + temp_square_c2);
+							float share_2 = temp_square_c2/(temp_square_c1 + temp_square_c2);
+							*/
+							float share_1 = (float)scene->total_color_1/(scene->total_color_1 + scene->total_color_2);
+							float share_2 = (float)scene->total_color_2/(scene->total_color_1 + scene->total_color_2);
+							border_color = {
+								(uint8_t)((ball_colors[ball_1_color].r * share_1 + ball_colors[ball_2_color].r * share_2)), 
+								(uint8_t)((ball_colors[ball_1_color].g * share_1 + ball_colors[ball_2_color].g * share_2)), 
+								(uint8_t)((ball_colors[ball_1_color].b * share_1 + ball_colors[ball_2_color].b * share_2)),
+								150	
+							};
+
+							std::vector<uint8_t>* temp_grad = generateRectGrad(border_rect.size.x + 100, border_rect.size.y + 100, 50, 50, {0, 0, 0, 0}, border_color);
+							left_outer_grad_text.update(temp_grad->data());
+							free(temp_grad);
+						} else {
+							border_color = {
+								(uint8_t)((ball_colors[ball_1_color].r * std::cos(total_game_duration) + ball_colors[ball_2_color].r * std::sin(total_game_duration))/2.f), 
+								(uint8_t)((ball_colors[ball_1_color].g * std::cos(total_game_duration) + ball_colors[ball_2_color].g * std::sin(total_game_duration))/2.f), 
+								(uint8_t)((ball_colors[ball_1_color].b * std::cos(total_game_duration) + ball_colors[ball_2_color].b * std::sin(total_game_duration))/2.f),
+								150
+							};
+						}
+						border.setOutlineColor(border_color);
 					}
 				}
 				total_soccer_kicks += received_info.collision_with_soccer_ball;
@@ -951,6 +1044,8 @@ int main(int argc, char** argv) {
 
 			total_draw_time_remaining.setPosition({border_rect.position.x + border_rect.size.x/2.f - temp_text_rect.size.x/2.f, border_rect.position.y - 90});
 			window.draw(total_draw_time_remaining);
+			
+			window.draw(left_outer_grad);
 		}
 
 		if (show_gourds) {
