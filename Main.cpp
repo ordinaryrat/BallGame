@@ -162,7 +162,7 @@ float draw_total_time = 15.f;
 
 // DELAYS
 
-float first_delay_time = 2.f;
+float first_delay_time = 0.2f; // 2
 bool first_delay = true;
 
 const float second_delay_time = 0.0f;
@@ -247,9 +247,9 @@ std::vector<uint8_t>* generateRectGrad(uint16_t width, uint16_t height, uint16_t
 	std::vector<uint8_t>* output = new std::vector<uint8_t>((width) * (height) * 4);
 	for (uint16_t y = 0; y < outline_height; y++) {
 		for (uint16_t x = 0; x < width; x++) {
+			float percentile = (float)y/(float)outline_height;
 			uint32_t pixel = (x + y * width) * 4;
 			
-			float percentile = (float)y/(float)outline_height;
 			if (x < outline_width) {
 				if (outline_width - x > outline_height - y) {
 					percentile = (float)x/(float)outline_width;
@@ -268,18 +268,38 @@ std::vector<uint8_t>* generateRectGrad(uint16_t width, uint16_t height, uint16_t
 	}
 	for (uint16_t y = height - outline_height; y < height; y++) {
 		for (uint16_t x = 0; x < width; x++) {
-			uint32_t pixel = (x + y * width) * 4;
 			float percentile = 1 - (float)(y - (height - outline_height))/(float)outline_height;
+			uint32_t pixel = (x + y * width) * 4;
 			if (x < outline_width) {
-				if (outline_width - x > outline_height - y) {
+				if (x < height - y) {
 					percentile = (float)x/(float)outline_width;
 				}
 			}
 			if (x > width - outline_width) {
-				if (x - (width - outline_width) > outline_height - y) {
+				if (width - x < height - y) {
 					percentile = 1 - (float)(x - (width - outline_width))/(float)(outline_width);
 				}
 			}
+			(*output)[pixel + 0] = (uint8_t)((percentile * color_2.r + (1.f - percentile) * color_1.r));
+			(*output)[pixel + 1] = (uint8_t)((percentile * color_2.g + (1.f - percentile) * color_1.g));
+			(*output)[pixel + 2] = (uint8_t)((percentile * color_2.b + (1.f - percentile) * color_1.b));
+			(*output)[pixel + 3] = (uint8_t)((percentile * color_2.a + (1.f - percentile) * color_1.a));
+		}
+	}
+	for (uint16_t x = 0; x < outline_width; x++) {
+		for (uint16_t y = outline_height; y < height - outline_height; y++) {
+			float percentile = (float)x/(float)outline_width;
+			uint32_t pixel = (x + y * width) * 4;
+			(*output)[pixel + 0] = (uint8_t)((percentile * color_2.r + (1.f - percentile) * color_1.r));
+			(*output)[pixel + 1] = (uint8_t)((percentile * color_2.g + (1.f - percentile) * color_1.g));
+			(*output)[pixel + 2] = (uint8_t)((percentile * color_2.b + (1.f - percentile) * color_1.b));
+			(*output)[pixel + 3] = (uint8_t)((percentile * color_2.a + (1.f - percentile) * color_1.a));
+		}
+	}
+	for (uint16_t x = width - outline_width; x < width; x++) {
+		for (uint16_t y = outline_height; y < height - outline_height; y++) {
+			float percentile = (float)(width - x)/(float)outline_width;
+			uint32_t pixel = (x + y * width) * 4;
 			(*output)[pixel + 0] = (uint8_t)((percentile * color_2.r + (1.f - percentile) * color_1.r));
 			(*output)[pixel + 1] = (uint8_t)((percentile * color_2.g + (1.f - percentile) * color_1.g));
 			(*output)[pixel + 2] = (uint8_t)((percentile * color_2.b + (1.f - percentile) * color_1.b));
@@ -630,13 +650,11 @@ int main(int argc, char** argv) {
 	
 	sf::Sprite top_area_grad(top_area_grad_text);
 	
-	sf::Texture left_outer_grad_text({(uint32_t)border_rect.size.x + 100, (uint32_t)border_rect.size.y + 100});
-	sf::Texture top_outer_grad_text({(uint32_t)border_rect.size.x, 50});
+	sf::Texture left_outer_grad_text({(uint32_t)border_rect.size.x + 50, (uint32_t)border_rect.size.y + 50});
 	
 	sf::Sprite left_outer_grad(left_outer_grad_text);
-	sf::Sprite top_outer_grad(top_outer_grad_text);
 	
-	left_outer_grad.setPosition({border_rect.position.x - 50, border_rect.position.y - 50});
+	left_outer_grad.setPosition({border_rect.position.x - 25, border_rect.position.y - 25});
 	
 	// Setting for HEALTH 
 	HEALTH = MATCH_TYPE == DUEL || MATCH_TYPE == POWERUP || MATCH_TYPE == DRAW;
@@ -859,7 +877,7 @@ int main(int argc, char** argv) {
 								150	
 							};
 
-							std::vector<uint8_t>* temp_grad = generateRectGrad(border_rect.size.x + 100, border_rect.size.y + 100, 50, 50, {0, 0, 0, 0}, border_color);
+							std::vector<uint8_t>* temp_grad = generateRectGrad(border_rect.size.x + 50, border_rect.size.y + 50, 25, 25, {0, 0, 0, 0}, border_color);
 							left_outer_grad_text.update(temp_grad->data());
 							free(temp_grad);
 						} else {
