@@ -48,12 +48,17 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
 		case RED: 
 			// Normally 50 and 0.7
 			*ball_radius = 60.f;	
-			*ball_speed_factor = 1.2f;	
+			*ball_speed_factor = 1.5f;	
 			break;
 		case PINK: 
 			// Normally 55 and 1.7
 			*ball_radius = 60.f;	
 			*ball_speed_factor = 1.9f;	
+			break;
+		case TEAL: 
+			// Normally 55 and 1.7
+			*ball_radius = 70.f;	
+			*ball_speed_factor = 1.8f;	
 			break;
 		case PURPLE: 
 			// Normally 55 and 1.7
@@ -68,12 +73,12 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
 		case GREEN: 
 			// Normally 75 and 0.3
 			*ball_radius = 75.f;	
-			*ball_speed_factor = 2.2f;	
+			*ball_speed_factor = 1.9f;	
 			break;
 		case YELLOW:
 			// Normally 30 and 1.3
-			*ball_radius = 40.f;	
-			*ball_speed_factor = 1.8f;	
+			*ball_radius = 45.f;	
+			*ball_speed_factor = 1.5f;	
 			break;
 		case DARK_GREEN: 
 			*ball_radius = 135.f;	
@@ -94,7 +99,7 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
 		if (val < 0) {
 			break;
 		}
-		*ball_health += val * (14 - s*2.f);
+		*ball_health += val * (30 - s*3.5f);
 		s++;
 	}
 
@@ -117,16 +122,17 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
  * ORANGE: 1
 */
 
-BallColor ball_2_color = RED; // TOP
-uint8_t ball_2_count = 5;
+BallColor ball_2_color = YELLOW; // TOP
+uint8_t ball_2_count = 6;
 
-BallColor ball_1_color = ORANGE; // BOTTOM
+BallColor ball_1_color = GREEN; // BOTTOM
 uint8_t ball_1_count = 2;
 
 bool initial_acceleration = true;
 float ball_initial_speed = 0.15;
 
-bool change_border_color = true;
+bool CHANGE_BORDER_COLOR = true;
+bool DYNAMIC_BORDER = true;
 
 bool show_gourds = false; // In future make enum which top right decor and bottom right decor set to.
 bool show_web = false;
@@ -162,7 +168,7 @@ float draw_total_time = 15.f;
 
 // DELAYS
 
-float first_delay_time = 0.2f; // 2
+float first_delay_time = 2.f; 
 bool first_delay = true;
 
 const float second_delay_time = 0.0f;
@@ -193,6 +199,7 @@ std::map<BallColor, std::string> color_strings = {
 	{PURPLE, "Purple"},
 	{VIOLET, "Violet"},
 	{ORANGE, "Orange"}, 
+	{TEAL, "Teal"}, 
 	{YELLOW, "Yellow"},
 	{WHITE, "White"},
 	{PINK, "Pink"},
@@ -639,14 +646,18 @@ int main(int argc, char** argv) {
 	music.setLooping(true);
 	
 	sf::Texture bottom_area_grad_text({WIDTH * 1, 200});
-	bottom_area_grad_text.update(generateGradient(WIDTH - border_rect.size.x * 2, 175, {0, 0, 0, 0},  toRGBA(ball_colors[ball_1_color], 200))->data());
-	
+	std::vector<uint8_t>* temp_grad = generateGradient(WIDTH - border_rect.size.x * 2, 175, {0, 0, 0, 0},  toRGBA(ball_colors[ball_1_color], 200));
+	bottom_area_grad_text.update(temp_grad->data());
+	delete temp_grad;
+
 	sf::Sprite bottom_area_grad(bottom_area_grad_text);
 
 	uint32_t total_soccer_kicks = 0;
 	
 	sf::Texture top_area_grad_text({WIDTH - 1 * 2, 200});
-	top_area_grad_text.update(generateGradient(WIDTH - border_rect.size.x * 2, 175, toRGBA(ball_colors[ball_2_color], 200), {0, 0, 0, 0})->data());
+	temp_grad = generateGradient(WIDTH - border_rect.size.x * 2, 175, toRGBA(ball_colors[ball_2_color], 200), {0, 0, 0, 0});
+	top_area_grad_text.update(temp_grad->data());
+	delete temp_grad;
 	
 	sf::Sprite top_area_grad(top_area_grad_text);
 	
@@ -701,6 +712,8 @@ int main(int argc, char** argv) {
 					total_soccer_kicks = 0;
 					resetScene(scene, true);
 					
+					game_over = 0;
+
 					drawn_scene_texture.update(drawn_scene_data->data());
 					
 					break;
@@ -860,32 +873,32 @@ int main(int argc, char** argv) {
 					if (MATCH_TYPE == DRAW) {
 						drawn_scene_texture.update(drawn_scene_data->data());
 					}
-					if (change_border_color) {
-						if (MATCH_TYPE == DRAW) {
-							/* 
-							float temp_square_c1 = std::pow(scene->total_color_1/100, 2);
-							float temp_square_c2 = std::pow(scene->total_color_2/100, 2);
+					if (CHANGE_BORDER_COLOR) {
+						if (MATCH_TYPE == DRAW && DYNAMIC_BORDER) {
+							 
+							float temp_square_c1 = std::pow(scene->total_color_1/10000.f, 3);
+							float temp_square_c2 = std::pow(scene->total_color_2/10000.f, 3);
 							float share_1 = temp_square_c1/(temp_square_c1 + temp_square_c2);
 							float share_2 = temp_square_c2/(temp_square_c1 + temp_square_c2);
-							*/
-							float share_1 = (float)scene->total_color_1/(scene->total_color_1 + scene->total_color_2);
-							float share_2 = (float)scene->total_color_2/(scene->total_color_1 + scene->total_color_2);
+							
+							/*float share_1 = (float)scene->total_color_1/(scene->total_color_1 + scene->total_color_2);
+							float share_2 = (float)scene->total_color_2/(scene->total_color_1 + scene->total_color_2);*/
 							border_color = {
 								(uint8_t)((ball_colors[ball_1_color].r * share_1 + ball_colors[ball_2_color].r * share_2)), 
 								(uint8_t)((ball_colors[ball_1_color].g * share_1 + ball_colors[ball_2_color].g * share_2)), 
 								(uint8_t)((ball_colors[ball_1_color].b * share_1 + ball_colors[ball_2_color].b * share_2)),
-								150	
+							100
 							};
 
-							std::vector<uint8_t>* temp_grad = generateRectGrad(border_rect.size.x + 50, border_rect.size.y + 50, 25, 25, {0, 0, 0, 0}, border_color);
+							temp_grad = generateRectGrad(border_rect.size.x + 50, border_rect.size.y + 50, 25, 25, {0, 0, 0, 0}, border_color);
 							left_outer_grad_text.update(temp_grad->data());
-							free(temp_grad);
+							delete temp_grad;
 						} else {
 							border_color = {
 								(uint8_t)((ball_colors[ball_1_color].r * std::cos(total_game_duration) + ball_colors[ball_2_color].r * std::sin(total_game_duration))/2.f), 
 								(uint8_t)((ball_colors[ball_1_color].g * std::cos(total_game_duration) + ball_colors[ball_2_color].g * std::sin(total_game_duration))/2.f), 
 								(uint8_t)((ball_colors[ball_1_color].b * std::cos(total_game_duration) + ball_colors[ball_2_color].b * std::sin(total_game_duration))/2.f),
-								150
+								100
 							};
 						}
 						border.setOutlineColor(border_color);

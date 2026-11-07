@@ -53,7 +53,7 @@ Collision Ball::collisionCheck(uint16_t width, uint16_t height, float total_bord
 		//Bottom collision
 		collision_pos.y--;
 	}
-	if (y >= (height - border_rect.position.y) - total_border - total_border) {
+	if (y >= (height - border_rect.position.y) - total_border) {
 		//Top collision
 		collision_pos.y++;
 	}
@@ -332,7 +332,7 @@ BackSend Scene::advanceScene(float d_t) {
 				for (uint8_t y = 0; y < this_ball->radius*2; y++) {
 					//uint32_t center_pixel = 4 * (this_ball->x + x + ((this_ball->y + y) - (height - (border_rect.position.y + border_rect.size.y))) * border_rect.size.x);
 					uint16_t this_pixel_x = (this_ball->x - (border_rect.position.x + border_thickness)) + x;
-					uint16_t this_pixel_y = ((height - this_ball->y) - (border_rect.position.y)) + y;
+					uint16_t this_pixel_y = ((height - this_ball->y) - (border_rect.position.y + border_thickness)) + y;
 					if (this_pixel_x < 0 || this_pixel_x >= border_rect.size.x - border_thickness*2 || this_pixel_y < 0 || this_pixel_y >= border_rect.size.y - border_thickness*2) {
 						continue;
 					}

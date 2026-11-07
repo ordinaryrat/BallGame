@@ -19,6 +19,7 @@ enum BallColor {
 	YELLOW,
 	WHITE,
 	PINK,
+	TEAL,
 
 	DARK_GREEN,
 	SOCCER_BALL,
@@ -28,6 +29,7 @@ static std::map<BallColor, sf::Color> ball_colors = {
 	{RED, sf::Color(255, 0, 0)},
 	{GREEN, sf::Color(0, 255, 0)},
 	{BLUE, sf::Color(0, 0, 255)},
+	{TEAL, sf::Color(0, 255, 255)},
 	{PURPLE, sf::Color(255, 0, 255)},
 	{VIOLET, sf::Color(255, 0, 200)},
 	{ORANGE, sf::Color(255, 125, 0)},
