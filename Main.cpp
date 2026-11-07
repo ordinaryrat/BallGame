@@ -37,6 +37,7 @@ const uint16_t HEIGHT = 192 * 10;
 const uint16_t BORDER_THICKNESS = 8;
 
 const std::string top_text_string = "Who can fill the most?";
+bool text_shadow = true;
 
 sf::RectangleShape border({700.f, 900.f});
 sf::Vector2f border_top_left = {WIDTH/2.f - 350.f, 425.f};
@@ -61,6 +62,11 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
 			*ball_speed_factor = 1.8f;	
 			break;
 		case PURPLE: 
+			// Normally 55 and 1.7
+			*ball_radius = 45.f;	
+			*ball_speed_factor = 2.2;	
+			break;
+		case VIOLET: 
 			// Normally 55 and 1.7
 			*ball_radius = 45.f;	
 			*ball_speed_factor = 2.25f;	
@@ -122,11 +128,11 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
  * ORANGE: 1
 */
 
-BallColor ball_2_color = YELLOW; // TOP
-uint8_t ball_2_count = 6;
+BallColor ball_2_color = GREEN; // TOP
+uint8_t ball_2_count = 3;
 
-BallColor ball_1_color = GREEN; // BOTTOM
-uint8_t ball_1_count = 2;
+BallColor ball_1_color = RED; // BOTTOM
+uint8_t ball_1_count = 5;
 
 bool initial_acceleration = true;
 float ball_initial_speed = 0.15;
@@ -167,8 +173,7 @@ bool hide_initial_powerups = true;
 float draw_total_time = 15.f;
 
 // DELAYS
-
-float first_delay_time = 2.f; 
+float first_delay_time = 2.5f; 
 bool first_delay = true;
 
 const float second_delay_time = 0.0f;
@@ -177,6 +182,10 @@ bool second_delay = true;
 const float end_delay_time = 1.5f;
 bool end_delay = true;
 bool repeat = true;
+
+// CLOCK SOUND
+bool clock_sound_playing = false;
+sf::SoundBuffer clock_sound_buffer("media/clock.wav");
 
 // --- END OF CONFIGURATION ---
 
@@ -229,6 +238,7 @@ sf::Sound crash_sound(crash_sound_buffer);
 sf::Sound kick_sound(kick_sound_buffer);
 sf::Sound goal_sound(goal_sound_buffer);
 sf::Sound powerup_sound(powerup_sound_buffer);
+sf::Sound clock_sound(clock_sound_buffer);
 
 sf::Font courier("media/Courier.ttf");
 
@@ -353,7 +363,7 @@ std::string formatNumber(float number, uint8_t decimal_places = 3, bool add_spac
 		output_string = std::to_string(number / 1e6) + " M";
 	else if (number >= 1e3)
 		output_string = std::to_string(number / 1e3) + " k";
-	else if (number >= 1e-1) {
+	else if (number >= 1e-1 || !add_space) {
 		if (add_space) {
 			output_string = std::to_string(number) + " ";
 		} else {
@@ -633,8 +643,19 @@ int main(int argc, char** argv) {
 	sf::Text timer_text(courier, "1", 80);
 	
 	sf::Text top_text(courier, top_text_string, 60);
-	top_text.setStyle(sf::Text::Bold | sf::Text::Underlined);
+	// top_text.setStyle(sf::Text::Bold | sf::Text::Underlined);
+	top_text.setStyle(sf::Text::Bold);
+	top_text.setOutlineColor({255, 200, 200, 255});
+	top_text.setFillColor({255, 200, 200, 255});
+	top_text.setOutlineThickness(2.5f);
 	
+/*sf::Text top_text_shadow(courier, top_text_string, 60);
+	// top_text_shadow.setStyle(sf::Text::Bold | sf::Text::Underlined);
+	top_text_shadow.setStyle(sf::Text::Bold);
+	top_text_shadow.setOutlineColor({255, 255, 255, 30});
+	top_text_shadow.setFillColor({255, 255, 255, 30});
+	top_text_shadow.setOutlineThickness(2.5f);
+*/
 	sf::Text soccer_score_text(courier, "0", 50);
 	soccer_score_text.setStyle(sf::Text::Bold);
 	sf::Text game_winner_text(courier, "0", 80);
@@ -733,6 +754,17 @@ int main(int argc, char** argv) {
 		
 		if (MATCH_TYPE == DRAW) {
 			window.draw(drawn_scene);
+		}
+		if (!clock_sound_playing && draw_total_time - total_game_duration < 5 && draw_total_time - total_game_duration > 0.05) {
+			clock_sound.play();
+			clock_sound_playing = true;
+		} else {
+			if (clock_sound_playing) {
+				if (draw_total_time - total_game_duration < 0.05 || draw_total_time - total_game_duration > 5) {
+				clock_sound.stop();
+				clock_sound_playing = false;
+				}
+			}
 		}
 
 		/* if (MATCH_TYPE == SOCCER) {
@@ -1038,6 +1070,9 @@ int main(int argc, char** argv) {
 			}
 		}
 		
+		/*top_text_shadow.setPosition({WIDTH/2.f + 5.f - top_text_width/2.f, 225.f + 5.f});
+		window.draw(top_text_shadow);
+		*/
 		top_text.setPosition({WIDTH/2.f - top_text_width/2.f, 225.f});
 		window.draw(top_text);
 		
@@ -1065,8 +1100,13 @@ int main(int argc, char** argv) {
 			draw_share_percent_text.setPosition({border_rect.position.x + intermediary_point - temp_text_rect.size.x/2.f, border_rect.position.y + border_rect.size.y + 110});
 			window.draw(draw_share_percent_text);
 				
-			total_draw_time_remaining.setString(std::to_string((uint16_t)std::ceil(draw_total_time - total_game_duration)));
-			if (draw_total_time - total_game_duration < 10) {
+			//total_draw_time_remaining.setString(std::to_string((uint16_t)std::ceil(draw_total_time - total_game_duration)));
+			if (draw_total_time - total_game_duration < 0.05) {
+				total_draw_time_remaining.setString("0.00");
+			} else {
+				total_draw_time_remaining.setString(formatNumber(draw_total_time - total_game_duration, 2, false));
+			}
+			if (draw_total_time - total_game_duration < 5) {
 				total_draw_time_remaining.setFillColor({255, 0, 0, 255});
 			} else {
 				total_draw_time_remaining.setFillColor({255, 255, 255, 255});
