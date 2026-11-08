@@ -39,7 +39,7 @@ const uint16_t BORDER_THICKNESS = 8;
 const std::string top_text_string = "Who can fill the most?";
 bool text_shadow = true;
 
-sf::RectangleShape border({700.f, 900.f});
+sf::RectangleShape border({700.f, 800.f});
 sf::Vector2f border_top_left = {WIDTH/2.f - 350.f, 425.f};
 
 const MatchType MATCH_TYPE = DRAW;
@@ -128,11 +128,11 @@ void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_f
  * ORANGE: 1
 */
 
-BallColor ball_2_color = GREEN; // TOP
+BallColor ball_2_color = TEAL; // TOP
 uint8_t ball_2_count = 3;
 
 BallColor ball_1_color = RED; // BOTTOM
-uint8_t ball_1_count = 5;
+uint8_t ball_1_count = 4;
 
 bool initial_acceleration = true;
 float ball_initial_speed = 0.15;
@@ -632,6 +632,9 @@ int main(int argc, char** argv) {
 	sf::Text draw_share_percent_text(courier, "0", 40);
 	draw_share_percent_text.setStyle(sf::Text::Bold);
 	
+	sf::CircleShape draw_share_text_pointer(15.f, 3); // Triangle.
+	draw_share_text_pointer.setFillColor(sf::Color(255, 255, 255, 255));
+	
 	sf::RectangleShape filled_in_health_bar({10, 10});
 
 	sf::RectangleShape line_part({14, 8});
@@ -882,6 +885,19 @@ int main(int argc, char** argv) {
 			if (current_time_progress > second_delay_time) {
 				second_delay = false;
 				current_time_progress = 0.f;
+				if (CHANGE_BORDER_COLOR) {
+					if (MATCH_TYPE == DRAW && DYNAMIC_BORDER) {
+						border_color = {
+							(uint8_t)((ball_colors[ball_1_color].r * 0.5f + ball_colors[ball_2_color].r * 0.5f)), 
+							(uint8_t)((ball_colors[ball_1_color].g * 0.5f + ball_colors[ball_2_color].g * 0.5f)), 
+							(uint8_t)((ball_colors[ball_1_color].b * 0.5f + ball_colors[ball_2_color].b * 0.5f)),
+							100
+						};
+						temp_grad = generateRectGrad(border_rect.size.x + 50, border_rect.size.y + 50, 25, 25, {0, 0, 0, 0}, border_color);
+						left_outer_grad_text.update(temp_grad->data());
+						border.setOutlineColor(border_color);	
+					}
+				}
 			} else {
 				//timer_text.setString(std::to_string(second_delay_time - current_time_progress));
 				//sf::FloatRect temp_text_rect = timer_text.getGlobalBounds();
@@ -907,7 +923,6 @@ int main(int argc, char** argv) {
 					}
 					if (CHANGE_BORDER_COLOR) {
 						if (MATCH_TYPE == DRAW && DYNAMIC_BORDER) {
-							 
 							float temp_square_c1 = std::pow(scene->total_color_1/10000.f, 3);
 							float temp_square_c2 = std::pow(scene->total_color_2/10000.f, 3);
 							float share_1 = temp_square_c1/(temp_square_c1 + temp_square_c2);
@@ -1089,15 +1104,24 @@ int main(int argc, char** argv) {
 			if (scene->total_color_1 > scene->total_color_2) {
 				draw_share_percent_text.setFillColor(ball_colors[ball_1_color]);
 				draw_share_percent_text.setString("+" + formatNumber(((float)(scene->total_color_1)/(scene->total_color_1 + scene->total_color_2) - 0.5f) * 200.f, 1, false) + "%");
+				
+				draw_share_text_pointer.setFillColor(ball_colors[ball_1_color]);
 			} else if (scene->total_color_1 < scene->total_color_2) {
 				draw_share_percent_text.setFillColor(ball_colors[ball_2_color]);
 				draw_share_percent_text.setString("+" + formatNumber(((float)(scene->total_color_2)/(scene->total_color_1 + scene->total_color_2) - 0.5f) * 200.f, 1, false) + "%");
+				
+				draw_share_text_pointer.setFillColor(ball_colors[ball_2_color]);
 			} else {
 				draw_share_percent_text.setFillColor({200, 200, 200});
 				draw_share_percent_text.setString("0%");
+				
+				draw_share_text_pointer.setFillColor({200, 200, 200});
 			}
 			temp_text_rect = draw_share_percent_text.getGlobalBounds();
-			draw_share_percent_text.setPosition({border_rect.position.x + intermediary_point - temp_text_rect.size.x/2.f, border_rect.position.y + border_rect.size.y + 110});
+			draw_share_percent_text.setPosition({border_rect.position.x + intermediary_point - temp_text_rect.size.x/2.f, border_rect.position.y + border_rect.size.y + 120});
+			draw_share_text_pointer.setPosition({border_rect.position.x + intermediary_point - 15.f, border_rect.position.y + border_rect.size.y + 90});
+
+			window.draw(draw_share_text_pointer);
 			window.draw(draw_share_percent_text);
 				
 			//total_draw_time_remaining.setString(std::to_string((uint16_t)std::ceil(draw_total_time - total_game_duration)));
