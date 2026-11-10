@@ -187,6 +187,8 @@ BallTexture BALL_TEXTURE = BALL_SOCCER;
 sf::Texture powerup_tier_textures[3] = {sf::Texture("media/bronzepu.png"), sf::Texture("media/silverpu.png"), sf::Texture("media/goldpu.png")};
 sf::Image powerup_backer("media/goldpu.png");
 
+uint32_t SEED = 1794337474;
+
 const float POWERUP_SPAWN_RATE = 0.02f;
 std::vector<PowerUp> POWERUP_OPTIONS = {
 	PowerUp("Heal 25%", PU_HEALTH, 0, 0.0021, 2), 
@@ -216,7 +218,7 @@ bool second_delay = true;
 
 const float end_delay_time = 1.5f;
 bool end_delay = true;
-bool repeat = true;
+bool repeat = false;
 
 // CLOCK SOUND
 bool clock_sound_playing = false;
@@ -235,22 +237,6 @@ std::map<Target, sf::Texture> powerup_textures = {
 };
 
 sf::Color powerup_tier_colors[3] = {sf::Color(198, 73, 0), sf::Color(198, 198, 198), sf::Color(255, 216, 0)};
-
-std::map<BallColor, std::string> color_strings = {
-	{RED, "Red"},
-	{GREEN, "Green"},
-	{BLUE, "Blue"},
-	{PURPLE, "Purple"},
-	{VIOLET, "Violet"},
-	{ORANGE, "Orange"}, 
-	{TEAL, "Teal"}, 
-	{LIME, "Lime"}, 
-	{YELLOW, "Yellow"},
-	{WHITE, "White"},
-	{PINK, "Pink"},
-	{DARK_GREEN, "Dark Green"},
-	{SOCCER_BALL, "Soccer Ball"},
-};
 
 bool HEALTH = false;
 
@@ -425,10 +411,6 @@ std::string formatNumber(float number, uint8_t decimal_places = 3, bool add_spac
 	return output_string;
 }
 	
-int randint(int low, int high) {
-	return ((std::rand() + 1) % (high - low)) + low;
-}
-	
 float ball_1_radius = 0;
 float ball_2_radius = 0;
 
@@ -548,7 +530,7 @@ void resetScene(Scene* scene, bool full_reset = false) {
 				}
 			}
 		} else {
-			horizontal_speed = (i - (ball_1_count - 1)/2.0) * 200.0/std::pow(ball_1_mass, 0.3) * ball_1_speed_factor;
+			horizontal_speed = ((float)randint(9900, 10100)/10000.f) * (i - (ball_1_count - 1)/2.0) * 200.0/std::pow(ball_1_mass, 0.3) * ball_1_speed_factor;
 		}
 		scene->balls.push_back(new Ball(i + 1, 
 		(i + 1.0) * (border_rect.size.x)/(ball_1_count + 1.0) - ball_1_radius + border_rect.position.x, 
@@ -574,7 +556,7 @@ void resetScene(Scene* scene, bool full_reset = false) {
 				}
 			}
 		} else {
-			horizontal_speed = (i - (ball_2_count - 1)/2.0) * 200.0/std::pow(ball_2_mass, 0.3) * ball_2_speed_factor;
+			horizontal_speed = ((float)randint(9900, 10100)/10000.f) * (i - (ball_2_count - 1)/2.0) * 200.0/std::pow(ball_2_mass, 0.3) * ball_2_speed_factor;
 		}
 		scene->balls.push_back(new Ball(i + 101, 
 		(i + 1.0) * (border_rect.size.x)/(ball_2_count + 1.0) - ball_2_radius + border_rect.position.x, 
@@ -611,6 +593,11 @@ int main(int argc, char** argv) {
 	getBallValues(ball_1_color, &ball_1_radius, &ball_1_speed_factor, &ball_1_mass, &ball_1_health);
 	getBallValues(ball_2_color, &ball_2_radius, &ball_2_speed_factor, &ball_2_mass, &ball_2_health);
 	
+	if (argc > 1) {
+		SEED = std::stoi(argv[1]);
+	}
+	std::cout << "SEED: " << SEED << std::endl;
+
 	sf::Sprite powerup_tier_sprites[] = {sf::Sprite(powerup_tier_textures[0]), sf::Sprite(powerup_tier_textures[1]), sf::Sprite(powerup_tier_textures[2])};
 
 	std::map<Target, sf::Sprite*> powerup_sprites = {};
@@ -704,13 +691,14 @@ int main(int argc, char** argv) {
 	top_text_2.setFillColor({255, 255, 255, 255});
 	//top_text_2.setOutlineThickness(0.2f);
 	
-/*sf::Text top_text_shadow(courier, top_text_string, 60);
-	// top_text_shadow.setStyle(sf::Text::Bold | sf::Text::Underlined);
-	top_text_shadow.setStyle(sf::Text::Bold);
-	top_text_shadow.setOutlineColor({255, 255, 255, 30});
-	top_text_shadow.setFillColor({255, 255, 255, 30});
-	top_text_shadow.setOutlineThickness(2.5f);
-*/
+	/*sf::Text top_text_shadow(courier, top_text_string, 60);
+		// top_text_shadow.setStyle(sf::Text::Bold | sf::Text::Underlined);
+		top_text_shadow.setStyle(sf::Text::Bold);
+		top_text_shadow.setOutlineColor({255, 255, 255, 30});
+		top_text_shadow.setFillColor({255, 255, 255, 30});
+		top_text_shadow.setOutlineThickness(2.5f);
+	*/
+
 	sf::Text soccer_score_text(courier, "0", 50);
 	soccer_score_text.setStyle(sf::Text::Bold);
 	sf::Text game_winner_text(courier, "0", 80);
@@ -747,9 +735,9 @@ int main(int argc, char** argv) {
 	HEALTH = MATCH_TYPE == DUEL || MATCH_TYPE == POWERUP || MATCH_TYPE == DRAW;
 
 	// Maybe make a new struct called scene_config or something and load these values in so its not as messy. But not much need right now.
-	Scene* scene = new Scene(WIDTH, HEIGHT, ball_2_color, ball_1_color, border_rect, BORDER_THICKNESS, &crash_sound, &kick_sound, &goal_sound, &powerup_sound, HEALTH, MATCH_TYPE, GOAL_WIDTH, POWERUP_SPAWN_RATE, &POWERUP_OPTIONS, initial_acceleration, hide_initial_powerups, ball_initial_speed, drawn_scene_data, drawn_owners);
+	Scene* scene = new Scene(WIDTH, HEIGHT, ball_2_color, ball_1_color, border_rect, BORDER_THICKNESS, &crash_sound, &kick_sound, &goal_sound, &powerup_sound, HEALTH, MATCH_TYPE, GOAL_WIDTH, POWERUP_SPAWN_RATE, &POWERUP_OPTIONS, initial_acceleration, hide_initial_powerups, ball_initial_speed, drawn_scene_data, drawn_owners, true);
 
-	std::srand(std::time({}));
+	std::srand(SEED);
 	
 	gourds_sprite.setScale({0.3f, 0.3f});
 	gourds_sprite.setPosition({border_rect.position.x + border_rect.size.x - 190, border_rect.position.y + border_rect.size.y - 90});
@@ -766,6 +754,10 @@ int main(int argc, char** argv) {
 	
 	resetScene(scene);
 	drawn_scene_texture.update(drawn_scene_data->data());
+
+	//TODO REMOVE
+	uint32_t last_int_covered = 1;
+	uint32_t calls_to_adv = 0;
 
 	while (window.isOpen()) {
 		while (const std::optional event = window.pollEvent()) {
@@ -795,7 +787,7 @@ int main(int argc, char** argv) {
 		}
 
 		window.clear();
-		
+
 		/*if (this_ball->color == BLUE)
 			ball.setFillColor({0, 0, (uint8_t)(105.5 + 50 * (this_ball->health))});	
 		if (this_ball->color == RED)
@@ -899,9 +891,9 @@ int main(int argc, char** argv) {
 				}
 			}
 		}
-		sf::Time dt = delta_clock.restart();
+		sf::Time temp_dt = delta_clock.restart();
 		
-		current_time_progress += dt.asSeconds();
+		current_time_progress += temp_dt.asSeconds();
 		if (MATCH_TYPE == DRAW && total_game_duration > draw_total_time) {
 			if (scene->total_color_1 > scene->total_color_2) {
 				game_over = 1;
@@ -956,10 +948,12 @@ int main(int argc, char** argv) {
 				//window.draw(timer_text);
 			}
 		} else {
-			if (current_time_progress > d_t) {
+			if (current_time_progress >= d_t) {
+				current_time_progress = d_t;
+
 				uint16_t i = 0;
 				while (i < event_texts.size()) {
-					event_texts[i].current_duration += current_time_progress;
+					event_texts[i].current_duration += d_t;
 					if (event_texts[i].current_duration >= event_texts[i].total_duration) {
 						event_texts.erase(event_texts.begin() + i);
 					} else {
@@ -967,8 +961,10 @@ int main(int argc, char** argv) {
 					}
 				}
 				BackSend received_info;
+
 				if (game_over == 0) {	
-					received_info = scene->advanceScene(current_time_progress);
+					received_info = scene->advanceScene(d_t);
+					
 					if (MATCH_TYPE == DRAW) {
 						drawn_scene_texture.update(drawn_scene_data->data());
 					}
@@ -1080,7 +1076,7 @@ int main(int argc, char** argv) {
 					event_texts.push_back(EventText(new_text, 1.5, std::get<0>(powerup_info), std::get<3>(powerup_info)));
 				}
 				if (game_over == 0) {
-					total_game_duration += current_time_progress;
+					total_game_duration += d_t;
 					current_time_progress = 0.f;
 				}
 			}

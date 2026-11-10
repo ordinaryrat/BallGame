@@ -8,6 +8,7 @@
 
 #include <map>
 #include <vector>
+#include <iostream>
 
 enum BallColor {
 	RED,
@@ -40,6 +41,27 @@ static std::map<BallColor, sf::Color> ball_colors = {
 	{PINK, sf::Color(255, 100, 235)},
 	{DARK_GREEN, sf::Color(0, 75, 0)},
 };
+
+static std::map<BallColor, std::string> color_strings = {
+	{RED, "Red"},
+	{GREEN, "Green"},
+	{BLUE, "Blue"},
+	{PURPLE, "Purple"},
+	{VIOLET, "Violet"},
+	{ORANGE, "Orange"}, 
+	{TEAL, "Teal"}, 
+	{LIME, "Lime"}, 
+	{YELLOW, "Yellow"},
+	{WHITE, "White"},
+	{PINK, "Pink"},
+	{DARK_GREEN, "Dark Green"},
+	{SOCCER_BALL, "Soccer Ball"},
+};
+	
+static int randint(int low, int high) {
+	return ((std::rand() + 1) % (high - low)) + low;
+}
+	
 
 enum MatchType {
 	DUEL,
@@ -168,10 +190,12 @@ struct BackSend {
 	std::vector<std::tuple<sf::Vector2f, PowerUp*, bool, Ball*>> taken_powerups; // This should probably be its own struct at this point.
 	
 	bool collision_with_soccer_ball;
+	bool collision;
 	BackSend() {
 		end_result = false;
 		taken_powerups = {};
 		collision_with_soccer_ball = false;
+		collision = false;
 	};
 };
 
@@ -224,10 +248,6 @@ struct Scene {
 	
 	bool play_sound;
 
-	int randint(int low, int high) {
-		return ((std::rand() + 1) % (high - low)) + low;
-	}
-	
 	float fastAbs(float num) {
 		if (num < 0) {
 			return num * -1.f;

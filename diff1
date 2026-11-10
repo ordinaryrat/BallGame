@@ -1,0 +1,1011 @@
+g++ -Wall -O2 -c Main.cpp Scene.cpp -I/home/frank/Documents/SFML-3.1.0/include && g++ Main.o Scene.o -o BallGame -L/home/frank/Documents/SFML-3.1.0/lib -lsfml-graphics -lsfml-window -lsfml-audio -lsfml-system && export LD_LIBRARY_PATH=/home/frank/Documents/SFML-3.1.0/lib && ./BallGame
+
+---i---0
+SEED: 1794351345:
+Returning 10025
+Returning 10014
+Returning 9968
+Returning 9983
+Returning 10034
+Returning 9959
+After call...
+130
+1130
+-9.14828
+45.6273
+305
+1130
+0
+45.6273
+480
+1130
+9.09626
+45.6273
+130
+1900
+-11.5393
+-57.7946
+305
+1900
+0
+-57.7946
+480
+1900
+11.5115
+-57.7946
+Call to advance scene with: 0.0166667, 0
+Call to advance scene with: 0.0166667, 0.0166667
+Call to advance scene with: 0.0166667, 0.0333333
+Call to advance scene with: 0.0166667, 0.05
+Call to advance scene with: 0.0166667, 0.0666667
+Call to advance scene with: 0.0166667, 0.0833333
+Call to advance scene with: 0.0166667, 0.1
+Call to advance scene with: 0.0166667, 0.116667
+Call to advance scene with: 0.0166667, 0.133333
+Call to advance scene with: 0.0166667, 0.15
+Call to advance scene with: 0.0166667, 0.166667
+Call to advance scene with: 0.0166667, 0.183333
+Call to advance scene with: 0.0166667, 0.2
+Call to advance scene with: 0.0166667, 0.216667
+Call to advance scene with: 0.0166667, 0.233333
+Call to advance scene with: 0.0166667, 0.25
+Call to advance scene with: 0.0166667, 0.266667
+Call to advance scene with: 0.0166667, 0.283333
+Call to advance scene with: 0.0166667, 0.3
+Call to advance scene with: 0.0166667, 0.316667
+Call to advance scene with: 0.0166667, 0.333333
+Call to advance scene with: 0.0166667, 0.35
+Call to advance scene with: 0.0166667, 0.366667
+Call to advance scene with: 0.0166667, 0.383333
+Call to advance scene with: 0.0166667, 0.4
+Call to advance scene with: 0.0166667, 0.416667
+Call to advance scene with: 0.0166667, 0.433333
+Call to advance scene with: 0.0166667, 0.45
+Call to advance scene with: 0.0166667, 0.466667
+Call to advance scene with: 0.0166667, 0.483334
+Call to advance scene with: 0.0166667, 0.5
+Call to advance scene with: 0.0166667, 0.516667
+Call to advance scene with: 0.0166667, 0.533333
+Call to advance scene with: 0.0166667, 0.55
+Call to advance scene with: 0.0166667, 0.566667
+Call to advance scene with: 0.0166667, 0.583333
+Call to advance scene with: 0.0166667, 0.6
+Call to advance scene with: 0.0166667, 0.616667
+Call to advance scene with: 0.0166667, 0.633333
+Call to advance scene with: 0.0166667, 0.65
+Call to advance scene with: 0.0166667, 0.666667
+Call to advance scene with: 0.0166667, 0.683333
+Call to advance scene with: 0.0166667, 0.7
+Call to advance scene with: 0.0166667, 0.716667
+Call to advance scene with: 0.0166667, 0.733333
+Call to advance scene with: 0.0166667, 0.75
+Call to advance scene with: 0.0166667, 0.766667
+Call to advance scene with: 0.0166667, 0.783333
+Call to advance scene with: 0.0166667, 0.8
+Call to advance scene with: 0.0166667, 0.816667
+Call to advance scene with: 0.0166667, 0.833333
+Returning 962
+Returning 926
+Returning 912
+Returning 1048
+Returning 943
+Returning 981
+Call to advance scene with: 0.0166667, 0.85
+Call to advance scene with: 0.0166667, 0.866666
+Call to advance scene with: 0.0166667, 0.883333
+Call to advance scene with: 0.0166667, 0.9
+Call to advance scene with: 0.0166667, 0.916666
+Call to advance scene with: 0.0166667, 0.933333
+Call to advance scene with: 0.0166667, 0.95
+Call to advance scene with: 0.0166667, 0.966666
+Call to advance scene with: 0.0166667, 0.983333
+Call to advance scene with: 0.0166667, 1
+At second 1:
+Score: +3.3% in favor of Purple
+Call to advance scene with: 0.0166667, 1.01667
+Call to advance scene with: 0.0166667, 1.03333
+Call to advance scene with: 0.0166667, 1.05
+Call to advance scene with: 0.0166667, 1.06667
+Call to advance scene with: 0.0166667, 1.08333
+Call to advance scene with: 0.0166667, 1.1
+Call to advance scene with: 0.0166667, 1.11667
+Call to advance scene with: 0.0166667, 1.13333
+Call to advance scene with: 0.0166667, 1.15
+Call to advance scene with: 0.0166667, 1.16667
+Call to advance scene with: 0.0166667, 1.18333
+Call to advance scene with: 0.0166667, 1.2
+Call to advance scene with: 0.0166667, 1.21667
+Call to advance scene with: 0.0166667, 1.23333
+Call to advance scene with: 0.0166667, 1.25
+Call to advance scene with: 0.0166667, 1.26667
+Call to advance scene with: 0.0166667, 1.28333
+Call to advance scene with: 0.0166667, 1.3
+Call to advance scene with: 0.0166667, 1.31667
+Call to advance scene with: 0.0166667, 1.33333
+Call to advance scene with: 0.0166667, 1.35
+Call to advance scene with: 0.0166667, 1.36667
+Call to advance scene with: 0.0166667, 1.38333
+Call to advance scene with: 0.0166667, 1.4
+Call to advance scene with: 0.0166667, 1.41667
+Call to advance scene with: 0.0166667, 1.43333
+Call to advance scene with: 0.0166667, 1.45
+Call to advance scene with: 0.0166667, 1.46667
+Call to advance scene with: 0.0166667, 1.48333
+Call to advance scene with: 0.0166667, 1.5
+Call to advance scene with: 0.0166667, 1.51667
+Call to advance scene with: 0.0166667, 1.53333
+Call to advance scene with: 0.0166667, 1.55
+Call to advance scene with: 0.0166667, 1.56667
+Call to advance scene with: 0.0166667, 1.58333
+Returning 819
+Returning 862
+Call to advance scene with: 0.0166667, 1.6
+Call to advance scene with: 0.0166667, 1.61667
+Call to advance scene with: 0.0166667, 1.63333
+Call to advance scene with: 0.0166667, 1.65
+Call to advance scene with: 0.0166667, 1.66667
+Call to advance scene with: 0.0166667, 1.68333
+Call to advance scene with: 0.0166667, 1.7
+Returning 977
+Returning 956
+Call to advance scene with: 0.0166667, 1.71667
+Call to advance scene with: 0.0166667, 1.73333
+Returning 968
+Returning 1054
+Call to advance scene with: 0.0166667, 1.75
+Call to advance scene with: 0.0166667, 1.76667
+Call to advance scene with: 0.0166667, 1.78333
+Call to advance scene with: 0.0166667, 1.8
+Call to advance scene with: 0.0166667, 1.81667
+Call to advance scene with: 0.0166667, 1.83333
+Call to advance scene with: 0.0166667, 1.85
+Call to advance scene with: 0.0166667, 1.86667
+Call to advance scene with: 0.0166667, 1.88333
+Call to advance scene with: 0.0166667, 1.9
+Call to advance scene with: 0.0166667, 1.91667
+Call to advance scene with: 0.0166667, 1.93333
+Call to advance scene with: 0.0166667, 1.95
+Call to advance scene with: 0.0166667, 1.96667
+Call to advance scene with: 0.0166667, 1.98333
+Returning 891
+Returning 912
+Call to advance scene with: 0.0166667, 2
+At second 2:
+Score: +16.7% in favor of Yellow
+Call to advance scene with: 0.0166667, 2.01667
+Call to advance scene with: 0.0166667, 2.03333
+Call to advance scene with: 0.0166667, 2.05
+Call to advance scene with: 0.0166667, 2.06667
+Call to advance scene with: 0.0166667, 2.08333
+Call to advance scene with: 0.0166667, 2.1
+Call to advance scene with: 0.0166667, 2.11667
+Call to advance scene with: 0.0166667, 2.13333
+Call to advance scene with: 0.0166667, 2.15
+Call to advance scene with: 0.0166667, 2.16667
+Call to advance scene with: 0.0166667, 2.18333
+Call to advance scene with: 0.0166667, 2.2
+Call to advance scene with: 0.0166667, 2.21667
+Call to advance scene with: 0.0166667, 2.23333
+Call to advance scene with: 0.0166667, 2.25
+Call to advance scene with: 0.0166667, 2.26667
+Call to advance scene with: 0.0166667, 2.28333
+Call to advance scene with: 0.0166667, 2.3
+Call to advance scene with: 0.0166667, 2.31667
+Call to advance scene with: 0.0166667, 2.33333
+Call to advance scene with: 0.0166667, 2.35
+Call to advance scene with: 0.0166667, 2.36667
+Call to advance scene with: 0.0166667, 2.38333
+Call to advance scene with: 0.0166667, 2.4
+Call to advance scene with: 0.0166667, 2.41667
+Call to advance scene with: 0.0166667, 2.43333
+Call to advance scene with: 0.0166667, 2.45
+Call to advance scene with: 0.0166667, 2.46667
+Call to advance scene with: 0.0166667, 2.48333
+Call to advance scene with: 0.0166667, 2.5
+Call to advance scene with: 0.0166667, 2.51666
+Call to advance scene with: 0.0166667, 2.53333
+Call to advance scene with: 0.0166667, 2.55
+Call to advance scene with: 0.0166667, 2.56666
+Call to advance scene with: 0.0166667, 2.58333
+Call to advance scene with: 0.0166667, 2.6
+Call to advance scene with: 0.0166667, 2.61666
+Call to advance scene with: 0.0166667, 2.63333
+Call to advance scene with: 0.0166667, 2.65
+Call to advance scene with: 0.0166667, 2.66666
+Returning 976
+Returning 859
+Call to advance scene with: 0.0166667, 2.68333
+Call to advance scene with: 0.0166667, 2.7
+Call to advance scene with: 0.0166667, 2.71666
+Call to advance scene with: 0.0166667, 2.73333
+Call to advance scene with: 0.0166667, 2.75
+Call to advance scene with: 0.0166667, 2.76666
+Call to advance scene with: 0.0166667, 2.78333
+Call to advance scene with: 0.0166667, 2.8
+Call to advance scene with: 0.0166667, 2.81666
+Call to advance scene with: 0.0166667, 2.83333
+Call to advance scene with: 0.0166667, 2.85
+Call to advance scene with: 0.0166667, 2.86666
+Call to advance scene with: 0.0166667, 2.88333
+Call to advance scene with: 0.0166667, 2.9
+Returning 921
+Returning 962
+Call to advance scene with: 0.0166667, 2.91666
+Call to advance scene with: 0.0166667, 2.93333
+Call to advance scene with: 0.0166667, 2.95
+Call to advance scene with: 0.0166667, 2.96666
+Call to advance scene with: 0.0166667, 2.98333
+Call to advance scene with: 0.0166667, 3
+At second 3:
+Score: +11.7% in favor of Yellow
+Call to advance scene with: 0.0166667, 3.01666
+Call to advance scene with: 0.0166667, 3.03333
+Call to advance scene with: 0.0166667, 3.05
+Call to advance scene with: 0.0166667, 3.06666
+Call to advance scene with: 0.0166667, 3.08333
+Call to advance scene with: 0.0166667, 3.1
+Call to advance scene with: 0.0166667, 3.11666
+Call to advance scene with: 0.0166667, 3.13333
+Call to advance scene with: 0.0166667, 3.15
+Call to advance scene with: 0.0166667, 3.16666
+Call to advance scene with: 0.0166667, 3.18333
+Call to advance scene with: 0.0166667, 3.2
+Call to advance scene with: 0.0166667, 3.21666
+Call to advance scene with: 0.0166667, 3.23333
+Call to advance scene with: 0.0166667, 3.25
+Call to advance scene with: 0.0166667, 3.26666
+Call to advance scene with: 0.0166667, 3.28333
+Call to advance scene with: 0.0166667, 3.3
+Call to advance scene with: 0.0166667, 3.31666
+Call to advance scene with: 0.0166667, 3.33333
+Call to advance scene with: 0.0166667, 3.35
+Call to advance scene with: 0.0166667, 3.36666
+Returning 837
+Returning 928
+Call to advance scene with: 0.0166667, 3.38333
+Call to advance scene with: 0.0166667, 3.4
+Call to advance scene with: 0.0166667, 3.41666
+Call to advance scene with: 0.0166667, 3.43333
+Call to advance scene with: 0.0166667, 3.45
+Call to advance scene with: 0.0166667, 3.46666
+Call to advance scene with: 0.0166667, 3.48333
+Call to advance scene with: 0.0166667, 3.5
+Call to advance scene with: 0.0166667, 3.51666
+Call to advance scene with: 0.0166667, 3.53333
+Call to advance scene with: 0.0166667, 3.55
+Call to advance scene with: 0.0166667, 3.56666
+Call to advance scene with: 0.0166667, 3.58333
+Call to advance scene with: 0.0166667, 3.6
+Call to advance scene with: 0.0166667, 3.61666
+Call to advance scene with: 0.0166667, 3.63333
+Call to advance scene with: 0.0166667, 3.65
+Call to advance scene with: 0.0166667, 3.66666
+Call to advance scene with: 0.0166667, 3.68333
+Call to advance scene with: 0.0166667, 3.7
+Call to advance scene with: 0.0166667, 3.71666
+Call to advance scene with: 0.0166667, 3.73333
+Call to advance scene with: 0.0166667, 3.75
+Call to advance scene with: 0.0166667, 3.76666
+Call to advance scene with: 0.0166667, 3.78333
+Call to advance scene with: 0.0166667, 3.8
+Call to advance scene with: 0.0166667, 3.81666
+Call to advance scene with: 0.0166667, 3.83333
+Call to advance scene with: 0.0166667, 3.85
+Call to advance scene with: 0.0166667, 3.86666
+Call to advance scene with: 0.0166667, 3.88333
+Call to advance scene with: 0.0166667, 3.9
+Call to advance scene with: 0.0166667, 3.91666
+Call to advance scene with: 0.0166667, 3.93333
+Call to advance scene with: 0.0166667, 3.95
+Call to advance scene with: 0.0166667, 3.96666
+Call to advance scene with: 0.0166667, 3.98333
+Call to advance scene with: 0.0166667, 4
+At second 4:
+Score: +14.8% in favor of Yellow
+Call to advance scene with: 0.0166667, 4.01666
+Call to advance scene with: 0.0166667, 4.03333
+Call to advance scene with: 0.0166667, 4.05
+Call to advance scene with: 0.0166667, 4.06666
+Call to advance scene with: 0.0166667, 4.08333
+Call to advance scene with: 0.0166667, 4.1
+Call to advance scene with: 0.0166667, 4.11666
+Returning 891
+Returning 898
+Call to advance scene with: 0.0166667, 4.13333
+Call to advance scene with: 0.0166667, 4.15
+Call to advance scene with: 0.0166667, 4.16667
+Call to advance scene with: 0.0166667, 4.18333
+Call to advance scene with: 0.0166667, 4.2
+Call to advance scene with: 0.0166667, 4.21667
+Call to advance scene with: 0.0166667, 4.23333
+Call to advance scene with: 0.0166667, 4.25
+Call to advance scene with: 0.0166667, 4.26667
+Call to advance scene with: 0.0166667, 4.28333
+Call to advance scene with: 0.0166667, 4.3
+Returning 1022
+Returning 864
+Call to advance scene with: 0.0166667, 4.31667
+Call to advance scene with: 0.0166667, 4.33333
+Call to advance scene with: 0.0166667, 4.35
+Call to advance scene with: 0.0166667, 4.36667
+Call to advance scene with: 0.0166667, 4.38334
+Call to advance scene with: 0.0166667, 4.4
+Call to advance scene with: 0.0166667, 4.41667
+Call to advance scene with: 0.0166667, 4.43334
+Call to advance scene with: 0.0166667, 4.45
+Call to advance scene with: 0.0166667, 4.46667
+Call to advance scene with: 0.0166667, 4.48334
+Call to advance scene with: 0.0166667, 4.5
+Call to advance scene with: 0.0166667, 4.51667
+Call to advance scene with: 0.0166667, 4.53334
+Call to advance scene with: 0.0166667, 4.55
+Call to advance scene with: 0.0166667, 4.56667
+Call to advance scene with: 0.0166667, 4.58334
+Call to advance scene with: 0.0166667, 4.6
+Call to advance scene with: 0.0166667, 4.61667
+Call to advance scene with: 0.0166667, 4.63334
+Call to advance scene with: 0.0166667, 4.65001
+Call to advance scene with: 0.0166667, 4.66667
+Call to advance scene with: 0.0166667, 4.68334
+Call to advance scene with: 0.0166667, 4.70001
+Call to advance scene with: 0.0166667, 4.71667
+Call to advance scene with: 0.0166667, 4.73334
+Call to advance scene with: 0.0166667, 4.75001
+Call to advance scene with: 0.0166667, 4.76667
+Call to advance scene with: 0.0166667, 4.78334
+Call to advance scene with: 0.0166667, 4.80001
+Call to advance scene with: 0.0166667, 4.81667
+Returning 1082
+Returning 846
+Call to advance scene with: 0.0166667, 4.83334
+Call to advance scene with: 0.0166667, 4.85001
+Call to advance scene with: 0.0166667, 4.86667
+Call to advance scene with: 0.0166667, 4.88334
+Call to advance scene with: 0.0166667, 4.90001
+Call to advance scene with: 0.0166667, 4.91668
+Call to advance scene with: 0.0166667, 4.93334
+Call to advance scene with: 0.0166667, 4.95001
+Call to advance scene with: 0.0166667, 4.96668
+Call to advance scene with: 0.0166667, 4.98334
+At second 5:
+Score: +20.5% in favor of Yellow
+Call to advance scene with: 0.0166667, 5.00001
+Call to advance scene with: 0.0166667, 5.01668
+Call to advance scene with: 0.0166667, 5.03334
+Call to advance scene with: 0.0166667, 5.05001
+Call to advance scene with: 0.0166667, 5.06668
+Call to advance scene with: 0.0166667, 5.08334
+Call to advance scene with: 0.0166667, 5.10001
+Call to advance scene with: 0.0166667, 5.11668
+Call to advance scene with: 0.0166667, 5.13335
+Call to advance scene with: 0.0166667, 5.15001
+Call to advance scene with: 0.0166667, 5.16668
+Call to advance scene with: 0.0166667, 5.18335
+Call to advance scene with: 0.0166667, 5.20001
+Call to advance scene with: 0.0166667, 5.21668
+Call to advance scene with: 0.0166667, 5.23335
+Call to advance scene with: 0.0166667, 5.25001
+Call to advance scene with: 0.0166667, 5.26668
+Call to advance scene with: 0.0166667, 5.28335
+Call to advance scene with: 0.0166667, 5.30001
+Call to advance scene with: 0.0166667, 5.31668
+Call to advance scene with: 0.0166667, 5.33335
+Call to advance scene with: 0.0166667, 5.35001
+Call to advance scene with: 0.0166667, 5.36668
+Call to advance scene with: 0.0166667, 5.38335
+Call to advance scene with: 0.0166667, 5.40002
+Call to advance scene with: 0.0166667, 5.41668
+Call to advance scene with: 0.0166667, 5.43335
+Call to advance scene with: 0.0166667, 5.45002
+Call to advance scene with: 0.0166667, 5.46668
+Call to advance scene with: 0.0166667, 5.48335
+Call to advance scene with: 0.0166667, 5.50002
+Call to advance scene with: 0.0166667, 5.51668
+Call to advance scene with: 0.0166667, 5.53335
+Call to advance scene with: 0.0166667, 5.55002
+Call to advance scene with: 0.0166667, 5.56668
+Call to advance scene with: 0.0166667, 5.58335
+Call to advance scene with: 0.0166667, 5.60002
+Call to advance scene with: 0.0166667, 5.61668
+Returning 977
+Returning 1049
+Call to advance scene with: 0.0166667, 5.63335
+Call to advance scene with: 0.0166667, 5.65002
+Call to advance scene with: 0.0166667, 5.66669
+Call to advance scene with: 0.0166667, 5.68335
+Call to advance scene with: 0.0166667, 5.70002
+Call to advance scene with: 0.0166667, 5.71669
+Call to advance scene with: 0.0166667, 5.73335
+Call to advance scene with: 0.0166667, 5.75002
+Call to advance scene with: 0.0166667, 5.76669
+Call to advance scene with: 0.0166667, 5.78335
+Call to advance scene with: 0.0166667, 5.80002
+Call to advance scene with: 0.0166667, 5.81669
+Call to advance scene with: 0.0166667, 5.83335
+Call to advance scene with: 0.0166667, 5.85002
+Call to advance scene with: 0.0166667, 5.86669
+Call to advance scene with: 0.0166667, 5.88336
+Returning 1080
+Returning 963
+Call to advance scene with: 0.0166667, 5.90002
+Call to advance scene with: 0.0166667, 5.91669
+Call to advance scene with: 0.0166667, 5.93336
+Call to advance scene with: 0.0166667, 5.95002
+Call to advance scene with: 0.0166667, 5.96669
+Call to advance scene with: 0.0166667, 5.98336
+At second 6:
+Score: +19.2% in favor of Yellow
+Call to advance scene with: 0.0166667, 6.00002
+Returning 959
+Returning 994
+Call to advance scene with: 0.0166667, 6.01669
+Call to advance scene with: 0.0166667, 6.03336
+Call to advance scene with: 0.0166667, 6.05002
+Call to advance scene with: 0.0166667, 6.06669
+Call to advance scene with: 0.0166667, 6.08336
+Call to advance scene with: 0.0166667, 6.10002
+Call to advance scene with: 0.0166667, 6.11669
+Call to advance scene with: 0.0166667, 6.13336
+Returning 840
+Returning 1071
+Call to advance scene with: 0.0166667, 6.15003
+Call to advance scene with: 0.0166667, 6.16669
+Call to advance scene with: 0.0166667, 6.18336
+Call to advance scene with: 0.0166667, 6.20003
+Call to advance scene with: 0.0166667, 6.21669
+Call to advance scene with: 0.0166667, 6.23336
+Call to advance scene with: 0.0166667, 6.25003
+Call to advance scene with: 0.0166667, 6.26669
+Call to advance scene with: 0.0166667, 6.28336
+Call to advance scene with: 0.0166667, 6.30003
+Call to advance scene with: 0.0166667, 6.31669
+Call to advance scene with: 0.0166667, 6.33336
+Call to advance scene with: 0.0166667, 6.35003
+Call to advance scene with: 0.0166667, 6.36669
+Call to advance scene with: 0.0166667, 6.38336
+Call to advance scene with: 0.0166667, 6.40003
+Call to advance scene with: 0.0166667, 6.4167
+Call to advance scene with: 0.0166667, 6.43336
+Call to advance scene with: 0.0166667, 6.45003
+Call to advance scene with: 0.0166667, 6.4667
+Call to advance scene with: 0.0166667, 6.48336
+Call to advance scene with: 0.0166667, 6.50003
+Call to advance scene with: 0.0166667, 6.5167
+Call to advance scene with: 0.0166667, 6.53336
+Call to advance scene with: 0.0166667, 6.55003
+Call to advance scene with: 0.0166667, 6.5667
+Call to advance scene with: 0.0166667, 6.58336
+Call to advance scene with: 0.0166667, 6.60003
+Call to advance scene with: 0.0166667, 6.6167
+Call to advance scene with: 0.0166667, 6.63337
+Call to advance scene with: 0.0166667, 6.65003
+Call to advance scene with: 0.0166667, 6.6667
+Call to advance scene with: 0.0166667, 6.68337
+Call to advance scene with: 0.0166667, 6.70003
+Call to advance scene with: 0.0166667, 6.7167
+Call to advance scene with: 0.0166667, 6.73337
+Call to advance scene with: 0.0166667, 6.75003
+Call to advance scene with: 0.0166667, 6.7667
+Call to advance scene with: 0.0166667, 6.78337
+Call to advance scene with: 0.0166667, 6.80003
+Call to advance scene with: 0.0166667, 6.8167
+Call to advance scene with: 0.0166667, 6.83337
+Call to advance scene with: 0.0166667, 6.85003
+Call to advance scene with: 0.0166667, 6.8667
+Call to advance scene with: 0.0166667, 6.88337
+Call to advance scene with: 0.0166667, 6.90004
+Call to advance scene with: 0.0166667, 6.9167
+Call to advance scene with: 0.0166667, 6.93337
+Call to advance scene with: 0.0166667, 6.95004
+Call to advance scene with: 0.0166667, 6.9667
+Call to advance scene with: 0.0166667, 6.98337
+At second 7:
+Score: +8.3% in favor of Purple
+Call to advance scene with: 0.0166667, 7.00004
+Call to advance scene with: 0.0166667, 7.0167
+Call to advance scene with: 0.0166667, 7.03337
+Call to advance scene with: 0.0166667, 7.05004
+Call to advance scene with: 0.0166667, 7.0667
+Call to advance scene with: 0.0166667, 7.08337
+Call to advance scene with: 0.0166667, 7.10004
+Call to advance scene with: 0.0166667, 7.1167
+Call to advance scene with: 0.0166667, 7.13337
+Call to advance scene with: 0.0166667, 7.15004
+Returning 941
+Returning 1034
+Call to advance scene with: 0.0166667, 7.16671
+Call to advance scene with: 0.0166667, 7.18337
+Call to advance scene with: 0.0166667, 7.20004
+Call to advance scene with: 0.0166667, 7.21671
+Call to advance scene with: 0.0166667, 7.23337
+Call to advance scene with: 0.0166667, 7.25004
+Call to advance scene with: 0.0166667, 7.26671
+Call to advance scene with: 0.0166667, 7.28337
+Call to advance scene with: 0.0166667, 7.30004
+Call to advance scene with: 0.0166667, 7.31671
+Call to advance scene with: 0.0166667, 7.33337
+Call to advance scene with: 0.0166667, 7.35004
+Call to advance scene with: 0.0166667, 7.36671
+Call to advance scene with: 0.0166667, 7.38338
+Call to advance scene with: 0.0166667, 7.40004
+Call to advance scene with: 0.0166667, 7.41671
+Call to advance scene with: 0.0166667, 7.43338
+Call to advance scene with: 0.0166667, 7.45004
+Call to advance scene with: 0.0166667, 7.46671
+Call to advance scene with: 0.0166667, 7.48338
+Call to advance scene with: 0.0166667, 7.50004
+Call to advance scene with: 0.0166667, 7.51671
+Call to advance scene with: 0.0166667, 7.53338
+Call to advance scene with: 0.0166667, 7.55004
+Call to advance scene with: 0.0166667, 7.56671
+Call to advance scene with: 0.0166667, 7.58338
+Call to advance scene with: 0.0166667, 7.60004
+Call to advance scene with: 0.0166667, 7.61671
+Call to advance scene with: 0.0166667, 7.63338
+Call to advance scene with: 0.0166667, 7.65005
+Call to advance scene with: 0.0166667, 7.66671
+Call to advance scene with: 0.0166667, 7.68338
+Call to advance scene with: 0.0166667, 7.70005
+Call to advance scene with: 0.0166667, 7.71671
+Call to advance scene with: 0.0166667, 7.73338
+Call to advance scene with: 0.0166667, 7.75005
+Call to advance scene with: 0.0166667, 7.76671
+Call to advance scene with: 0.0166667, 7.78338
+Call to advance scene with: 0.0166667, 7.80005
+Call to advance scene with: 0.0166667, 7.81671
+Call to advance scene with: 0.0166667, 7.83338
+Call to advance scene with: 0.0166667, 7.85005
+Call to advance scene with: 0.0166667, 7.86671
+Call to advance scene with: 0.0166667, 7.88338
+Call to advance scene with: 0.0166667, 7.90005
+Call to advance scene with: 0.0166667, 7.91672
+Call to advance scene with: 0.0166667, 7.93338
+Call to advance scene with: 0.0166667, 7.95005
+Call to advance scene with: 0.0166667, 7.96672
+Call to advance scene with: 0.0166667, 7.98338
+At second 8:
+Score: +17.2% in favor of Purple
+Call to advance scene with: 0.0166667, 8.00005
+Call to advance scene with: 0.0166667, 8.01672
+Call to advance scene with: 0.0166667, 8.03338
+Call to advance scene with: 0.0166667, 8.05005
+Call to advance scene with: 0.0166667, 8.06672
+Call to advance scene with: 0.0166667, 8.08338
+Call to advance scene with: 0.0166667, 8.10005
+Call to advance scene with: 0.0166667, 8.11671
+Call to advance scene with: 0.0166667, 8.13338
+Call to advance scene with: 0.0166667, 8.15005
+Call to advance scene with: 0.0166667, 8.16671
+Call to advance scene with: 0.0166667, 8.18338
+Call to advance scene with: 0.0166667, 8.20005
+Call to advance scene with: 0.0166667, 8.21671
+Call to advance scene with: 0.0166667, 8.23338
+Call to advance scene with: 0.0166667, 8.25005
+Call to advance scene with: 0.0166667, 8.26671
+Call to advance scene with: 0.0166667, 8.28338
+Call to advance scene with: 0.0166667, 8.30005
+Call to advance scene with: 0.0166667, 8.31671
+Call to advance scene with: 0.0166667, 8.33338
+Call to advance scene with: 0.0166667, 8.35004
+Call to advance scene with: 0.0166667, 8.36671
+Call to advance scene with: 0.0166667, 8.38338
+Call to advance scene with: 0.0166667, 8.40004
+Call to advance scene with: 0.0166667, 8.41671
+Call to advance scene with: 0.0166667, 8.43338
+Call to advance scene with: 0.0166667, 8.45004
+Call to advance scene with: 0.0166667, 8.46671
+Call to advance scene with: 0.0166667, 8.48338
+Call to advance scene with: 0.0166667, 8.50004
+Call to advance scene with: 0.0166667, 8.51671
+Call to advance scene with: 0.0166667, 8.53337
+Call to advance scene with: 0.0166667, 8.55004
+Call to advance scene with: 0.0166667, 8.56671
+Call to advance scene with: 0.0166667, 8.58337
+Call to advance scene with: 0.0166667, 8.60004
+Call to advance scene with: 0.0166667, 8.61671
+Call to advance scene with: 0.0166667, 8.63337
+Call to advance scene with: 0.0166667, 8.65004
+Call to advance scene with: 0.0166667, 8.66671
+Call to advance scene with: 0.0166667, 8.68337
+Call to advance scene with: 0.0166667, 8.70004
+Call to advance scene with: 0.0166667, 8.71671
+Call to advance scene with: 0.0166667, 8.73337
+Call to advance scene with: 0.0166667, 8.75004
+Call to advance scene with: 0.0166667, 8.7667
+Call to advance scene with: 0.0166667, 8.78337
+Call to advance scene with: 0.0166667, 8.80004
+Call to advance scene with: 0.0166667, 8.8167
+Call to advance scene with: 0.0166667, 8.83337
+Call to advance scene with: 0.0166667, 8.85004
+Call to advance scene with: 0.0166667, 8.8667
+Call to advance scene with: 0.0166667, 8.88337
+Call to advance scene with: 0.0166667, 8.90004
+Call to advance scene with: 0.0166667, 8.9167
+Call to advance scene with: 0.0166667, 8.93337
+Call to advance scene with: 0.0166667, 8.95004
+Call to advance scene with: 0.0166667, 8.9667
+Call to advance scene with: 0.0166667, 8.98337
+At second 9:
+Score: +35.5% in favor of Purple
+Call to advance scene with: 0.0166667, 9.00003
+Call to advance scene with: 0.0166667, 9.0167
+Call to advance scene with: 0.0166667, 9.03337
+Call to advance scene with: 0.0166667, 9.05003
+Call to advance scene with: 0.0166667, 9.0667
+Call to advance scene with: 0.0166667, 9.08337
+Call to advance scene with: 0.0166667, 9.10003
+Call to advance scene with: 0.0166667, 9.1167
+Call to advance scene with: 0.0166667, 9.13337
+Call to advance scene with: 0.0166667, 9.15003
+Call to advance scene with: 0.0166667, 9.1667
+Returning 1003
+Returning 1011
+Call to advance scene with: 0.0166667, 9.18336
+Call to advance scene with: 0.0166667, 9.20003
+Call to advance scene with: 0.0166667, 9.2167
+Call to advance scene with: 0.0166667, 9.23336
+Call to advance scene with: 0.0166667, 9.25003
+Call to advance scene with: 0.0166667, 9.2667
+Call to advance scene with: 0.0166667, 9.28336
+Call to advance scene with: 0.0166667, 9.30003
+Call to advance scene with: 0.0166667, 9.3167
+Call to advance scene with: 0.0166667, 9.33336
+Call to advance scene with: 0.0166667, 9.35003
+Call to advance scene with: 0.0166667, 9.3667
+Call to advance scene with: 0.0166667, 9.38336
+Returning 848
+Returning 931
+Call to advance scene with: 0.0166667, 9.40003
+Call to advance scene with: 0.0166667, 9.41669
+Call to advance scene with: 0.0166667, 9.43336
+Call to advance scene with: 0.0166667, 9.45003
+Call to advance scene with: 0.0166667, 9.46669
+Call to advance scene with: 0.0166667, 9.48336
+Call to advance scene with: 0.0166667, 9.50003
+Returning 866
+Returning 1067
+Call to advance scene with: 0.0166667, 9.51669
+Call to advance scene with: 0.0166667, 9.53336
+Call to advance scene with: 0.0166667, 9.55003
+Call to advance scene with: 0.0166667, 9.56669
+Call to advance scene with: 0.0166667, 9.58336
+Call to advance scene with: 0.0166667, 9.60003
+Call to advance scene with: 0.0166667, 9.61669
+Call to advance scene with: 0.0166667, 9.63336
+Call to advance scene with: 0.0166667, 9.65002
+Call to advance scene with: 0.0166667, 9.66669
+Call to advance scene with: 0.0166667, 9.68336
+Call to advance scene with: 0.0166667, 9.70002
+Call to advance scene with: 0.0166667, 9.71669
+Call to advance scene with: 0.0166667, 9.73336
+Call to advance scene with: 0.0166667, 9.75002
+Call to advance scene with: 0.0166667, 9.76669
+Call to advance scene with: 0.0166667, 9.78336
+Call to advance scene with: 0.0166667, 9.80002
+Call to advance scene with: 0.0166667, 9.81669
+Call to advance scene with: 0.0166667, 9.83335
+Call to advance scene with: 0.0166667, 9.85002
+Call to advance scene with: 0.0166667, 9.86669
+Call to advance scene with: 0.0166667, 9.88335
+Call to advance scene with: 0.0166667, 9.90002
+Call to advance scene with: 0.0166667, 9.91669
+Call to advance scene with: 0.0166667, 9.93335
+Call to advance scene with: 0.0166667, 9.95002
+Call to advance scene with: 0.0166667, 9.96669
+Call to advance scene with: 0.0166667, 9.98335
+At second 10:
+Score: +28.5% in favor of Purple
+Call to advance scene with: 0.0166667, 10
+Call to advance scene with: 0.0166667, 10.0167
+Call to advance scene with: 0.0166667, 10.0334
+Call to advance scene with: 0.0166667, 10.05
+Call to advance scene with: 0.0166667, 10.0667
+Call to advance scene with: 0.0166667, 10.0834
+Call to advance scene with: 0.0166667, 10.1
+Call to advance scene with: 0.0166667, 10.1167
+Call to advance scene with: 0.0166667, 10.1334
+Call to advance scene with: 0.0166667, 10.15
+Call to advance scene with: 0.0166667, 10.1667
+Call to advance scene with: 0.0166667, 10.1833
+Call to advance scene with: 0.0166667, 10.2
+Call to advance scene with: 0.0166667, 10.2167
+Call to advance scene with: 0.0166667, 10.2333
+Call to advance scene with: 0.0166667, 10.25
+Call to advance scene with: 0.0166667, 10.2667
+Call to advance scene with: 0.0166667, 10.2833
+Call to advance scene with: 0.0166667, 10.3
+Call to advance scene with: 0.0166667, 10.3167
+Call to advance scene with: 0.0166667, 10.3333
+Call to advance scene with: 0.0166667, 10.35
+Call to advance scene with: 0.0166667, 10.3667
+Call to advance scene with: 0.0166667, 10.3833
+Call to advance scene with: 0.0166667, 10.4
+Call to advance scene with: 0.0166667, 10.4167
+Call to advance scene with: 0.0166667, 10.4333
+Call to advance scene with: 0.0166667, 10.45
+Call to advance scene with: 0.0166667, 10.4667
+Call to advance scene with: 0.0166667, 10.4833
+Call to advance scene with: 0.0166667, 10.5
+Call to advance scene with: 0.0166667, 10.5167
+Call to advance scene with: 0.0166667, 10.5333
+Call to advance scene with: 0.0166667, 10.55
+Call to advance scene with: 0.0166667, 10.5667
+Call to advance scene with: 0.0166667, 10.5833
+Call to advance scene with: 0.0166667, 10.6
+Call to advance scene with: 0.0166667, 10.6167
+Call to advance scene with: 0.0166667, 10.6333
+Call to advance scene with: 0.0166667, 10.65
+Call to advance scene with: 0.0166667, 10.6667
+Call to advance scene with: 0.0166667, 10.6833
+Call to advance scene with: 0.0166667, 10.7
+Call to advance scene with: 0.0166667, 10.7167
+Call to advance scene with: 0.0166667, 10.7333
+Call to advance scene with: 0.0166667, 10.75
+Call to advance scene with: 0.0166667, 10.7667
+Call to advance scene with: 0.0166667, 10.7833
+Call to advance scene with: 0.0166667, 10.8
+Call to advance scene with: 0.0166667, 10.8167
+Call to advance scene with: 0.0166667, 10.8333
+Call to advance scene with: 0.0166667, 10.85
+Call to advance scene with: 0.0166667, 10.8667
+Call to advance scene with: 0.0166667, 10.8833
+Call to advance scene with: 0.0166667, 10.9
+Call to advance scene with: 0.0166667, 10.9167
+Call to advance scene with: 0.0166667, 10.9333
+Call to advance scene with: 0.0166667, 10.95
+Call to advance scene with: 0.0166667, 10.9667
+Call to advance scene with: 0.0166667, 10.9833
+At second 11:
+Score: +35.7% in favor of Purple
+Call to advance scene with: 0.0166667, 11
+Call to advance scene with: 0.0166667, 11.0167
+Call to advance scene with: 0.0166667, 11.0333
+Call to advance scene with: 0.0166667, 11.05
+Call to advance scene with: 0.0166667, 11.0667
+Call to advance scene with: 0.0166667, 11.0833
+Call to advance scene with: 0.0166667, 11.1
+Call to advance scene with: 0.0166667, 11.1167
+Call to advance scene with: 0.0166667, 11.1333
+Call to advance scene with: 0.0166667, 11.15
+Call to advance scene with: 0.0166667, 11.1667
+Call to advance scene with: 0.0166667, 11.1833
+Call to advance scene with: 0.0166667, 11.2
+Call to advance scene with: 0.0166667, 11.2167
+Call to advance scene with: 0.0166667, 11.2333
+Call to advance scene with: 0.0166667, 11.25
+Call to advance scene with: 0.0166667, 11.2667
+Call to advance scene with: 0.0166667, 11.2833
+Call to advance scene with: 0.0166667, 11.3
+Call to advance scene with: 0.0166667, 11.3167
+Call to advance scene with: 0.0166667, 11.3333
+Call to advance scene with: 0.0166667, 11.35
+Call to advance scene with: 0.0166667, 11.3667
+Call to advance scene with: 0.0166667, 11.3833
+Call to advance scene with: 0.0166667, 11.4
+Call to advance scene with: 0.0166667, 11.4167
+Call to advance scene with: 0.0166667, 11.4333
+Call to advance scene with: 0.0166667, 11.45
+Call to advance scene with: 0.0166667, 11.4667
+Call to advance scene with: 0.0166667, 11.4833
+Call to advance scene with: 0.0166667, 11.5
+Call to advance scene with: 0.0166667, 11.5167
+Call to advance scene with: 0.0166667, 11.5333
+Call to advance scene with: 0.0166667, 11.55
+Call to advance scene with: 0.0166667, 11.5667
+Call to advance scene with: 0.0166667, 11.5833
+Call to advance scene with: 0.0166667, 11.6
+Call to advance scene with: 0.0166667, 11.6167
+Call to advance scene with: 0.0166667, 11.6333
+Call to advance scene with: 0.0166667, 11.65
+Call to advance scene with: 0.0166667, 11.6667
+Call to advance scene with: 0.0166667, 11.6833
+Call to advance scene with: 0.0166667, 11.7
+Call to advance scene with: 0.0166667, 11.7167
+Call to advance scene with: 0.0166667, 11.7333
+Call to advance scene with: 0.0166667, 11.75
+Call to advance scene with: 0.0166667, 11.7667
+Call to advance scene with: 0.0166667, 11.7833
+Call to advance scene with: 0.0166667, 11.8
+Call to advance scene with: 0.0166667, 11.8167
+Call to advance scene with: 0.0166667, 11.8333
+Call to advance scene with: 0.0166667, 11.85
+Call to advance scene with: 0.0166667, 11.8667
+Call to advance scene with: 0.0166667, 11.8833
+Call to advance scene with: 0.0166667, 11.9
+Call to advance scene with: 0.0166667, 11.9167
+Call to advance scene with: 0.0166667, 11.9333
+Call to advance scene with: 0.0166667, 11.95
+Call to advance scene with: 0.0166667, 11.9667
+Call to advance scene with: 0.0166667, 11.9833
+Call to advance scene with: 0.0166667, 12
+At second 12:
+Score: +42.0% in favor of Purple
+Call to advance scene with: 0.0166667, 12.0167
+Call to advance scene with: 0.0166667, 12.0333
+Call to advance scene with: 0.0166667, 12.05
+Call to advance scene with: 0.0166667, 12.0667
+Call to advance scene with: 0.0166667, 12.0833
+Call to advance scene with: 0.0166667, 12.1
+Call to advance scene with: 0.0166667, 12.1167
+Call to advance scene with: 0.0166667, 12.1333
+Call to advance scene with: 0.0166667, 12.15
+Call to advance scene with: 0.0166667, 12.1667
+Call to advance scene with: 0.0166667, 12.1833
+Call to advance scene with: 0.0166667, 12.2
+Call to advance scene with: 0.0166667, 12.2167
+Call to advance scene with: 0.0166667, 12.2333
+Call to advance scene with: 0.0166667, 12.25
+Call to advance scene with: 0.0166667, 12.2667
+Call to advance scene with: 0.0166667, 12.2833
+Call to advance scene with: 0.0166667, 12.3
+Call to advance scene with: 0.0166667, 12.3167
+Call to advance scene with: 0.0166667, 12.3333
+Call to advance scene with: 0.0166667, 12.35
+Call to advance scene with: 0.0166667, 12.3666
+Call to advance scene with: 0.0166667, 12.3833
+Call to advance scene with: 0.0166667, 12.4
+Call to advance scene with: 0.0166667, 12.4166
+Call to advance scene with: 0.0166667, 12.4333
+Call to advance scene with: 0.0166667, 12.45
+Call to advance scene with: 0.0166667, 12.4666
+Call to advance scene with: 0.0166667, 12.4833
+Call to advance scene with: 0.0166667, 12.5
+Call to advance scene with: 0.0166667, 12.5166
+Call to advance scene with: 0.0166667, 12.5333
+Call to advance scene with: 0.0166667, 12.55
+Call to advance scene with: 0.0166667, 12.5666
+Call to advance scene with: 0.0166667, 12.5833
+Call to advance scene with: 0.0166667, 12.6
+Call to advance scene with: 0.0166667, 12.6166
+Call to advance scene with: 0.0166667, 12.6333
+Call to advance scene with: 0.0166667, 12.65
+Call to advance scene with: 0.0166667, 12.6666
+Call to advance scene with: 0.0166667, 12.6833
+Call to advance scene with: 0.0166667, 12.7
+Call to advance scene with: 0.0166667, 12.7166
+Call to advance scene with: 0.0166667, 12.7333
+Call to advance scene with: 0.0166667, 12.75
+Call to advance scene with: 0.0166667, 12.7666
+Call to advance scene with: 0.0166667, 12.7833
+Call to advance scene with: 0.0166667, 12.8
+Call to advance scene with: 0.0166667, 12.8166
+Call to advance scene with: 0.0166667, 12.8333
+Call to advance scene with: 0.0166667, 12.85
+Call to advance scene with: 0.0166667, 12.8666
+Call to advance scene with: 0.0166667, 12.8833
+Call to advance scene with: 0.0166667, 12.9
+Call to advance scene with: 0.0166667, 12.9166
+Call to advance scene with: 0.0166667, 12.9333
+Call to advance scene with: 0.0166667, 12.95
+Call to advance scene with: 0.0166667, 12.9666
+Call to advance scene with: 0.0166667, 12.9833
+Call to advance scene with: 0.0166667, 13
+At second 13:
+Score: +48.7% in favor of Purple
+Call to advance scene with: 0.0166667, 13.0166
+Call to advance scene with: 0.0166667, 13.0333
+Call to advance scene with: 0.0166667, 13.05
+Call to advance scene with: 0.0166667, 13.0666
+Call to advance scene with: 0.0166667, 13.0833
+Call to advance scene with: 0.0166667, 13.1
+Call to advance scene with: 0.0166667, 13.1166
+Call to advance scene with: 0.0166667, 13.1333
+Call to advance scene with: 0.0166667, 13.15
+Call to advance scene with: 0.0166667, 13.1666
+Call to advance scene with: 0.0166667, 13.1833
+Call to advance scene with: 0.0166667, 13.2
+Call to advance scene with: 0.0166667, 13.2166
+Call to advance scene with: 0.0166667, 13.2333
+Call to advance scene with: 0.0166667, 13.25
+Call to advance scene with: 0.0166667, 13.2666
+Call to advance scene with: 0.0166667, 13.2833
+Call to advance scene with: 0.0166667, 13.3
+Call to advance scene with: 0.0166667, 13.3166
+Call to advance scene with: 0.0166667, 13.3333
+Call to advance scene with: 0.0166667, 13.35
+Call to advance scene with: 0.0166667, 13.3666
+Call to advance scene with: 0.0166667, 13.3833
+Call to advance scene with: 0.0166667, 13.4
+Call to advance scene with: 0.0166667, 13.4166
+Call to advance scene with: 0.0166667, 13.4333
+Call to advance scene with: 0.0166667, 13.45
+Call to advance scene with: 0.0166667, 13.4666
+Call to advance scene with: 0.0166667, 13.4833
+Call to advance scene with: 0.0166667, 13.5
+Call to advance scene with: 0.0166667, 13.5166
+Call to advance scene with: 0.0166667, 13.5333
+Call to advance scene with: 0.0166667, 13.55
+Call to advance scene with: 0.0166667, 13.5666
+Call to advance scene with: 0.0166667, 13.5833
+Call to advance scene with: 0.0166667, 13.6
+Call to advance scene with: 0.0166667, 13.6166
+Call to advance scene with: 0.0166667, 13.6333
+Call to advance scene with: 0.0166667, 13.65
+Call to advance scene with: 0.0166667, 13.6666
+Call to advance scene with: 0.0166667, 13.6833
+Call to advance scene with: 0.0166667, 13.7
+Call to advance scene with: 0.0166667, 13.7166
+Call to advance scene with: 0.0166667, 13.7333
+Call to advance scene with: 0.0166667, 13.75
+Call to advance scene with: 0.0166667, 13.7666
+Call to advance scene with: 0.0166667, 13.7833
+Call to advance scene with: 0.0166667, 13.8
+Call to advance scene with: 0.0166667, 13.8166
+Call to advance scene with: 0.0166667, 13.8333
+Call to advance scene with: 0.0166667, 13.85
+Call to advance scene with: 0.0166667, 13.8666
+Call to advance scene with: 0.0166667, 13.8833
+Call to advance scene with: 0.0166667, 13.9
+Call to advance scene with: 0.0166667, 13.9166
+Call to advance scene with: 0.0166667, 13.9333
+Call to advance scene with: 0.0166667, 13.95
+Call to advance scene with: 0.0166667, 13.9666
+Call to advance scene with: 0.0166667, 13.9833
+Call to advance scene with: 0.0166667, 14
+At second 14:
+Score: +48.9% in favor of Purple
+Call to advance scene with: 0.0166667, 14.0166
+Call to advance scene with: 0.0166667, 14.0333
+Call to advance scene with: 0.0166667, 14.05
+Call to advance scene with: 0.0166667, 14.0666
+Call to advance scene with: 0.0166667, 14.0833
+Call to advance scene with: 0.0166667, 14.1
+Call to advance scene with: 0.0166667, 14.1166
+Call to advance scene with: 0.0166667, 14.1333
+Call to advance scene with: 0.0166667, 14.15
+Call to advance scene with: 0.0166667, 14.1666
+Call to advance scene with: 0.0166667, 14.1833
+Call to advance scene with: 0.0166667, 14.2
+Call to advance scene with: 0.0166667, 14.2166
+Call to advance scene with: 0.0166667, 14.2333
+Call to advance scene with: 0.0166667, 14.25
+Call to advance scene with: 0.0166667, 14.2666
+Call to advance scene with: 0.0166667, 14.2833
+Call to advance scene with: 0.0166667, 14.3
+Call to advance scene with: 0.0166667, 14.3166
+Call to advance scene with: 0.0166667, 14.3333
+Call to advance scene with: 0.0166667, 14.35
+Call to advance scene with: 0.0166667, 14.3666
+Call to advance scene with: 0.0166667, 14.3833
+Call to advance scene with: 0.0166667, 14.4
+Call to advance scene with: 0.0166667, 14.4166
+Call to advance scene with: 0.0166667, 14.4333
+Call to advance scene with: 0.0166667, 14.45
+Call to advance scene with: 0.0166667, 14.4666
+Call to advance scene with: 0.0166667, 14.4833
+Call to advance scene with: 0.0166667, 14.5
+Call to advance scene with: 0.0166667, 14.5166
+Call to advance scene with: 0.0166667, 14.5333
+Call to advance scene with: 0.0166667, 14.5499
+Call to advance scene with: 0.0166667, 14.5666
+Call to advance scene with: 0.0166667, 14.5833
+Call to advance scene with: 0.0166667, 14.5999
+Call to advance scene with: 0.0166667, 14.6166
+Call to advance scene with: 0.0166667, 14.6333
+Call to advance scene with: 0.0166667, 14.6499
+Call to advance scene with: 0.0166667, 14.6666
+Call to advance scene with: 0.0166667, 14.6833
+Call to advance scene with: 0.0166667, 14.6999
+Call to advance scene with: 0.0166667, 14.7166
+Call to advance scene with: 0.0166667, 14.7333
+Call to advance scene with: 0.0166667, 14.7499
+Call to advance scene with: 0.0166667, 14.7666
+Call to advance scene with: 0.0166667, 14.7833
+Call to advance scene with: 0.0166667, 14.7999
+Call to advance scene with: 0.0166667, 14.8166
+Call to advance scene with: 0.0166667, 14.8333
+Call to advance scene with: 0.0166667, 14.8499
+Call to advance scene with: 0.0166667, 14.8666
+Call to advance scene with: 0.0166667, 14.8833
+Call to advance scene with: 0.0166667, 14.8999
+Call to advance scene with: 0.0166667, 14.9166
+Call to advance scene with: 0.0166667, 14.9333
+Call to advance scene with: 0.0166667, 14.9499
+Call to advance scene with: 0.0166667, 14.9666
+Call to advance scene with: 0.0166667, 14.9833
+Call to advance scene with: 0.0166667, 14.9999
+At second 15:
+Score: +51.7% in favor of Purple
+Winner: Purple
+51.7071
+Calls: 901

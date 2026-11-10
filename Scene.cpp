@@ -239,6 +239,7 @@ BackSend Scene::advanceScene(float d_t) {
 							if (play_sound) {
 								crash_sound->play();
 							}
+							send_back_info.collision = true;
 						}
 					}
 					other_ball->collided_with.push_back(this_ball->id);

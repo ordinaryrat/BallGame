@@ -146,6 +146,47 @@ const float d_t = 1.f/60.f;
 
 sf::Clock delta_clock;
 
+std::string formatNumber(float number, uint8_t decimal_places = 3, bool add_space = true) {
+	uint16_t power = 1;
+	for (uint8_t i = 0; i < decimal_places; i++) {
+		power *= 10;
+	}
+	number = std::round(number * power)/power;
+	
+	std::string output_string;
+
+	if (number >= 1e9)
+		output_string = std::to_string(number / 1e9) + " G";
+	else if (number >= 1e6)
+		output_string = std::to_string(number / 1e6) + " M";
+	else if (number >= 1e3)
+		output_string = std::to_string(number / 1e3) + " k";
+	else if (number >= 1e-1 || !add_space) {
+		if (add_space) {
+			output_string = std::to_string(number) + " ";
+		} else {
+			output_string = std::to_string(number);
+		}
+	} else 
+		output_string = std::to_string(number / 1e-3) + " m";
+	
+	uint8_t decimal_at = 0;
+	for (uint8_t i = 0; i < output_string.size(); i++) {
+		if (output_string[i] == '.') {
+			decimal_at = i;
+			break;
+		}
+	}
+
+	while (output_string.size() > (uint8_t)(decimal_at + decimal_places + 1)) {
+		if (output_string[decimal_at + decimal_places + 1] == ' ')
+			break;
+		output_string.erase(output_string.begin() + decimal_at + decimal_places + 1);
+	}
+	
+	return output_string;
+}
+
 float fastMax(float num1, float num2) {
 	if (num1 >= num2) {
 		return num1;
@@ -153,10 +194,6 @@ float fastMax(float num1, float num2) {
 	return num2;
 }
 
-int randint(int low, int high) {
-	return ((std::rand() + 1) % (high - low)) + low;
-}
-	
 float ball_1_radius = 0;
 float ball_2_radius = 0;
 
@@ -171,7 +208,7 @@ float ball_2_health = 0;
 
 uint8_t game_over = 0;
 
-bool HEALTH = false;
+bool HEALTH = true;
 
 // Keeping other stuff in Scene.h without breaking here.
 std::vector<PowerUp> POWERUP_OPTIONS;
@@ -333,47 +370,84 @@ int main(int argc, char** argv) {
 	//sf::RenderWindow window(sf::VideoMode({WIDTH, HEIGHT}), "Game", sf::Style::Default, sf::State::Windowed, settings);
 
 	float total_game_duration = 0.f;
+	
+	border.setOutlineThickness(BORDER_THICKNESS);
 
 	border_rect = border.getGlobalBounds();
 	std::vector<uint8_t>* drawn_scene_data = new std::vector<uint8_t>(border_rect.size.x * border_rect.size.y * 4);
 	std::vector<uint8_t>* drawn_owners = new std::vector<uint8_t>(border_rect.size.x * border_rect.size.y);
 	
-	std::srand(std::time(0));
 	
 	// Maybe make a new struct called scene_config or something and load these values in so its not as messy. But not much need right now.
 	Scene* scene = new Scene(WIDTH, HEIGHT, ball_2_color, ball_1_color, border_rect, BORDER_THICKNESS, &crash_sound, &kick_sound, &goal_sound, &powerup_sound, HEALTH, MATCH_TYPE, GOAL_WIDTH, POWERUP_SPAWN_RATE, &POWERUP_OPTIONS, initial_acceleration, hide_initial_powerups, ball_initial_speed, drawn_scene_data, drawn_owners, false);
 
-	for (uint16_t i = 0; i < 15; i++) {
-		std::string output_string = std::to_string(ball_1_color) + "," + std::to_string(ball_2_color) + "," + std::to_string(ball_1_count) + "," + std::to_string(ball_2_count) + "\n";
+	for (uint16_t i = 0; i < 1; i++) {
+		uint32_t SEED = std::time(0) + i; 
+		std::srand(SEED);
+		std::cout << "\n---i---" << i << "\nSEED: " << SEED << ":\n";	
+		
+		bool first_collision_occurred = false;
 
 		resetScene(scene, true);
+		
 		BackSend received_info;
+		
+		double mean_ball_speed = 0;
+		float first_collision_time = 0.f;
+		uint32_t last_int_covered = 1;
+		uint32_t calls_to_adv = 0;
+			
 		while (!game_over) {	
+
 			received_info = scene->advanceScene(d_t);
 			total_game_duration += d_t;
+			
 
+			if (received_info.collision && !first_collision_occurred) {
+				first_collision_occurred = true;
+				first_collision_time = total_game_duration;
+			}
+			if (total_game_duration > last_int_covered) {
+				std::cout << "At second " << last_int_covered << ":" << std::endl;
+				
+	/*			float average_distance = 0.f;
+				float average_speed = 0.f;
+	*/			
+				if (scene->total_color_1 > scene->total_color_2) {
+					std::cout << "Score: " << "+" + formatNumber(((float)(scene->total_color_1)/(scene->total_color_1 + scene->total_color_2) - 0.5f) * 200.f, 1, false) + "\% in favor of " << color_strings[ball_1_color] << std::endl;
+				} else {
+					std::cout << "Score: " << "+" + formatNumber(((float)(scene->total_color_2)/(scene->total_color_1 + scene->total_color_2) - 0.5f) * 200.f, 1, false) + "\% in favor of " << color_strings[ball_2_color] << std::endl;
+				}
+/*
+				for (Ball* ball : scene->balls) {
+						
+				}
+*/				last_int_covered++;
+			}
+
+			if (received_info.collision && !first_collision_occurred) {
+				first_collision_occurred = true;
+				first_collision_time = total_game_duration;
+			}
 			if (MATCH_TYPE == DRAW && total_game_duration > draw_total_time) {
 				if (scene->total_color_1 > scene->total_color_2) {
 					game_over = 1;
+					std::cout << "Winner: " << color_strings[ball_1_color] << std::endl;
+					std::cout << ((float)(scene->total_color_1)/(scene->total_color_1 + scene->total_color_2) - 0.5f) * 200.f << std::endl;
 				}
 				else if (scene->total_color_1 < scene->total_color_2) {
 					game_over = 2;
+					std::cout << "Winner: " << color_strings[ball_2_color] << std::endl;
+					std::cout << ((float)(scene->total_color_2)/(scene->total_color_1 + scene->total_color_2) - 0.5f) * 200.f << std::endl;
 				} 
 				else {
 					game_over = 3;
 				}
+				std::cout << "Calls: " << calls_to_adv << std::endl; 
 				total_game_duration = 0;
-				std::cout << "i" << i << ": Game over: " << (uint16_t)game_over << std::endl;
 			}
 		}
 		game_over = false;
-		
-		std::ofstream data_file("./files/" + std::to_string(i));
-		data_file << output_string;
-		data_file.close();
-		
-		data_file.close();
-		
 
 		for (Ball* ball : scene->balls) {
 			delete ball;
