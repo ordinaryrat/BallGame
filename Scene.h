@@ -20,6 +20,7 @@ enum BallColor {
 	WHITE,
 	PINK,
 	TEAL,
+	LIME,
 
 	DARK_GREEN,
 	SOCCER_BALL,
@@ -29,6 +30,7 @@ static std::map<BallColor, sf::Color> ball_colors = {
 	{RED, sf::Color(255, 0, 0)},
 	{GREEN, sf::Color(0, 255, 0)},
 	{BLUE, sf::Color(0, 0, 255)},
+	{LIME, sf::Color(191, 255, 0)},
 	{TEAL, sf::Color(0, 255, 255)},
 	{PURPLE, sf::Color(255, 0, 255)},
 	{VIOLET, sf::Color(255, 0, 200)},
@@ -219,6 +221,8 @@ struct Scene {
 
 	uint32_t total_color_1 = 0;
 	uint32_t total_color_2 = 0;
+	
+	bool play_sound;
 
 	int randint(int low, int high) {
 		return ((std::rand() + 1) % (high - low)) + low;
@@ -238,7 +242,7 @@ struct Scene {
 		return 1.f;
 	}
 
-	Scene(uint16_t set_width, uint16_t set_height, BallColor set_ball_color_top, BallColor set_ball_color_bottom, sf::FloatRect set_border_rect, uint16_t set_border_thickness, sf::Sound* set_crash_sound, sf::Sound* set_kick_sound, sf::Sound* set_goal_sound, sf::Sound* set_powerup_sound, bool set_have_health, MatchType set_match_type, float set_goal_width, float set_powerup_spawn_rate, std::vector<PowerUp>* set_powerup_options, bool set_initial_acceleration, bool set_hide_initial_powerups, float set_initial_speed_mod, std::vector<uint8_t>* set_drawn_scene_data, std::vector<uint8_t>* set_drawn_owners) {
+	Scene(uint16_t set_width, uint16_t set_height, BallColor set_ball_color_top, BallColor set_ball_color_bottom, sf::FloatRect set_border_rect, uint16_t set_border_thickness, sf::Sound* set_crash_sound, sf::Sound* set_kick_sound, sf::Sound* set_goal_sound, sf::Sound* set_powerup_sound, bool set_have_health, MatchType set_match_type, float set_goal_width, float set_powerup_spawn_rate, std::vector<PowerUp>* set_powerup_options, bool set_initial_acceleration, bool set_hide_initial_powerups, float set_initial_speed_mod, std::vector<uint8_t>* set_drawn_scene_data, std::vector<uint8_t>* set_drawn_owners, bool set_play_sound) {
 		width = set_width;
 		height = set_height;
 		border_thickness = set_border_thickness;
@@ -273,6 +277,8 @@ struct Scene {
 	
 		drawn_scene_data = set_drawn_scene_data;
 		drawn_owners = set_drawn_owners;
+	
+		play_sound = set_play_sound;
 	};
 };
 

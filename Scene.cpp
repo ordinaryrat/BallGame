@@ -207,7 +207,9 @@ BackSend Scene::advanceScene(float d_t) {
 
 		if (collision.occured) {
 			if (this_ball->collision(collision)) {
-				crash_sound->play();
+				if (play_sound) {
+					crash_sound->play();
+				}
 				ball_collision = true;
 			}
 		} else {
@@ -229,10 +231,14 @@ BackSend Scene::advanceScene(float d_t) {
 					
 					if (this_ball_mov.x != this_ball->d_x || this_ball_mov.y != this_ball->d_y) {
 						if (this_ball->color == SOCCER_BALL || other_ball->color == SOCCER_BALL) {
-							kick_sound->play();
+							if (play_sound) {
+								kick_sound->play();
+							}
 							send_back_info.collision_with_soccer_ball = true;
 						} else {
-							crash_sound->play();
+							if (play_sound) {
+								crash_sound->play();
+							}
 						}
 					}
 					other_ball->collided_with.push_back(this_ball->id);
@@ -311,7 +317,9 @@ BackSend Scene::advanceScene(float d_t) {
 							this_ball->d_y *= this_powerup->amount;	
 						}
 						this_ball->current_powerup = {this_powerup->duration, this_powerup};
-						powerup_sound->play();
+						if (play_sound) {
+							powerup_sound->play();
+						}
 					}
 					send_back_info.taken_powerups.push_back({std::get<0>(powerups[s]), std::get<1>(powerups[s]), apply_powerup, this_ball});
 					powerups.erase(powerups.begin() + s);
@@ -320,13 +328,15 @@ BackSend Scene::advanceScene(float d_t) {
 				}
 			}
 		}
-		
+	
+		/*
 		if (this_ball->health + health_mod_increment <= this_ball->max_health) {
 			this_ball->health += health_mod_increment;
 		} else {
 			this_ball->health = this_ball->max_health;
 		}
-		
+		*/
+
 		if (match_type == DRAW) {
 			for (uint8_t x = 0; x < this_ball->radius*2; x++) {
 				for (uint8_t y = 0; y < this_ball->radius*2; y++) {
@@ -384,20 +394,24 @@ BackSend Scene::advanceScene(float d_t) {
 					send_back_info.end_result = true;	
 					bottom_score += 1;
 					last_winner = 2;
-					goal_sound->play();
+					if (play_sound) {
+						goal_sound->play();
+					}
 				}
 				else if (this_ball->y < border_thickness + 5.0 + 100.f) {
 					send_back_info.end_result = true;	
 					top_score += 1;
 					last_winner = 1;
-					goal_sound->play();
+					if (play_sound) {
+						goal_sound->play();
+					}
 				}
 			}
 		}
 		
-		if (initial_acceleration && total_time < 1.5f) {
-			this_ball->d_x = (fastAbs(this_ball->d_x) + 0.023f * fastAbs(this_ball->max_initial_speed.x)) * sign(this_ball->d_x);
-			this_ball->d_y = (fastAbs(this_ball->d_y) + 0.023f * fastAbs(this_ball->max_initial_speed.y)) * sign(this_ball->d_y);
+		if (initial_acceleration && total_time < 1.0f) {
+			this_ball->d_x = (fastAbs(this_ball->d_x) + 0.043f * fastAbs(this_ball->max_initial_speed.x)) * sign(this_ball->d_x);
+			this_ball->d_y = (fastAbs(this_ball->d_y) + 0.043f * fastAbs(this_ball->max_initial_speed.y)) * sign(this_ball->d_y);
 		}
 
 		total_energy += (0.5f)*(this_ball->mass)*((this_ball->d_x * this_ball->d_x)+(this_ball->d_y * this_ball->d_y));
