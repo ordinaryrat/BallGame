@@ -860,8 +860,6 @@ int main(int argc, char** argv) {
 			}
 		} else {
 			if (current_time_progress >= d_t) {
-				current_time_progress = d_t;
-
 				uint16_t i = 0;
 				while (i < event_texts.size()) {
 					event_texts[i].current_duration += d_t;
@@ -892,7 +890,7 @@ int main(int argc, char** argv) {
 								(uint8_t)((ball_colors[ball_1_color].r * share_1 + ball_colors[ball_2_color].r * share_2)), 
 								(uint8_t)((ball_colors[ball_1_color].g * share_1 + ball_colors[ball_2_color].g * share_2)), 
 								(uint8_t)((ball_colors[ball_1_color].b * share_1 + ball_colors[ball_2_color].b * share_2)),
-							100
+								100
 							};
 							
 							temp_grad = generateRectGrad(border_rect.size.x + 50, border_rect.size.y + 50, 25, 25, {0, 0, 0, 0}, border_color);
@@ -988,7 +986,7 @@ int main(int argc, char** argv) {
 				}
 				if (game_over == 0) {
 					total_game_duration += d_t;
-					current_time_progress = 0.f;
+					current_time_progress -= d_t;
 				}
 			}
 		}
