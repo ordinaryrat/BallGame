@@ -27,6 +27,8 @@ enum BallColor {
 	SOCCER_BALL,
 };
 
+static float initial_y_factor = 200.f;
+
 static std::map<BallColor, sf::Color> ball_colors = {
 	{RED, sf::Color(255, 0, 0)},
 	{GREEN, sf::Color(0, 255, 0)},
@@ -69,6 +71,92 @@ enum MatchType {
 	POWERUP,
 	DRAW,
 };
+
+static float min(float num1, float num2) {
+	if (num1 < num2)
+		return num1;
+	else
+		return num2;
+}
+
+static void getBallValues(MatchType MATCH_TYPE, BallColor ball_color, float* ball_radius, float* ball_speed_factor, float* ball_mass, float* ball_health) {
+	switch (ball_color) {
+		case RED: 
+			// Normally 50 and 0.7
+			*ball_radius = 60.f;	
+			*ball_speed_factor = 1.5f;	
+			break;
+		case PINK: 
+			// Normally 55 and 1.7
+			*ball_radius = 60.f;	
+			*ball_speed_factor = 1.9f;	
+			break;
+		case TEAL: 
+			// Normally 55 and 1.7
+			*ball_radius = 70.f;	
+			*ball_speed_factor = 1.8f;	
+			break;
+		case PURPLE: 
+			// Normally 55 and 1.7
+			*ball_radius = 45.f;	
+			*ball_speed_factor = 1.6f;	
+			break;
+		case VIOLET: 
+			// Normally 55 and 1.7
+			*ball_radius = 45.f;	
+			*ball_speed_factor = 2.25f;	
+			break;
+		case BLUE:
+			// Normally 35 and 1
+			*ball_radius = 50.f;	
+			*ball_speed_factor = 1.6f;	
+			break;
+		case LIME: 
+			// Normally 75 and 0.3
+			*ball_radius = 60.f;	
+			*ball_speed_factor = 1.4f;	
+			break;
+		case GREEN: 
+			// Normally 75 and 0.3
+			*ball_radius = 75.f;	
+			*ball_speed_factor = 1.9f;	
+			break;
+		case YELLOW:
+			// Normally 30 and 1.3
+			*ball_radius = 45.f;	
+			*ball_speed_factor = 1.2f;	
+			break;
+		case DARK_GREEN: 
+			*ball_radius = 135.f;	
+			*ball_speed_factor = 0.1f;	
+			break;
+		case ORANGE:
+			// Normally 110, 0.6
+			*ball_radius = 110.f;	
+			*ball_speed_factor = 1.1f;	
+			break;
+	}
+
+	*(ball_mass) = *(ball_radius)*(*ball_radius)/100;
+	uint8_t s = 0;
+	
+	while (true) {
+		float val = min(*ball_mass - (30.f * s), 30);
+		if (val < 0) {
+			break;
+		}
+		*ball_health += val * (30 - s*3.5f);
+		s++;
+	}
+
+	if (MATCH_TYPE == POWERUP) {
+		*ball_health *= 3;
+	}
+	if (MATCH_TYPE == DRAW) {
+		*ball_speed_factor *= 0.5;
+		*ball_health *= 1.5;
+	}
+}
 
 enum CollisionType {
 	NONE,

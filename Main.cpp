@@ -18,12 +18,6 @@ float max(float num1, float num2) {
 	else
 		return num2;
 }
-float min(float num1, float num2) {
-	if (num1 < num2)
-		return num1;
-	else
-		return num2;
-}
 
 // --- CONFIGURATION ---
 
@@ -35,85 +29,6 @@ sf::RectangleShape border({700.f, 900.f});
 sf::Vector2f border_top_left = {WIDTH/2.f - 350.f, 425.f};
 
 const MatchType MATCH_TYPE = DRAW;
-
-void getBallValues(BallColor ball_color, float* ball_radius, float* ball_speed_factor, float* ball_mass, float* ball_health) {
-	switch (ball_color) {
-		case RED: 
-			// Normally 50 and 0.7
-			*ball_radius = 60.f;	
-			*ball_speed_factor = 1.5f;	
-			break;
-		case PINK: 
-			// Normally 55 and 1.7
-			*ball_radius = 60.f;	
-			*ball_speed_factor = 1.9f;	
-			break;
-		case TEAL: 
-			// Normally 55 and 1.7
-			*ball_radius = 70.f;	
-			*ball_speed_factor = 1.8f;	
-			break;
-		case PURPLE: 
-			// Normally 55 and 1.7
-			*ball_radius = 45.f;	
-			*ball_speed_factor = 1.9;	
-			break;
-		case VIOLET: 
-			// Normally 55 and 1.7
-			*ball_radius = 45.f;	
-			*ball_speed_factor = 2.25f;	
-			break;
-		case BLUE:
-			// Normally 35 and 1
-			*ball_radius = 50.f;	
-			*ball_speed_factor = 1.6f;	
-			break;
-		case LIME: 
-			// Normally 75 and 0.3
-			*ball_radius = 60.f;	
-			*ball_speed_factor = 1.4f;	
-			break;
-		case GREEN: 
-			// Normally 75 and 0.3
-			*ball_radius = 75.f;	
-			*ball_speed_factor = 1.9f;	
-			break;
-		case YELLOW:
-			// Normally 30 and 1.3
-			*ball_radius = 45.f;	
-			*ball_speed_factor = 1.5f;	
-			break;
-		case DARK_GREEN: 
-			*ball_radius = 135.f;	
-			*ball_speed_factor = 0.1f;	
-			break;
-		case ORANGE:
-			// Normally 110, 0.6
-			*ball_radius = 110.f;	
-			*ball_speed_factor = 1.1f;	
-			break;
-	}
-
-	*(ball_mass) = *(ball_radius)*(*ball_radius)/100;
-	uint8_t s = 0;
-	
-	while (true) {
-		float val = min(*ball_mass - (30.f * s), 30);
-		if (val < 0) {
-			break;
-		}
-		*ball_health += val * (30 - s*3.5f);
-		s++;
-	}
-
-	if (MATCH_TYPE == POWERUP) {
-		*ball_health *= 3;
-	}
-	if (MATCH_TYPE == DRAW) {
-		*ball_speed_factor *= 0.5;
-		*ball_health *= 1.5;
-	}
-}
 
 /* Normal Amounts:
  * RED: 5
@@ -330,7 +245,7 @@ void resetScene(Scene* scene, bool full_reset) {
 		}
 		scene->balls.push_back(new Ball(i + 1, 
 		(i + 1.0) * (border_rect.size.x)/(ball_1_count + 1.0) - ball_1_radius + border_rect.position.x, 
-		(HEIGHT - (border_rect.size.y + border_rect.position.y)) + ball_1_radius*2.f + 20, 
+		(HEIGHT - (border_rect.size.y + border_rect.position.y)) + ball_1_radius*2.f + initial_y_factor, 
 		horizontal_speed, 1000/std::pow(ball_1_mass, 0.3) * ball_1_speed_factor, ball_1_radius, ball_1_mass, ball_1_color, ball_1_health, ball_initial_speed));
 	}
 
@@ -356,7 +271,7 @@ void resetScene(Scene* scene, bool full_reset) {
 		}
 		scene->balls.push_back(new Ball(i + 101, 
 		(i + 1.0) * (border_rect.size.x)/(ball_2_count + 1.0) - ball_2_radius + border_rect.position.x, 
-		(HEIGHT - border_rect.position.y) - 20, 
+		(HEIGHT - border_rect.position.y) - initial_y_factor , 
 		horizontal_speed, -1000/std::pow(ball_2_mass, 0.3) * ball_2_speed_factor, ball_2_radius, ball_2_mass, ball_2_color, ball_2_health, ball_initial_speed));
 	}
 
@@ -364,8 +279,8 @@ void resetScene(Scene* scene, bool full_reset) {
 }
 
 int main(int argc, char** argv) {
-	getBallValues(ball_1_color, &ball_1_radius, &ball_1_speed_factor, &ball_1_mass, &ball_1_health);
-	getBallValues(ball_2_color, &ball_2_radius, &ball_2_speed_factor, &ball_2_mass, &ball_2_health);
+	getBallValues(MATCH_TYPE, ball_1_color, &ball_1_radius, &ball_1_speed_factor, &ball_1_mass, &ball_1_health);
+	getBallValues(MATCH_TYPE, ball_2_color, &ball_2_radius, &ball_2_speed_factor, &ball_2_mass, &ball_2_health);
 	
 	//sf::RenderWindow window(sf::VideoMode({WIDTH, HEIGHT}), "Game", sf::Style::Default, sf::State::Windowed, settings);
 
@@ -382,7 +297,7 @@ int main(int argc, char** argv) {
 	Scene* scene = new Scene(WIDTH, HEIGHT, ball_2_color, ball_1_color, border_rect, BORDER_THICKNESS, &crash_sound, &kick_sound, &goal_sound, &powerup_sound, HEALTH, MATCH_TYPE, GOAL_WIDTH, POWERUP_SPAWN_RATE, &POWERUP_OPTIONS, initial_acceleration, hide_initial_powerups, ball_initial_speed, drawn_scene_data, drawn_owners, false);
 		
 	std::cout << "SEED\tWINNER\tFINAL AMOUNT\tWINNER SWITCHES\tFINAL WINNER WINNING FOR\tFIRST COLLISION TIME\tAVERAGE CONTROL LENGTH\tPIXEL PER SECOND\tTOTAL COLLISIONS\tBALLS LEFT BY 4\tBALLS LEFT BY 6\tBALLS LEFT BY 8\tAVERAGE VELOCITY 4-6\tAVERAGE VELOCITY 6-8\tINT{TOTAL CONTROL}\tINT{TOTAL CONTROL^2}\n";	
-	for (uint16_t i = 0; i < 1000; i++) {
+	for (uint16_t i = 0; i < 10; i++) {
 		uint32_t SEED = std::time(0) + i; 
 		std::srand(SEED);
 		
@@ -528,10 +443,10 @@ int main(int argc, char** argv) {
 				<< "\t" << first_collision_time 
 				<< "\t" << (15 - first_collision_time)/winning_switch_count
 				<< "\t" << average_tiles_flipped/15.f 
+				<< "\t" << total_collisions 
 				<< "\t" << balls_left_by_4 
 				<< "\t" << balls_left_by_6 
 				<< "\t" << balls_left_by_8 
-				<< "\t" << total_collisions 
 				<< "\t" << average_ball_speed_46 
 				<< "\t" << average_ball_speed_68
 				<< "\t" << total_control_int 
