@@ -190,12 +190,14 @@ struct BackSend {
 	std::vector<std::tuple<sf::Vector2f, PowerUp*, bool, Ball*>> taken_powerups; // This should probably be its own struct at this point.
 	
 	bool collision_with_soccer_ball;
-	bool collision;
+	uint32_t collisions;
+	uint32_t tiles_flipped;
 	BackSend() {
 		end_result = false;
 		taken_powerups = {};
 		collision_with_soccer_ball = false;
-		collision = false;
+		collisions = 0;
+		tiles_flipped = 0;
 	};
 };
 

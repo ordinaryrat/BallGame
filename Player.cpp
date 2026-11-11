@@ -755,10 +755,6 @@ int main(int argc, char** argv) {
 	resetScene(scene);
 	drawn_scene_texture.update(drawn_scene_data->data());
 
-	//TODO REMOVE
-	uint32_t last_int_covered = 1;
-	uint32_t calls_to_adv = 0;
-
 	while (window.isOpen()) {
 		while (const std::optional event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>()) {

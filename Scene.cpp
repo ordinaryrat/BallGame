@@ -239,7 +239,7 @@ BackSend Scene::advanceScene(float d_t) {
 							if (play_sound) {
 								crash_sound->play();
 							}
-							send_back_info.collision = true;
+							send_back_info.collisions++;
 						}
 					}
 					other_ball->collided_with.push_back(this_ball->id);
@@ -381,6 +381,7 @@ BackSend Scene::advanceScene(float d_t) {
 						} else {
 							total_color_2 += 1;
 						}
+						send_back_info.tiles_flipped++;
 					}
 					//std::cout << "Writing at " << 4 * (this_ball->x + this_ball->y * width) << std::endl;
 					//std::cout << (uint16_t)ball_colors[this_ball->color].r << std::endl;
