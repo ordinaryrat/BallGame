@@ -47,7 +47,8 @@ const uint16_t HEIGHT = 192 * 10;
 const uint16_t BORDER_THICKNESS = 8;
 
 TopText top_texts[] = {
-				TopText("Who can fill the most?", "", -1.f, sf::Color(255, 255, 255, 255)),
+				TopText("", "", -1.f, sf::Color(255, 255, 255, 255)),
+				//TopText("Who can fill the most?", "", -1.f, sf::Color(255, 255, 255, 255)),
 				//TopText("", "Most territory wins", -1.f, sf::Color(255, 255, 255, 255)),
 				//TopText("Who do you think will win?", "Comment your answer", 4.f, sf::Color(200, 200, 255, 255)),
 				//TopText("This program was fully", "human made", 8.f, sf::Color(200, 255, 200, 255)),
@@ -65,7 +66,8 @@ bool text_shadow = true;
 sf::RectangleShape border({700.f, 900.f});
 sf::Vector2f border_top_left = {WIDTH/2.f - 350.f, 425.f};
 
-const MatchType MATCH_TYPE = DRAW;
+const MatchType MATCH_TYPE = SOCCER;
+bool TIMED = true;
 
 /* Normal Amounts:
  * RED: 5
@@ -77,25 +79,13 @@ const MatchType MATCH_TYPE = DRAW;
  * ORANGE: 1
 */
 
-// BALLCOLORS
-BallColor ball_2_color = PURPLE; // TOP
-uint8_t ball_2_count = 3;
-
-BallColor ball_1_color = YELLOW; // BOTTOM
-uint8_t ball_1_count = 3;
-
-bool initial_acceleration = true;
-float ball_initial_speed = 0.15;
-
 bool CHANGE_BORDER_COLOR = true;
-bool DYNAMIC_BORDER = true;
+bool DYNAMIC_BORDER = false;
 
 bool show_gourds = false; // In future make enum which top right decor and bottom right decor set to.
 bool show_web = false;
 
 // SOCCER
-float GOAL_WIDTH = 150.f;
-float SOCCER_BALL_MASS = 10.f;
 BallTexture BALL_TEXTURE = BALL_SOCCER;
 
 // POWERUP
@@ -120,9 +110,6 @@ std::vector<PowerUp> POWERUP_OPTIONS = {
 };
 
 bool hide_initial_powerups = true;
-
-// DRAW
-float draw_total_time = 15.f;
 
 // DELAYS
 float first_delay_time = 2.0f; 
@@ -362,6 +349,13 @@ void resetScene(Scene* scene, bool full_reset = false) {
 		scene->top_score = 0;
 		scene->last_winner = 0;
 	}
+	
+	/*
+	std::cout << "Border rect x: " << border_rect.position.x << std::endl;
+	std::cout << "Border rect size x: " << border_rect.size.x << std::endl;
+	std::cout << "Border rect y: " << border_rect.position.y << std::endl;
+	std::cout << "Border rect size y: " << border_rect.size.y << std::endl;
+	*/
 
 	switch (MATCH_TYPE) {
 		case (DUEL): {
@@ -371,22 +365,22 @@ void resetScene(Scene* scene, bool full_reset = false) {
 		case (SOCCER): {
 			if (scene->last_winner == 0) {
 				scene->balls.push_back(new Ball(200, 
-				WIDTH/2.f - 50.f, 
-				HEIGHT/2.f + 50.f, 
+				border_rect.position.x + border_rect.size.x/2.f - 50.f, 
+				HEIGHT - (border_rect.position.y + border_rect.size.y/2.f) + 50.f, 
 				0.0, 0.0, 50.f, SOCCER_BALL_MASS, SOCCER_BALL, 1, ball_initial_speed));
 				soccer_ball_at = 200;
-			} else if (scene->last_winner == 1) {
+			} else if (scene->last_winner == 2) {
 				uint8_t i = (scene->top_score - 1) % ball_1_count;
 				scene->balls.push_back(new Ball(200, 
 				(i + 1.0) * (border_rect.size.x)/(ball_1_count + 1.0) - 50.f + border_rect.position.x, 
-				ball_1_radius * 2.f + border_rect.size.y + 150.f + ball_1_radius*2.f + 40.f, 
+				(HEIGHT - (border_rect.size.y + border_rect.position.y)) + ball_1_radius*2.f + initial_y_factor + ball_1_radius*2.f, 
 				0.0, 0.0, 50.f, SOCCER_BALL_MASS, SOCCER_BALL, 1, 1));
 				soccer_ball_at = 1 + i;
-			} else if (scene->last_winner == 2) {
+			} else if (scene->last_winner == 1) {
 				uint8_t i = (scene->bottom_score - 1) % ball_2_count;
 				scene->balls.push_back(new Ball(200, 
 				(i + 1.0) * (border_rect.size.x)/(ball_2_count + 1.0) - 50.f + border_rect.position.x, 
-				HEIGHT - border_rect.position.y - 150.f - ball_2_radius*2.f - 40.f, 
+				(HEIGHT - border_rect.position.y) - initial_y_factor - ball_2_radius*2.f, 
 				0.0, 0.0, 50.f, SOCCER_BALL_MASS, SOCCER_BALL, 1, 1));
 				soccer_ball_at = 101 + i;
 			}
@@ -480,6 +474,16 @@ void resetScene(Scene* scene, bool full_reset = false) {
 	}
 
 	scene->total_time = 0.f;
+	
+	/*
+	 for (Ball* ball : scene->balls) {
+		std::cout << color_strings[ball->color] << std::endl;
+		std::cout << ball->x << std::endl;
+		std::cout << ball->y << std::endl;
+		std::cout << ball->d_x << std::endl;
+		std::cout << ball->d_y << std::endl;
+	}
+	*/
 }
 
 struct EventText {
@@ -624,8 +628,8 @@ int main(int argc, char** argv) {
 
 	music.setLooping(true);
 	
-	sf::Texture bottom_area_grad_text({WIDTH * 1, 200});
-	std::vector<uint8_t>* temp_grad = generateGradient(WIDTH - border_rect.size.x * 2, 175, {0, 0, 0, 0},  toRGBA(ball_colors[ball_1_color], 200));
+	sf::Texture bottom_area_grad_text({border_rect.size.x, 175});
+	std::vector<uint8_t>* temp_grad = generateGradient(border_rect.size.x, 175, {0, 0, 0, 0},  toRGBA(ball_colors[ball_1_color], 150));
 	bottom_area_grad_text.update(temp_grad->data());
 	delete temp_grad;
 
@@ -633,8 +637,8 @@ int main(int argc, char** argv) {
 
 	uint32_t total_soccer_kicks = 0;
 	
-	sf::Texture top_area_grad_text({WIDTH - 1 * 2, 200});
-	temp_grad = generateGradient(WIDTH - border_rect.size.x * 2, 175, toRGBA(ball_colors[ball_2_color], 200), {0, 0, 0, 0});
+	sf::Texture top_area_grad_text({border_rect.size.x, 175});
+	temp_grad = generateGradient(border_rect.size.x, 175, toRGBA(ball_colors[ball_2_color], 150), {0, 0, 0, 0});
 	top_area_grad_text.update(temp_grad->data());
 	delete temp_grad;
 	
@@ -673,7 +677,7 @@ int main(int argc, char** argv) {
 	while (window.isOpen()) {
 		while (const std::optional event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>()) {
-                window.close();
+				window.close();
 				return 0;
 			}
 			if (const auto* key_pressed = event->getIf<sf::Event::KeyPressed>()) {
@@ -722,31 +726,31 @@ int main(int argc, char** argv) {
 			}
 		}
 
-		/* if (MATCH_TYPE == SOCCER) {
-			top_area_grad.setPosition({total_border, total_border});
+		if (MATCH_TYPE == SOCCER) {
+			top_area_grad.setPosition({border_rect.position.x, border_rect.position.y});
 			window.draw(top_area_grad);
 			
-			bottom_area_grad.setPosition({total_border, HEIGHT - total_border - 175});
+			bottom_area_grad.setPosition({border_rect.position.x, border_rect.position.y + border_rect.size.y - 175});
 			window.draw(bottom_area_grad);
 			
 			line_part.setFillColor(ball_colors[ball_2_color]);
 			goal.setFillColor(ball_colors[ball_2_color]);
-			for (float x = total_border; x < border_rect.position.x + border_rect.size.x; x += 40.f) {
-				line_part.setPosition({x, HEIGHT/2.f - 12.f});
+			for (float x = BORDER_THICKNESS; x < border_rect.size.x; x += 40.f) {
+				line_part.setPosition({x + border_rect.position.x, border_rect.position.y + border_rect.size.y/2.f - 8.f});
 				window.draw(line_part);
 			}
-			goal.setPosition({WIDTH/2.f - GOAL_WIDTH, total_border - BORDER_THICKNESS});
+			goal.setPosition({border_rect.position.x + border_rect.size.x/2.f - GOAL_WIDTH, border_rect.position.y});
 			window.draw(goal);
 			
 			line_part.setFillColor(ball_colors[ball_1_color]);
 			goal.setFillColor(ball_colors[ball_1_color]);
-			for (float x = total_border; x < border_rect.position.x + border_rect.size.x; x += 40.f) {
-				line_part.setPosition({x, HEIGHT/2.f + 8.f});
+			for (float x = BORDER_THICKNESS; x < border_rect.size.x; x += 40.f) {
+				line_part.setPosition({x + border_rect.position.x, border_rect.position.y + border_rect.size.y/2.f + 8.f});
 				window.draw(line_part);
 			}
-			goal.setPosition({WIDTH/2.f - GOAL_WIDTH, HEIGHT - total_border});
+			goal.setPosition({border_rect.position.x + border_rect.size.x/2.f - GOAL_WIDTH, border_rect.position.y + border_rect.size.y - BORDER_THICKNESS});
 			window.draw(goal);
-		} */
+		}
 
 	   	for (Ball* this_ball : scene->balls) {
 			if (!this_ball->display)
@@ -805,15 +809,27 @@ int main(int argc, char** argv) {
 		sf::Time temp_dt = delta_clock.restart();
 		
 		current_time_progress += temp_dt.asSeconds();
-		if (MATCH_TYPE == DRAW && total_game_duration > draw_total_time) {
-			if (scene->total_color_1 > scene->total_color_2) {
-				game_over = 1;
+		if (TIMED && total_game_duration > draw_total_time) {
+			if (MATCH_TYPE == DRAW) {
+				if (scene->total_color_1 > scene->total_color_2) {
+					game_over = 1;
+				}
+				else if (scene->total_color_1 < scene->total_color_2) {
+					game_over = 2;
+				}
 			}
-			else if (scene->total_color_1 < scene->total_color_2) {
-				game_over = 2;
+			if (MATCH_TYPE == SOCCER) {
+				if (scene->top_score > scene->bottom_score) {
+					game_over = 2;
+				}
+				else if (scene->top_score < scene->bottom_score) {
+					game_over = 1;
+				} else {
+					game_over = 3;
+				}
 			}
 		}
-		if (total_game_duration > 24.f) { // Preventing overly long games.
+		/*if (total_game_duration > 24.f) { // Preventing overly long games.
 			first_delay = true;
 			first_delay_time = 0.5f;
 
@@ -824,7 +840,7 @@ int main(int argc, char** argv) {
 			total_soccer_kicks = 0;
 			resetScene(scene, true);
 			drawn_scene_texture.update(drawn_scene_data->data());
-		}
+		}*/
 		
 		if (first_delay) {
 			if (current_time_progress > first_delay_time) {
@@ -850,6 +866,15 @@ int main(int argc, char** argv) {
 						border.setOutlineColor(border_color);	
 						
 						delete temp_grad;
+					} else {
+						border_color = {
+							(uint8_t)((ball_colors[ball_1_color].r)/2.f), 
+							(uint8_t)((ball_colors[ball_1_color].g)/2.f), 
+							(uint8_t)((ball_colors[ball_1_color].b)/2.f),
+							100
+						};
+
+						border.setOutlineColor(border_color);	
 					}
 				}
 			} else {
@@ -876,6 +901,15 @@ int main(int argc, char** argv) {
 				if (game_over == 0) {	
 					received_info = scene->advanceScene(d_t);
 					
+					/*std::cout << "total_game_duration: " << total_game_duration << std::endl;
+					for (Ball* ball : scene->balls) {
+						std::cout << color_strings[ball->color] << std::endl;
+						std::cout << ball->x << std::endl;
+						std::cout << ball->y << std::endl;
+						std::cout << ball->d_x << std::endl;
+						std::cout << ball->d_y << std::endl;
+					}*/
+					
 					if (MATCH_TYPE == DRAW) {
 						drawn_scene_texture.update(drawn_scene_data->data());
 					}
@@ -901,21 +935,22 @@ int main(int argc, char** argv) {
 						
 						} else {
 							border_color = {
-								(uint8_t)((ball_colors[ball_1_color].r * std::cos(total_game_duration) + ball_colors[ball_2_color].r * std::sin(total_game_duration))/2.f), 
-								(uint8_t)((ball_colors[ball_1_color].g * std::cos(total_game_duration) + ball_colors[ball_2_color].g * std::sin(total_game_duration))/2.f), 
-								(uint8_t)((ball_colors[ball_1_color].b * std::cos(total_game_duration) + ball_colors[ball_2_color].b * std::sin(total_game_duration))/2.f),
+								(uint8_t)((ball_colors[ball_1_color].r * fastAbs((float)std::cos(total_game_duration/6.f)) + ball_colors[ball_2_color].r * fastAbs((float)std::sin(total_game_duration/6.f)))/2.f), 
+								(uint8_t)((ball_colors[ball_1_color].g * fastAbs((float)std::cos(total_game_duration/6.f)) + ball_colors[ball_2_color].g * fastAbs((float)std::sin(total_game_duration/6.f)))/2.f), 
+								(uint8_t)((ball_colors[ball_1_color].b * fastAbs((float)std::cos(total_game_duration/6.f)) + ball_colors[ball_2_color].b * fastAbs((float)std::sin(total_game_duration/6.f)))/2.f),
 								100
 							};
 						}
 						border.setOutlineColor(border_color);
 					}
+					
 					float this_window = total_game_duration - top_texts[current_top_text].appear_time;
 					float next_window;
 					if (sizeof(top_texts)/sizeof(TopText) - 1 > current_top_text) {
 						next_window = total_game_duration - top_texts[current_top_text + 1].appear_time;
 					}
 					else {
-						next_window = total_game_duration - 20.f;
+						next_window = -5.f;
 					}
 					if (next_window >= 0.f) {
 						current_top_text += 1;
@@ -946,17 +981,18 @@ int main(int argc, char** argv) {
 						top_text_1.setOutlineColor(toRGBA(top_texts[current_top_text].text_color, temp_alpha));
 						top_text_2.setOutlineColor(toRGBA(top_texts[current_top_text].text_color, temp_alpha));
 					}
+					
 				}
 				total_soccer_kicks += received_info.collision_with_soccer_ball;
 
 				if (game_over == 0 && received_info.end_result) {
 					if (MATCH_TYPE == SOCCER) {
-						if (scene->bottom_score >= 2) {
+						/*f (scene->bottom_score >= 2) {
 							game_over = 1;
 						}
 						else if (scene->top_score >= 2) {
 							game_over = 2;
-						}
+						}*/
 						if (game_over != 0) {
 							std::cout << "Total Duration is " << total_game_duration << std::endl;
 							std::cout << "Kick frequency is " << total_soccer_kicks/total_game_duration << std::endl;
@@ -973,7 +1009,8 @@ int main(int argc, char** argv) {
 					resetScene(scene);
 					drawn_scene_texture.update(drawn_scene_data->data());
 				}
-				for (std::tuple<sf::Vector2f, PowerUp*, bool, Ball*> powerup_info : received_info.taken_powerups) {
+				/*		
+		 		for (std::tuple<sf::Vector2f, PowerUp*, bool, Ball*> powerup_info : received_info.taken_powerups) {
 					PowerUp* this_powerup = std::get<1>(powerup_info);
 					sf::Text* new_text = new sf::Text(courier, "", 50);
 					if (std::get<2>(powerup_info)) {
@@ -986,6 +1023,7 @@ int main(int argc, char** argv) {
 					new_text->setFillColor(powerup_tier_colors[this_powerup->tier]);
 					event_texts.push_back(EventText(new_text, 1.5, std::get<0>(powerup_info), std::get<3>(powerup_info)));
 				}
+				*/
 				if (game_over == 0) {
 					total_game_duration += d_t;
 					current_time_progress = 0.f;
@@ -998,20 +1036,22 @@ int main(int argc, char** argv) {
 			total_energy_text.setString("Total Kinetic Energy (1 pixel = 1 m): " + formatNumber(scene->total_energy, 1) + "J");
 			window.draw(total_energy_text);
 		}
-
+		
 		if (MATCH_TYPE == SOCCER) {
-			soccer_score_text.setPosition({10 + border_rect.position.x, HEIGHT - (70 + border_rect.position.y + border_rect.size.y)});
-			soccer_score_text.setString(std::to_string(scene->bottom_score) + "/2");
+			sf::FloatRect temp_text_rect = soccer_score_text.getGlobalBounds();
+			soccer_score_text.setPosition({10 + border_rect.position.x, border_rect.position.y + border_rect.size.y - temp_text_rect.size.y*2.f - 10.f});
+			soccer_score_text.setString(std::to_string(scene->bottom_score));
 			soccer_score_text.setOutlineColor(ball_colors[ball_1_color]);
 			soccer_score_text.setOutlineThickness(1.f);
 			window.draw(soccer_score_text);
 			
-			soccer_score_text.setPosition({10 + border_rect.position.x, border_rect.position.y + 20});
-			soccer_score_text.setString(std::to_string(scene->top_score) + "/2");
+			soccer_score_text.setPosition({10 + border_rect.position.x, border_rect.position.y + 10.f});
+			soccer_score_text.setString(std::to_string(scene->top_score));
 			soccer_score_text.setOutlineColor(ball_colors[ball_2_color]);
 			soccer_score_text.setOutlineThickness(1.f);
 			window.draw(soccer_score_text);
 		}
+		
 		if (MATCH_TYPE == POWERUP) {
 			for (uint16_t i = 0; i < scene->powerups.size(); i++) {
 				std::tuple<sf::Vector2f, PowerUp*> this_powerup = scene->powerups[i];
@@ -1046,7 +1086,7 @@ int main(int argc, char** argv) {
 				if (game_over == 1) {
 					game_winner_text.setString(color_strings[ball_1_color] + " Wins!");
 					sf::FloatRect temp_text_rect = game_winner_text.getGlobalBounds();
-					game_winner_text.setPosition({border_rect.position.x + (border_rect.size.x/2.f) - temp_text_rect.size.x/2.f, border_rect.position.y + (border_rect.size.y/2.f) - temp_text_rect.size.y/2.f});
+					game_winner_text.setPosition({border_rect.position.x + (border_rect.size.x/2.f) - temp_text_rect.size.x/2.f, 225.f});
 					game_winner_text.setOutlineColor(ball_colors[ball_1_color]);
 					game_winner_text.setOutlineThickness(2.f);
 					window.draw(game_winner_text);
@@ -1054,8 +1094,16 @@ int main(int argc, char** argv) {
 				else if (game_over == 2) {
 					game_winner_text.setString(color_strings[ball_2_color] + " Wins!");
 					sf::FloatRect temp_text_rect = game_winner_text.getGlobalBounds();
-					game_winner_text.setPosition({border_rect.position.x + (border_rect.size.x/2.f) - temp_text_rect.size.x/2.f, border_rect.position.y + (border_rect.size.y/2.f) - temp_text_rect.size.y/2.f});
+					game_winner_text.setPosition({border_rect.position.x + (border_rect.size.x/2.f) - temp_text_rect.size.x/2.f, 225.f});
 					game_winner_text.setOutlineColor(ball_colors[ball_2_color]);
+					game_winner_text.setOutlineThickness(2.f);
+					window.draw(game_winner_text);
+				} 
+				else if (game_over == 3) {
+					game_winner_text.setString("Tie!");
+					sf::FloatRect temp_text_rect = game_winner_text.getGlobalBounds();
+					game_winner_text.setPosition({border_rect.position.x + (border_rect.size.x/2.f) - temp_text_rect.size.x/2.f, 225.f});
+					game_winner_text.setOutlineColor({90, 90, 90, 255});
 					game_winner_text.setOutlineThickness(2.f);
 					window.draw(game_winner_text);
 				}
@@ -1088,16 +1136,18 @@ int main(int argc, char** argv) {
 		sf::FloatRect temp_text_rect = top_text_1.getGlobalBounds();
 		float top_text_width = temp_text_rect.size.x;
 		
-		if (!top_texts[current_top_text].has_both) {
-			top_text_1.setPosition({WIDTH/2.f - top_text_width/2.f, 225.f});
-			window.draw(top_text_1);
-		} else {
-			top_text_1.setPosition({WIDTH/2.f - top_text_width/2.f, 205.f});
-			temp_text_rect = top_text_2.getGlobalBounds();
-			top_text_width = temp_text_rect.size.x;
-			top_text_2.setPosition({WIDTH/2.f - top_text_width/2.f, 265.f});
-			window.draw(top_text_1);
-			window.draw(top_text_2);
+		if (MATCH_TYPE != SOCCER || game_over == 0) {
+			if (!top_texts[current_top_text].has_both) {
+				top_text_1.setPosition({WIDTH/2.f - top_text_width/2.f, 225.f});
+				window.draw(top_text_1);
+			} else {
+				top_text_1.setPosition({WIDTH/2.f - top_text_width/2.f, 205.f});
+				temp_text_rect = top_text_2.getGlobalBounds();
+				top_text_width = temp_text_rect.size.x;
+				top_text_2.setPosition({WIDTH/2.f - top_text_width/2.f, 265.f});
+				window.draw(top_text_1);
+				window.draw(top_text_2);
+			}
 		}
 		
 		if (MATCH_TYPE == DRAW) {
@@ -1132,7 +1182,10 @@ int main(int argc, char** argv) {
 
 			window.draw(draw_share_text_pointer);
 			window.draw(draw_share_percent_text);
-				
+			
+			window.draw(left_outer_grad);
+		}
+		if (TIMED) {
 			//total_draw_time_remaining.setString(std::to_string((uint16_t)std::ceil(draw_total_time - total_game_duration)));
 			if (draw_total_time - total_game_duration < 0.05) {
 				total_draw_time_remaining.setString("0.00");
@@ -1152,10 +1205,7 @@ int main(int argc, char** argv) {
 
 			total_draw_time_remaining.setPosition({border_rect.position.x + border_rect.size.x/2.f - temp_text_rect.size.x/2.f, border_rect.position.y - 90});
 			window.draw(total_draw_time_remaining);
-			
-			window.draw(left_outer_grad);
 		}
-
 		if (show_gourds) {
 			window.draw(gourds_sprite);
 		}

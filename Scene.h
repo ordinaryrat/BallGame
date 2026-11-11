@@ -27,7 +27,7 @@ enum BallColor {
 	SOCCER_BALL,
 };
 
-static float initial_y_factor = 200.f;
+static float initial_y_factor = 150.f;
 
 static std::map<BallColor, sf::Color> ball_colors = {
 	{RED, sf::Color(255, 0, 0)},
@@ -78,13 +78,21 @@ static float min(float num1, float num2) {
 	else
 		return num2;
 }
+	
+static float fastAbs(float num) {
+	if (num < 0) {
+		return num * -1.f;
+	}
+	return num;
+}
+	
 
 static void getBallValues(MatchType MATCH_TYPE, BallColor ball_color, float* ball_radius, float* ball_speed_factor, float* ball_mass, float* ball_health) {
 	switch (ball_color) {
 		case RED: 
 			// Normally 50 and 0.7
-			*ball_radius = 60.f;	
-			*ball_speed_factor = 1.5f;	
+			*ball_radius = 55.f;	
+			*ball_speed_factor = 1.4f;	
 			break;
 		case PINK: 
 			// Normally 55 and 1.7
@@ -99,7 +107,7 @@ static void getBallValues(MatchType MATCH_TYPE, BallColor ball_color, float* bal
 		case PURPLE: 
 			// Normally 55 and 1.7
 			*ball_radius = 45.f;	
-			*ball_speed_factor = 1.6f;	
+			*ball_speed_factor = 2.2f;	
 			break;
 		case VIOLET: 
 			// Normally 55 and 1.7
@@ -109,7 +117,7 @@ static void getBallValues(MatchType MATCH_TYPE, BallColor ball_color, float* bal
 		case BLUE:
 			// Normally 35 and 1
 			*ball_radius = 50.f;	
-			*ball_speed_factor = 1.6f;	
+			*ball_speed_factor = 1.9f;	
 			break;
 		case LIME: 
 			// Normally 75 and 0.3
@@ -124,7 +132,7 @@ static void getBallValues(MatchType MATCH_TYPE, BallColor ball_color, float* bal
 		case YELLOW:
 			// Normally 30 and 1.3
 			*ball_radius = 45.f;	
-			*ball_speed_factor = 1.2f;	
+			*ball_speed_factor = 2.2f;	
 			break;
 		case DARK_GREEN: 
 			*ball_radius = 135.f;	
@@ -157,6 +165,23 @@ static void getBallValues(MatchType MATCH_TYPE, BallColor ball_color, float* bal
 		*ball_health *= 1.5;
 	}
 }
+
+// BALLCOLORS
+static BallColor ball_2_color = YELLOW; // TOP
+static int8_t ball_2_count = 3;
+
+static BallColor ball_1_color = BLUE; // BOTTOM
+static uint8_t ball_1_count = 3;
+
+static bool initial_acceleration = false;
+static float ball_initial_speed = 0.75;
+
+// DRAW
+static float draw_total_time = 15.f;
+
+// SOCCER 
+static float GOAL_WIDTH = 150.f;
+static float SOCCER_BALL_MASS = 10.f;
 
 enum CollisionType {
 	NONE,
@@ -277,13 +302,13 @@ struct BackSend {
 	bool end_result;
 	std::vector<std::tuple<sf::Vector2f, PowerUp*, bool, Ball*>> taken_powerups; // This should probably be its own struct at this point.
 	
-	bool collision_with_soccer_ball;
+	uint8_t collision_with_soccer_ball; // which side collided, 0 = none
 	uint32_t collisions;
 	uint32_t tiles_flipped;
 	BackSend() {
 		end_result = false;
 		taken_powerups = {};
-		collision_with_soccer_ball = false;
+		collision_with_soccer_ball = 0;
 		collisions = 0;
 		tiles_flipped = 0;
 	};
@@ -338,13 +363,6 @@ struct Scene {
 	
 	bool play_sound;
 
-	float fastAbs(float num) {
-		if (num < 0) {
-			return num * -1.f;
-		}
-		return num;
-	}
-	
 	float sign(float num) {
 		if (num < 0) {
 			return -1.f;

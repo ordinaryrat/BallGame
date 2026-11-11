@@ -59,12 +59,12 @@ Collision Ball::collisionCheck(uint16_t width, uint16_t height, float total_bord
 	}
 	if (soccer && color != SOCCER_BALL) {
 		if (color == top_ball_color) {
-			if (y <= height/2.f + 8.f + radius*2.f) {
+			if (y <= (height - (border_rect.position.y + border_rect.size.y/2.f)) + 8.f + radius*2.f) {
 				collision_pos.y--;
 			}
 		}
 		else if (color != top_ball_color) {
-			if (y >= height/2.f - 12.f) {
+			if (y >= (height - (border_rect.position.y + border_rect.size.y/2.f)) - 8.f) {
 				collision_pos.y++;
 			}
 		}
@@ -234,7 +234,12 @@ BackSend Scene::advanceScene(float d_t) {
 							if (play_sound) {
 								kick_sound->play();
 							}
-							send_back_info.collision_with_soccer_ball = true;
+							if (this_ball->color == ball_color_top) {
+								send_back_info.collision_with_soccer_ball = 2;
+							}
+							if (this_ball->color == ball_color_bottom) {
+								send_back_info.collision_with_soccer_ball = 1;
+							}
 						} else {
 							if (play_sound) {
 								crash_sound->play();
@@ -391,19 +396,19 @@ BackSend Scene::advanceScene(float d_t) {
 
 		// Goal Checking/Scoring 
 		if (this_ball->color == SOCCER_BALL) {
-			if (this_ball->x + this_ball->radius >= width/2.f - goal_width && this_ball->x + this_ball->radius <= width/2.f + goal_width) {
-				if (this_ball->y > height - border_thickness - 5.0) {
+			if (this_ball->x + this_ball->radius >= (border_rect.position.x + border_rect.size.x/2.f) - goal_width && this_ball->x + this_ball->radius <= (border_rect.position.x + border_rect.size.x/2.f) + goal_width) {
+				if (this_ball->y > height - (border_rect.position.y + border_thickness*2)) {
 					send_back_info.end_result = true;	
 					bottom_score += 1;
-					last_winner = 2;
+					last_winner = 1;
 					if (play_sound) {
 						goal_sound->play();
 					}
 				}
-				else if (this_ball->y < border_thickness + 5.0 + 100.f) {
+				else if (this_ball->y - this_ball->radius*2.f < height - (border_rect.position.y + border_rect.size.y - border_thickness*2)) {
 					send_back_info.end_result = true;	
 					top_score += 1;
-					last_winner = 1;
+					last_winner = 2;
 					if (play_sound) {
 						goal_sound->play();
 					}
