@@ -304,7 +304,7 @@ int main(int argc, char** argv) {
 	} else if (MATCH_TYPE == DRAW) {
 		std::cout << "SEED\tWINNER\tFINAL AMOUNT\tWINNER SWITCHES\tFINAL WINNER WINNING FOR\tFIRST COLLISION TIME\tAVERAGE CONTROL LENGTH\tPIXEL PER SECOND\tTOTAL COLLISIONS\tBALLS LEFT BY 4\tBALLS LEFT BY 6\tBALLS LEFT BY 8\tAVERAGE VELOCITY 4-6\tAVERAGE VELOCITY 6-8\tINT{TOTAL CONTROL}\tINT{TOTAL CONTROL^2}\n";	
 	}
-	for (uint16_t i = 0; i < 1000; i++) {
+	for (uint16_t i = 0; i < 1; i++) {
 		uint32_t SEED = std::time(0) + i; 
 		std::srand(SEED);
 		
