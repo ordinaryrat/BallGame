@@ -45,6 +45,7 @@ struct TopText {
 const uint16_t WIDTH = 108 * 10;
 const uint16_t HEIGHT = 192 * 10;
 const uint16_t BORDER_THICKNESS = 8;
+const uint8_t border_opacity = 90;
 
 TopText top_texts[] = {
 				//TopText("", "", -1.f, sf::Color(255, 255, 255, 255)),
@@ -549,7 +550,7 @@ int main(int argc, char** argv) {
 
 	border.setFillColor(sf::Color(0, 0, 0, 0));
 	
-	sf::Color border_color = {60, 60, 60, 125};
+	sf::Color border_color = {60, 60, 60, border_opacity};
 	border.setOutlineColor(border_color);
 
 	border.setOutlineThickness(BORDER_THICKNESS);
@@ -855,7 +856,7 @@ int main(int argc, char** argv) {
 							(uint8_t)((ball_colors[ball_1_color].r * 0.5f + ball_colors[ball_2_color].r * 0.5f)), 
 							(uint8_t)((ball_colors[ball_1_color].g * 0.5f + ball_colors[ball_2_color].g * 0.5f)), 
 							(uint8_t)((ball_colors[ball_1_color].b * 0.5f + ball_colors[ball_2_color].b * 0.5f)),
-							100
+							border_opacity	
 						};
 						temp_grad = generateRectGrad(border_rect.size.x + 50, border_rect.size.y + 50, 25, 25, {0, 0, 0, 0}, border_color);
 						left_outer_grad_text.update(temp_grad->data());
@@ -867,7 +868,7 @@ int main(int argc, char** argv) {
 							(uint8_t)((ball_colors[ball_1_color].r)/2.f), 
 							(uint8_t)((ball_colors[ball_1_color].g)/2.f), 
 							(uint8_t)((ball_colors[ball_1_color].b)/2.f),
-							100
+							border_opacity		
 						};
 
 						border.setOutlineColor(border_color);	
@@ -920,7 +921,7 @@ int main(int argc, char** argv) {
 								(uint8_t)((ball_colors[ball_1_color].r * share_1 + ball_colors[ball_2_color].r * share_2)), 
 								(uint8_t)((ball_colors[ball_1_color].g * share_1 + ball_colors[ball_2_color].g * share_2)), 
 								(uint8_t)((ball_colors[ball_1_color].b * share_1 + ball_colors[ball_2_color].b * share_2)),
-								100
+								border_opacity	
 							};
 							
 							temp_grad = generateRectGrad(border_rect.size.x + 50, border_rect.size.y + 50, 25, 25, {0, 0, 0, 0}, border_color);
