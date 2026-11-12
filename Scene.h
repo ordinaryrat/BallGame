@@ -113,12 +113,12 @@ static void getBallValues(MatchType MATCH_TYPE, BallColor ball_color, float* bal
 			break;
 		case BLUE:
 			// Normally 35 and 1
-			*ball_radius = 50.f;	
+			*ball_radius = 45.f;	
 			*ball_speed_factor = 1.9f;	
 			break;
 		case LIME: 
 			// Normally 75 and 0.3
-			*ball_radius = 60.f;	
+			*ball_radius = 65.f;	
 			*ball_speed_factor = 1.4f;	
 			break;
 		case GREEN: 
@@ -166,10 +166,10 @@ static void getBallValues(MatchType MATCH_TYPE, BallColor ball_color, float* bal
 static MatchType MATCH_TYPE = DRAW;
 
 // BALLCOLORS
-static BallColor ball_2_color = TEAL; // TOP
+static BallColor ball_2_color = BLUE; // TOP
 static int8_t ball_2_count = 4;
 
-static BallColor ball_1_color = ORANGE; // BOTTOM
+static BallColor ball_1_color = LIME; // BOTTOM
 static uint8_t ball_1_count = 2;
 
 static bool initial_acceleration = true;

@@ -79,7 +79,7 @@ bool TIMED = true;
 */
 
 bool CHANGE_BORDER_COLOR = true;
-bool DYNAMIC_BORDER = false;
+bool DYNAMIC_BORDER = true;
 
 bool show_gourds = false; // In future make enum which top right decor and bottom right decor set to.
 bool show_web = false;
