@@ -169,12 +169,12 @@ static MatchType MATCH_TYPE = DRAW;
 static BallColor ball_2_color = BLUE; // TOP
 static int8_t ball_2_count = 4;
 
-static BallColor ball_1_color = LIME; // BOTTOM
-static uint8_t ball_1_count = 2;
+static BallColor ball_1_color = PURPLE; // BOTTOM
+static uint8_t ball_1_count = 3;
 
 static bool initial_acceleration = true;
 static float initial_acceleration_duration = 1.f;
-static float initial_acceleration_strength = 0.023f;
+static float initial_acceleration_strength = 0.016f;
 
 static float ball_initial_speed = 0.3;
 

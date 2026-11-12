@@ -82,6 +82,14 @@ bool TIMED = true;
 bool CHANGE_BORDER_COLOR = true;
 bool DYNAMIC_BORDER = true;
 
+enum LeaderChangeEffect {
+	NO_EFFECT,
+	BOX_EFFECT,
+	FLASH_EFFECT,
+};
+
+const LeaderChangeEffect leader_change_effect = BOX_EFFECT;
+
 bool show_gourds = false; // In future make enum which top right decor and bottom right decor set to.
 bool show_web = false;
 
@@ -585,6 +593,11 @@ int main(int argc, char** argv) {
 	sf::CircleShape draw_share_text_pointer(15.f, 3); // Triangle.
 	draw_share_text_pointer.setFillColor(sf::Color(255, 255, 255, 255));
 	
+	sf::RectangleShape draw_share_text_switch_rect({15.f, 50.f}); 
+	draw_share_text_switch_rect.setFillColor(sf::Color(255, 255, 255, 100));
+	draw_share_text_switch_rect.setOutlineThickness(1.f);
+	draw_share_text_switch_rect.setOutlineColor(sf::Color(255, 255, 255, 255));
+
 	sf::RectangleShape filled_in_health_bar({10, 10});
 
 	sf::RectangleShape line_part({14, 8});
@@ -670,7 +683,10 @@ int main(int argc, char** argv) {
 	
 	resetScene(scene);
 	drawn_scene_texture.update(drawn_scene_data->data());
-
+	
+	uint8_t last_leader = 0;
+	float leader_change_occured_time = 0.f;
+		
 	while (window.isOpen()) {
 		while (const std::optional event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>()) {
@@ -1154,23 +1170,36 @@ int main(int argc, char** argv) {
 			draw_share_bar_c2.setSize({border_rect.size.x - intermediary_point, 50.f});
 			draw_share_bar_c2.setPosition({border_rect.position.x + intermediary_point, border_rect.position.y + border_rect.size.y + 30});
 			window.draw(draw_share_bar_c2);
+			
+			leader_change_occured_time += d_t;	
 		
 			if (scene->total_color_1 > scene->total_color_2) {
 				draw_share_percent_text.setFillColor(ball_colors[ball_1_color]);
 				draw_share_percent_text.setString("+" + formatNumber(((float)(scene->total_color_1)/(scene->total_color_1 + scene->total_color_2) - 0.5f) * 200.f, 1, false) + "%");
 				
 				draw_share_text_pointer.setFillColor(ball_colors[ball_1_color]);
+				if (last_leader != 1) {
+					last_leader = 1;	
+					leader_change_occured_time = 0.f;	
+				} 
 			} else if (scene->total_color_1 < scene->total_color_2) {
 				draw_share_percent_text.setFillColor(ball_colors[ball_2_color]);
 				draw_share_percent_text.setString("+" + formatNumber(((float)(scene->total_color_2)/(scene->total_color_1 + scene->total_color_2) - 0.5f) * 200.f, 1, false) + "%");
 				
 				draw_share_text_pointer.setFillColor(ball_colors[ball_2_color]);
+				if (last_leader != 2) {
+					last_leader = 2;	
+					leader_change_occured_time = 0.f;	
+				} 
 			} else {
 				draw_share_percent_text.setFillColor({200, 200, 200});
 				draw_share_percent_text.setString("0%");
 				
 				draw_share_text_pointer.setFillColor({200, 200, 200});
+			
+				last_leader = 0.f;	
 			}
+			
 			temp_text_rect = draw_share_percent_text.getGlobalBounds();
 			draw_share_percent_text.setPosition({border_rect.position.x + intermediary_point - temp_text_rect.size.x/2.f, border_rect.position.y + border_rect.size.y + 120});
 			draw_share_text_pointer.setPosition({border_rect.position.x + intermediary_point - 15.f, border_rect.position.y + border_rect.size.y + 90});
@@ -1179,6 +1208,15 @@ int main(int argc, char** argv) {
 			window.draw(draw_share_percent_text);
 			
 			window.draw(left_outer_grad);
+		
+			if (leader_change_effect == BOX_EFFECT) {
+				if (leader_change_occured_time < 1.5f) {
+					draw_share_text_switch_rect.setPosition(temp_text_rect.position);
+					draw_share_text_switch_rect.setSize(temp_text_rect.size);
+					draw_share_text_switch_rect.setFillColor(sf::Color(255, 255, 255, (uint8_t)((float)(100.f * (1.5f - leader_change_occured_time)))));
+					window.draw(draw_share_text_switch_rect);
+				}
+			}
 		}
 		if (TIMED) {
 			//total_draw_time_remaining.setString(std::to_string((uint16_t)std::ceil(draw_total_time - total_game_duration)));
