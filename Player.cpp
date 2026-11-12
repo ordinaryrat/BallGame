@@ -47,8 +47,8 @@ const uint16_t HEIGHT = 192 * 10;
 const uint16_t BORDER_THICKNESS = 8;
 
 TopText top_texts[] = {
-				TopText("", "", -1.f, sf::Color(255, 255, 255, 255)),
-				//TopText("Who can fill the most?", "", -1.f, sf::Color(255, 255, 255, 255)),
+				//TopText("", "", -1.f, sf::Color(255, 255, 255, 255)),
+				TopText("Who can fill the most?", "", -1.f, sf::Color(255, 255, 255, 255)),
 				//TopText("", "Most territory wins", -1.f, sf::Color(255, 255, 255, 255)),
 				//TopText("Who do you think will win?", "Comment your answer", 4.f, sf::Color(200, 200, 255, 255)),
 				//TopText("This program was fully", "human made", 8.f, sf::Color(200, 255, 200, 255)),
@@ -66,7 +66,6 @@ bool text_shadow = true;
 sf::RectangleShape border({700.f, 900.f});
 sf::Vector2f border_top_left = {WIDTH/2.f - 350.f, 425.f};
 
-const MatchType MATCH_TYPE = SOCCER;
 bool TIMED = true;
 
 /* Normal Amounts:
@@ -350,8 +349,7 @@ void resetScene(Scene* scene, bool full_reset = false) {
 		scene->last_winner = 0;
 	}
 	
-	/*
-	std::cout << "Border rect x: " << border_rect.position.x << std::endl;
+	/*std::cout << "Border rect x: " << border_rect.position.x << std::endl;
 	std::cout << "Border rect size x: " << border_rect.size.x << std::endl;
 	std::cout << "Border rect y: " << border_rect.position.y << std::endl;
 	std::cout << "Border rect size y: " << border_rect.size.y << std::endl;
@@ -475,15 +473,13 @@ void resetScene(Scene* scene, bool full_reset = false) {
 
 	scene->total_time = 0.f;
 	
-	/*
-	 for (Ball* ball : scene->balls) {
+	 /*for (Ball* ball : scene->balls) {
 		std::cout << color_strings[ball->color] << std::endl;
 		std::cout << ball->x << std::endl;
 		std::cout << ball->y << std::endl;
 		std::cout << ball->d_x << std::endl;
 		std::cout << ball->d_y << std::endl;
-	}
-	*/
+	}*/
 }
 
 struct EventText {
@@ -1134,7 +1130,7 @@ int main(int argc, char** argv) {
 		sf::FloatRect temp_text_rect = top_text_1.getGlobalBounds();
 		float top_text_width = temp_text_rect.size.x;
 		
-		if (MATCH_TYPE != SOCCER || game_over == 0) {
+		if (game_over == 0) {
 			if (!top_texts[current_top_text].has_both) {
 				top_text_1.setPosition({WIDTH/2.f - top_text_width/2.f, 225.f});
 				window.draw(top_text_1);

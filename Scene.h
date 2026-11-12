@@ -27,8 +27,6 @@ enum BallColor {
 	SOCCER_BALL,
 };
 
-static float initial_y_factor = 150.f;
-
 static std::map<BallColor, sf::Color> ball_colors = {
 	{RED, sf::Color(255, 0, 0)},
 	{GREEN, sf::Color(0, 255, 0)},
@@ -86,7 +84,6 @@ static float fastAbs(float num) {
 	return num;
 }
 	
-
 static void getBallValues(MatchType MATCH_TYPE, BallColor ball_color, float* ball_radius, float* ball_speed_factor, float* ball_mass, float* ball_health) {
 	switch (ball_color) {
 		case RED: 
@@ -166,15 +163,22 @@ static void getBallValues(MatchType MATCH_TYPE, BallColor ball_color, float* bal
 	}
 }
 
+static MatchType MATCH_TYPE = DRAW;
+
 // BALLCOLORS
-static BallColor ball_2_color = YELLOW; // TOP
-static int8_t ball_2_count = 3;
+static BallColor ball_2_color = TEAL; // TOP
+static int8_t ball_2_count = 4;
 
-static BallColor ball_1_color = BLUE; // BOTTOM
-static uint8_t ball_1_count = 3;
+static BallColor ball_1_color = ORANGE; // BOTTOM
+static uint8_t ball_1_count = 2;
 
-static bool initial_acceleration = false;
-static float ball_initial_speed = 0.75;
+static bool initial_acceleration = true;
+static float initial_acceleration_duration = 1.f;
+static float initial_acceleration_strength = 0.023f;
+
+static float ball_initial_speed = 0.3;
+
+static float initial_y_factor = 30.f;
 
 // DRAW
 static float draw_total_time = 15.f;

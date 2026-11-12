@@ -28,7 +28,6 @@ const uint16_t BORDER_THICKNESS = 8;
 sf::RectangleShape border({700.f, 900.f});
 sf::Vector2f border_top_left = {WIDTH/2.f - 350.f, 425.f};
 
-const MatchType MATCH_TYPE = SOCCER;
 bool TIMED = true;
 
 /* Normal Amounts:
@@ -111,7 +110,7 @@ float ball_2_health = 0;
 
 uint8_t game_over = 0;
 
-bool HEALTH = false;
+bool HEALTH = true;
 
 // Keeping other stuff in Scene.h without breaking here.
 std::vector<PowerUp> POWERUP_OPTIONS;
@@ -144,12 +143,13 @@ void resetScene(Scene* scene, bool full_reset = false) {
 		scene->top_score = 0;
 		scene->last_winner = 0;
 	}
-	
-/*	std::cout << "Border rect x: " << border_rect.position.x << std::endl;
+
+	/*
+	std::cout << "Border rect x: " << border_rect.position.x << std::endl;
 	std::cout << "Border rect size x: " << border_rect.size.x << std::endl;
 	std::cout << "Border rect y: " << border_rect.position.y << std::endl;
 	std::cout << "Border rect size y: " << border_rect.size.y << std::endl;
-*/
+	*/
 
 	switch (MATCH_TYPE) {
 		case (DUEL): {
@@ -295,16 +295,31 @@ int main(int argc, char** argv) {
 	std::vector<uint8_t>* drawn_scene_data = new std::vector<uint8_t>(border_rect.size.x * border_rect.size.y * 4);
 	std::vector<uint8_t>* drawn_owners = new std::vector<uint8_t>(border_rect.size.x * border_rect.size.y);
 	
-	
+	switch (MATCH_TYPE) {
+		case DUEL:
+			HEALTH = true;
+			break;
+		case SOCCER:
+			HEALTH = false;
+			break;
+		case POWERUP:
+			HEALTH = true;
+			break;
+		case DRAW:
+			HEALTH = true;
+			break;
+	}
+
+
 	// Maybe make a new struct called scene_config or something and load these values in so its not as messy. But not much need right now.
 	Scene* scene = new Scene(WIDTH, HEIGHT, ball_2_color, ball_1_color, border_rect, BORDER_THICKNESS, &crash_sound, &kick_sound, &goal_sound, &powerup_sound, HEALTH, MATCH_TYPE, GOAL_WIDTH, POWERUP_SPAWN_RATE, &POWERUP_OPTIONS, initial_acceleration, hide_initial_powerups, ball_initial_speed, drawn_scene_data, drawn_owners, false);
 		
 	if (MATCH_TYPE == SOCCER) {
-		std::cout << "SEED\tWINNER\tTOP SCORE\tBOTTOM SCORE\tMAX S-BALL HANG TIME\tTIME OF FIRST COLLISION (S-BALL)\tS-BALL KICKS\tOWN GOALS\tALTERNATIONS\n" << std::endl;	
+		std::cout << "SEED\tWINNER\tTOP SCORE\tBOTTOM SCORE\tMAX S-BALL HANG TIME\tTIME OF FIRST COLLISION (S-BALL)\tS-BALL KICKS\tOWN GOALS\tALTERNATIONS\tMAX DIFFERENCE\n" << std::endl;	
 	} else if (MATCH_TYPE == DRAW) {
 		std::cout << "SEED\tWINNER\tFINAL AMOUNT\tWINNER SWITCHES\tFINAL WINNER WINNING FOR\tFIRST COLLISION TIME\tAVERAGE CONTROL LENGTH\tPIXEL PER SECOND\tTOTAL COLLISIONS\tBALLS LEFT BY 4\tBALLS LEFT BY 6\tBALLS LEFT BY 8\tAVERAGE VELOCITY 4-6\tAVERAGE VELOCITY 6-8\tINT{TOTAL CONTROL}\tINT{TOTAL CONTROL^2}\n";	
 	}
-	for (uint16_t i = 0; i < 1; i++) {
+	for (uint16_t i = 0; i < 1000; i++) {
 		uint32_t SEED = std::time(0) + i; 
 		std::srand(SEED);
 		
@@ -344,6 +359,7 @@ int main(int argc, char** argv) {
 		uint16_t ball_kick_count = 0;
 		uint16_t own_goals = 0;
 		uint16_t alternations = 0;
+		int max_difference = 0;
 
 		while (!game_over) {	
 			received_info = scene->advanceScene(d_t);
@@ -465,6 +481,9 @@ int main(int argc, char** argv) {
 				if (scene->last_winner != last_collided_with_ball) {
 					own_goals++;
 				}
+				if (fastAbs(scene->top_score - scene->bottom_score) > fastAbs(max_difference)) {
+					max_difference = fastAbs(scene->top_score - scene->bottom_score);
+				}
 				last_collided_with_ball = 0;
 				current_s_ball_hang = 0.f;
 				resetScene(scene);
@@ -524,7 +543,7 @@ int main(int argc, char** argv) {
 					<< std::endl; 
 				}
 				else if (MATCH_TYPE == SOCCER) {
-					//"SEED\tWINNER\tTOP SCORE\tBOTTOM SCORE\tMAX S-BALL HANG TIME\tTIME OF FIRST COLLISION (S-BALL)\tS-BALL KICKS\tOWN GOALS\tALTERNATIONS\n" << std::endl;	
+					//"SEED\tWINNER\tTOP SCORE\tBOTTOM SCORE\tMAX S-BALL HANG TIME\tTIME OF FIRST COLLISION (S-BALL)\tS-BALL KICKS\tOWN GOALS\tALTERNATIONS\tMAX DIFFERENCE\n" << std::endl;	
 					std::cout
 					<< SEED  
 					<< "\t" << winner_text 
@@ -535,6 +554,7 @@ int main(int argc, char** argv) {
 					<< "\t" << ball_kick_count 
 					<< "\t" << own_goals 
 					<< "\t" << alternations 
+					<< "\t" << max_difference 
 					<< std::endl; 
 				}
 			}
