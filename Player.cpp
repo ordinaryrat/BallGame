@@ -87,7 +87,7 @@ enum LeaderChangeEffect {
 	FLASH_EFFECT,
 };
 
-const LeaderChangeEffect leader_change_effect = BOX_EFFECT;
+const LeaderChangeEffect leader_change_effect = FLASH_EFFECT;
 
 bool show_gourds = false; // In future make enum which top right decor and bottom right decor set to.
 bool show_web = false;
@@ -186,6 +186,12 @@ sf::Clock delta_clock;
 
 float fastMax(float num1, float num2) {
 	if (num1 >= num2) {
+		return num1;
+	}
+	return num2;
+}
+float fastMin(float num1, float num2) {
+	if (num1 <= num2) {
 		return num1;
 	}
 	return num2;
@@ -932,12 +938,21 @@ int main(int argc, char** argv) {
 							
 							/*float share_1 = (float)scene->total_color_1/(scene->total_color_1 + scene->total_color_2);
 							float share_2 = (float)scene->total_color_2/(scene->total_color_1 + scene->total_color_2);*/
-							border_color = {
-								(uint8_t)((ball_colors[ball_1_color].r * share_1 + ball_colors[ball_2_color].r * share_2)), 
-								(uint8_t)((ball_colors[ball_1_color].g * share_1 + ball_colors[ball_2_color].g * share_2)), 
-								(uint8_t)((ball_colors[ball_1_color].b * share_1 + ball_colors[ball_2_color].b * share_2)),
-								100
-							};
+							if (leader_change_effect == FLASH_EFFECT && last_leader != 0 && leader_change_occured_time < 1.5f) {
+								border_color = {
+									(uint8_t)fastMin((ball_colors[ball_1_color].r * share_1 + ball_colors[ball_2_color].r * share_2) + 100.f * (1.5f - leader_change_occured_time), 255), 
+									(uint8_t)fastMin((ball_colors[ball_1_color].g * share_1 + ball_colors[ball_2_color].g * share_2) + 100.f * (1.5f - leader_change_occured_time), 255), 
+									(uint8_t)fastMin((ball_colors[ball_1_color].b * share_1 + ball_colors[ball_2_color].b * share_2) + 100.f * (1.5f - leader_change_occured_time), 255), 
+									100
+								};
+							} else {
+								border_color = {
+									(uint8_t)((ball_colors[ball_1_color].r * share_1 + ball_colors[ball_2_color].r * share_2)), 
+									(uint8_t)((ball_colors[ball_1_color].g * share_1 + ball_colors[ball_2_color].g * share_2)), 
+									(uint8_t)((ball_colors[ball_1_color].b * share_1 + ball_colors[ball_2_color].b * share_2)),
+									100
+								};
+							}
 							
 							temp_grad = generateRectGrad(border_rect.size.x + 50, border_rect.size.y + 50, 25, 25, {0, 0, 0, 0}, border_color);
 							left_outer_grad_text.update(temp_grad->data());
