@@ -56,6 +56,7 @@ TopText top_texts[] = {
 				//TopText("Who do you think will win?", "Comment your answer", 4.f, sf::Color(200, 200, 255, 255)),
 				//TopText("This program was fully", "human made", 8.f, sf::Color(200, 255, 200, 255)),
 				//TopText("Please like/sub if you enjoy", "Videos daily", 13.5f, sf::Color(255, 200, 200, 255)),
+				//TopText("Did your pick win?", "", 14.f, sf::Color(255, 200, 200, 255)),
 				//TopText("Requests are appreciated", "Shorts released daily", 12.5f, sf::Color(255, 200, 200, 255)),
 				//TopText("", "Who will win?", 3.5f, sf::Color(255, 255, 255, 255)),
 				//TopText("", "", 9.f, sf::Color(255, 200, 200, 255)),
@@ -1197,7 +1198,7 @@ int main(int argc, char** argv) {
 				top_text_1.setPosition({WIDTH/2.f - top_text_width/2.f, 225.f});
 				window.draw(top_text_1);
 			} else {
-				top_text_1.setPosition({WIDTH/2.f - top_text_width/2.f, 175.f});
+				top_text_1.setPosition({WIDTH/2.f - top_text_width/2.f, 190.f});
 				temp_text_rect = top_text_2.getGlobalBounds();
 				top_text_width = temp_text_rect.size.x;
 				top_text_2.setPosition({WIDTH/2.f - top_text_width/2.f, 265.f});
