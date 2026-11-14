@@ -30,13 +30,15 @@ struct TopText {
 	float appear_time;
 	sf::Color text_color;
 	bool has_both;
+	bool show_colors;
 
-	TopText(std::string set_text_string_1, std::string set_text_string_2, float set_appear_time, sf::Color set_text_color) {
+	TopText(std::string set_text_string_1, std::string set_text_string_2, float set_appear_time, sf::Color set_text_color, bool set_show_colors = false) {
 		text_string_1 = set_text_string_1;
 		text_string_2 = set_text_string_2;
 		appear_time = set_appear_time;
 		text_color = set_text_color;
-		has_both = (set_text_string_1 != "" && set_text_string_2 != "");
+		has_both = (set_text_string_1 != "" && set_text_string_2 != "") || set_show_colors;
+		show_colors = set_show_colors;
 	}
 };
 
@@ -48,8 +50,8 @@ const uint16_t BORDER_THICKNESS = 8;
 const uint8_t border_opacity = 90;
 
 TopText top_texts[] = {
-				//TopText("", "", -1.f, sf::Color(255, 255, 255, 255)),
-				TopText("Who can fill the most?", "", -1.f, sf::Color(255, 255, 255, 255)),
+				TopText("Pick a color", "", -1.f, sf::Color(255, 255, 255, 255), true),
+				TopText("Who can fill the most?", "", 2.5f, sf::Color(255, 255, 255, 255)),
 				//TopText("", "Most territory wins", -1.f, sf::Color(255, 255, 255, 255)),
 				//TopText("Who do you think will win?", "Comment your answer", 4.f, sf::Color(200, 200, 255, 255)),
 				//TopText("This program was fully", "human made", 8.f, sf::Color(200, 255, 200, 255)),
@@ -120,10 +122,10 @@ std::vector<PowerUp> POWERUP_OPTIONS = {
 bool hide_initial_powerups = true;
 
 // DELAYS
-float first_delay_time = 2.0f; 
+float first_delay_time = 1.0f; 
 bool first_delay = true;
 
-const float second_delay_time = 0.0f;
+const float second_delay_time = 1.0f;
 bool second_delay = true;
 
 const float end_delay_time = 1.5f;
@@ -343,11 +345,16 @@ uint8_t game_over = 0;
 
 sf::Text top_text_1(courier, top_texts[current_top_text].text_string_1, 54);
 sf::Text top_text_2(courier, top_texts[current_top_text].text_string_2, 54);
+sf::Text top_text_3(courier, "or", 64);
+sf::Text top_text_color_1(courier, top_texts[current_top_text].text_string_2, 64);
+sf::Text top_text_color_2(courier, top_texts[current_top_text].text_string_2, 64);
 
 void resetScene(Scene* scene, bool full_reset = false) {
 	current_top_text = 0;
 	top_text_1.setString(top_texts[current_top_text].text_string_1);
 	top_text_2.setString(top_texts[current_top_text].text_string_2);
+	top_text_color_1.setString(color_strings[ball_2_color]);
+	top_text_color_2.setString(color_strings[ball_1_color]);
 	top_text_1.setFillColor(top_texts[current_top_text].text_color);
 	top_text_2.setFillColor(top_texts[current_top_text].text_color);
 	top_text_1.setOutlineColor(top_texts[current_top_text].text_color);
@@ -543,6 +550,8 @@ int main(int argc, char** argv) {
 
 	float current_time_progress = 0.f;
 	float total_game_duration = 0.f;
+	
+	uint8_t top_text_alpha = 255.f;
 
 	sf::CircleShape ball(5.f);
 
@@ -626,6 +635,26 @@ int main(int argc, char** argv) {
 	top_text_2.setFillColor({255, 255, 255, 255});
 	//top_text_2.setOutlineThickness(0.2f);
 	
+	top_text_3.setStyle(sf::Text::Bold);
+	// top_text_3.setStyle(sf::Text::Bold);
+	top_text_3.setOutlineColor({255, 255, 255, 255});
+	top_text_3.setFillColor({255, 255, 255, 255});
+	//top_text_3.setOutlineThickness(0.2f);
+	
+	top_text_color_1.setStyle(sf::Text::Bold);
+	// top_text_color_1.setStyle(sf::Text::Bold);
+	top_text_color_1.setOutlineColor({255, 255, 255, 255});
+	top_text_color_1.setFillColor({255, 255, 255, 255});
+	top_text_color_1.setOutlineThickness(0.8f);
+	top_text_color_1.setString(color_strings[ball_2_color]);
+	
+	top_text_color_2.setStyle(sf::Text::Bold);
+	// top_text_color_2.setStyle(sf::Text::Bold);
+	top_text_color_2.setOutlineColor({255, 255, 255, 255});
+	top_text_color_2.setFillColor({255, 255, 255, 255});
+	top_text_color_2.setOutlineThickness(0.8f);
+	top_text_color_2.setString(color_strings[ball_1_color]);
+
 	/*sf::Text top_text_shadow(courier, top_text_string, 60);
 		// top_text_shadow.setStyle(sf::Text::Bold | sf::Text::Underlined);
 		top_text_shadow.setStyle(sf::Text::Bold);
@@ -872,6 +901,11 @@ int main(int argc, char** argv) {
 			if (current_time_progress > second_delay_time) {
 				second_delay = false;
 				current_time_progress = 0.f;
+			} else {
+				//timer_text.setString(std::to_string(second_delay_time - current_time_progress));
+				//sf::FloatRect temp_text_rect = timer_text.getGlobalBounds();
+				//timer_text.setPosition({WIDTH/2.f - temp_text_rect.size.x/2.f, HEIGHT/2.f - temp_text_rect.size.y/2.f});
+				//window.draw(timer_text);
 				if (CHANGE_BORDER_COLOR) {
 					if (MATCH_TYPE == DRAW && DYNAMIC_BORDER) {
 						border_color = {
@@ -896,11 +930,6 @@ int main(int argc, char** argv) {
 						border.setOutlineColor(border_color);	
 					}
 				}
-			} else {
-				//timer_text.setString(std::to_string(second_delay_time - current_time_progress));
-				//sf::FloatRect temp_text_rect = timer_text.getGlobalBounds();
-				//timer_text.setPosition({WIDTH/2.f - temp_text_rect.size.x/2.f, HEIGHT/2.f - temp_text_rect.size.y/2.f});
-				//window.draw(timer_text);
 			}
 		} else {
 			if (current_time_progress >= d_t) {
@@ -978,6 +1007,7 @@ int main(int argc, char** argv) {
 					else {
 						next_window = -5.f;
 					}
+					top_text_alpha = 255.f;
 					if (next_window >= 0.f) {
 						current_top_text += 1;
 						top_text_1.setString(top_texts[current_top_text].text_string_1);
@@ -990,25 +1020,25 @@ int main(int argc, char** argv) {
 					} else {
 						if (next_window >= -text_delay && next_window <= 0.f) {
 							// Fade-out
-						float temp_alpha = (uint8_t)(255.f * (float)((-1.f * next_window)/text_delay));
-							//std::cout << "1 tempalp" << temp_alpha << std::endl;
-							top_text_1.setFillColor(toRGBA(top_texts[current_top_text].text_color, temp_alpha));
-							top_text_2.setFillColor(toRGBA(top_texts[current_top_text].text_color, temp_alpha));
-							top_text_1.setOutlineColor(toRGBA(top_texts[current_top_text].text_color, temp_alpha));
-							top_text_2.setOutlineColor(toRGBA(top_texts[current_top_text].text_color, temp_alpha));
+							top_text_alpha = (uint8_t)(255.f * (float)((-1.f * next_window)/text_delay));
+							//std::cout << "1 tempalp" << top_text_alpha << std::endl;
+							top_text_1.setFillColor(toRGBA(top_texts[current_top_text].text_color, top_text_alpha));
+							top_text_2.setFillColor(toRGBA(top_texts[current_top_text].text_color, top_text_alpha));
+							top_text_1.setOutlineColor(toRGBA(top_texts[current_top_text].text_color, top_text_alpha));
+							top_text_2.setOutlineColor(toRGBA(top_texts[current_top_text].text_color, top_text_alpha));
 						}
 					}
 					if (this_window <= text_delay && this_window >= 0.f) {
 						// Fade-in 
-						float temp_alpha = (uint8_t)(255.f * (float)((this_window)/text_delay));
-						//std::cout << "2 tempalp" << temp_alpha << std::endl;
-						top_text_1.setFillColor(toRGBA(top_texts[current_top_text].text_color, temp_alpha));
-						top_text_2.setFillColor(toRGBA(top_texts[current_top_text].text_color, temp_alpha));
-						top_text_1.setOutlineColor(toRGBA(top_texts[current_top_text].text_color, temp_alpha));
-						top_text_2.setOutlineColor(toRGBA(top_texts[current_top_text].text_color, temp_alpha));
+						top_text_alpha = (uint8_t)(255.f * (float)((this_window)/text_delay));
+						//std::cout << "2 tempalp" << top_text_alpha << std::endl;
+						top_text_1.setFillColor(toRGBA(top_texts[current_top_text].text_color, top_text_alpha));
+						top_text_2.setFillColor(toRGBA(top_texts[current_top_text].text_color, top_text_alpha));
+						top_text_1.setOutlineColor(toRGBA(top_texts[current_top_text].text_color, top_text_alpha));
+						top_text_2.setOutlineColor(toRGBA(top_texts[current_top_text].text_color, top_text_alpha));
 					}
-					
 				}
+
 				total_soccer_kicks += received_info.collision_with_soccer_ball;
 
 				if (game_over == 0 && received_info.end_result) {
@@ -1167,12 +1197,39 @@ int main(int argc, char** argv) {
 				top_text_1.setPosition({WIDTH/2.f - top_text_width/2.f, 225.f});
 				window.draw(top_text_1);
 			} else {
-				top_text_1.setPosition({WIDTH/2.f - top_text_width/2.f, 205.f});
+				top_text_1.setPosition({WIDTH/2.f - top_text_width/2.f, 175.f});
 				temp_text_rect = top_text_2.getGlobalBounds();
 				top_text_width = temp_text_rect.size.x;
 				top_text_2.setPosition({WIDTH/2.f - top_text_width/2.f, 265.f});
 				window.draw(top_text_1);
 				window.draw(top_text_2);
+			}
+			if (top_texts[current_top_text].show_colors) {
+				top_text_color_1.setFillColor(toRGBA(ball_colors[ball_2_color], top_text_alpha));
+				top_text_color_1.setOutlineColor(toRGBA(ball_colors[ball_2_color], top_text_alpha));
+				temp_text_rect = top_text_color_1.getGlobalBounds();
+				float temp_size_1 = temp_text_rect.size.x;
+				
+				top_text_color_2.setFillColor(toRGBA(ball_colors[ball_1_color], top_text_alpha));
+				top_text_color_2.setOutlineColor(toRGBA(ball_colors[ball_1_color], top_text_alpha));
+				temp_text_rect = top_text_color_2.getGlobalBounds();
+				float temp_size_2 = temp_text_rect.size.x;
+				float temp_size_3 = top_text_3.getGlobalBounds().size.x;
+				
+				float word_spacing = 50.f;
+
+				top_text_color_1.setPosition({border_rect.position.x + border_rect.size.x/2.f - (temp_size_3/2.f + word_spacing + temp_size_1), 255.f});
+				window.draw(top_text_color_1);
+				
+				top_text_color_2.setPosition({border_rect.position.x + border_rect.size.x/2.f + temp_size_3/2.f + word_spacing, 255.f});
+				window.draw(top_text_color_2);
+				
+				top_text_3.setPosition({border_rect.position.x + border_rect.size.x/2.f - temp_size_3/2.f, 255.f});
+				window.draw(top_text_3);
+			/*	
+				temp_text_rect = top_text_2.getGlobalBounds();
+				top_text_width = temp_text_rect.size.x;
+			*/
 			}
 		}
 		
