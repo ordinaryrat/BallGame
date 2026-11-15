@@ -166,15 +166,15 @@ static void getBallValues(MatchType MATCH_TYPE, BallColor ball_color, float* bal
 static MatchType MATCH_TYPE = DRAW;
 
 // BALLCOLORS
-static BallColor ball_2_color = LIME; // TOP
-static int8_t ball_2_count = 3;
+static BallColor ball_2_color = BLUE; // TOP
+static int8_t ball_2_count = 5;
 
-static BallColor ball_1_color = RED; // BOTTOM
-static uint8_t ball_1_count = 4;
+static BallColor ball_1_color = GREEN; // BOTTOM
+static uint8_t ball_1_count = 2;
 
 static bool initial_acceleration = true;
 static float initial_acceleration_duration = 2.f;
-static float initial_acceleration_strength = 0.011f;
+static float initial_acceleration_strength = 0.012f;
 
 static float ball_initial_speed = 0.45;
 
