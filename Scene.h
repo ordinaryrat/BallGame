@@ -170,13 +170,13 @@ static BallColor ball_2_color = LIME; // TOP
 static int8_t ball_2_count = 3;
 
 static BallColor ball_1_color = RED; // BOTTOM
-static uint8_t ball_1_count = 3;
+static uint8_t ball_1_count = 4;
 
 static bool initial_acceleration = true;
-static float initial_acceleration_duration = 1.f;
-static float initial_acceleration_strength = 0.016f;
+static float initial_acceleration_duration = 2.f;
+static float initial_acceleration_strength = 0.011f;
 
-static float ball_initial_speed = 0.85;
+static float ball_initial_speed = 0.45;
 
 static float initial_y_factor = 30.f;
 

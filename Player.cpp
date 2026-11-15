@@ -1212,12 +1212,27 @@ int main(int argc, char** argv) {
 				
 				top_text_color_2.setFillColor(toRGBA(ball_colors[ball_1_color], top_text_alpha));
 				top_text_color_2.setOutlineColor(toRGBA(ball_colors[ball_1_color], top_text_alpha));
+				
+				top_text_3.setFillColor(toRGBA({255, 255, 255}, top_text_alpha));
+				top_text_3.setOutlineColor(toRGBA({255, 255, 255}, top_text_alpha));
+				
 				temp_text_rect = top_text_color_2.getGlobalBounds();
 				float temp_size_2 = temp_text_rect.size.x;
 				float temp_size_3 = top_text_3.getGlobalBounds().size.x;
 				
 				float word_spacing = 50.f;
 
+				/*
+				top_text_color_1.setPosition({border_rect.position.x + border_rect.size.x/2.f - (temp_size_3/2.f + word_spacing + temp_size_1), 255.f});
+				window.draw(top_text_color_1);
+				
+				top_text_color_2.setPosition({border_rect.position.x + border_rect.size.x/2.f + temp_size_3/2.f + word_spacing, 255.f});
+				window.draw(top_text_color_2);
+				
+				top_text_3.setPosition({border_rect.position.x + border_rect.size.x/2.f - temp_size_3/2.f, 255.f});
+				window.draw(top_text_3);
+				*/
+				
 				top_text_color_1.setPosition({border_rect.position.x + border_rect.size.x/2.f - (temp_size_3/2.f + word_spacing + temp_size_1), 255.f});
 				window.draw(top_text_color_1);
 				
