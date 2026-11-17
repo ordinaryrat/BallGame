@@ -163,14 +163,15 @@ static void getBallValues(MatchType MATCH_TYPE, BallColor ball_color, float* bal
 	}
 }
 
+static const uint16_t runs = 1000;
 static MatchType MATCH_TYPE = DRAW;
 
 // BALLCOLORS
-static BallColor ball_2_color = BLUE; // TOP
-static int8_t ball_2_count = 5;
+static BallColor ball_2_color = PINK; // TOP
+static int8_t ball_2_count = 2;
 
-static BallColor ball_1_color = GREEN; // BOTTOM
-static uint8_t ball_1_count = 2;
+static BallColor ball_1_color = BLUE; // BOTTOM
+static uint8_t ball_1_count = 4;
 
 // 2 seconds with 0.012 or 1 second with 0.038
 static bool initial_acceleration = true;

@@ -46,8 +46,6 @@ struct TopText {
 
 const uint16_t WIDTH = 108 * 10;
 const uint16_t HEIGHT = 192 * 10;
-const uint16_t BORDER_THICKNESS = 8;
-const uint8_t border_opacity = 90;
 
 TopText top_texts[] = {
 				TopText("Pick a color", "", -1.f, sf::Color(255, 255, 255, 255), true),
@@ -84,7 +82,11 @@ bool TIMED = true;
 
 bool CHANGE_BORDER_COLOR = true;
 bool DYNAMIC_BORDER = true;
-bool HAVE_BORDER_GRAD = false;
+bool HAVE_BORDER_GRAD = true;
+
+const uint16_t BORDER_THICKNESS = 8;
+const uint8_t BORDER_OPACITY = 90;
+uint8_t BORDER_GRAD_ALPHA = 20;
 
 enum LeaderChangeEffect {
 	NO_EFFECT,
@@ -575,7 +577,7 @@ int main(int argc, char** argv) {
 
 	border.setFillColor(sf::Color(0, 0, 0, 0));
 	
-	sf::Color border_color = {60, 60, 60, border_opacity};
+	sf::Color border_color = {60, 60, 60, BORDER_OPACITY};
 	border.setOutlineColor(border_color);
 
 	border.setOutlineThickness(BORDER_THICKNESS);
@@ -914,23 +916,21 @@ int main(int argc, char** argv) {
 							(uint8_t)((ball_colors[ball_1_color].r * 0.5f + ball_colors[ball_2_color].r * 0.5f)), 
 							(uint8_t)((ball_colors[ball_1_color].g * 0.5f + ball_colors[ball_2_color].g * 0.5f)), 
 							(uint8_t)((ball_colors[ball_1_color].b * 0.5f + ball_colors[ball_2_color].b * 0.5f)),
-							border_opacity	
 						};
 						if (HAVE_BORDER_GRAD) {
-							temp_grad = generateRectGrad(border_rect.size.x + 50, border_rect.size.y + 50, 25, 25, {0, 0, 0, 0}, border_color);
+							temp_grad = generateRectGrad(border_rect.size.x + 50, border_rect.size.y + 50, 25, 25, {0, 0, 0, 0}, toRGBA(border_color, BORDER_GRAD_ALPHA));
 							left_outer_grad_text.update(temp_grad->data());
 							delete temp_grad;
 						}
-						border.setOutlineColor(border_color);	
+						border.setOutlineColor(toRGBA(border_color, BORDER_OPACITY));	
 					} else {
 						border_color = {
 							(uint8_t)((ball_colors[ball_1_color].r)/2.f), 
 							(uint8_t)((ball_colors[ball_1_color].g)/2.f), 
 							(uint8_t)((ball_colors[ball_1_color].b)/2.f),
-							border_opacity		
 						};
 
-						border.setOutlineColor(border_color);	
+						border.setOutlineColor(toRGBA(border_color, BORDER_OPACITY));	
 					}
 				}
 			}
@@ -976,18 +976,16 @@ int main(int argc, char** argv) {
 									(uint8_t)fastMin((ball_colors[ball_1_color].r * share_1 + ball_colors[ball_2_color].r * share_2) + 100.f * (1.5f - leader_change_occured_time), 255), 
 									(uint8_t)fastMin((ball_colors[ball_1_color].g * share_1 + ball_colors[ball_2_color].g * share_2) + 100.f * (1.5f - leader_change_occured_time), 255), 
 									(uint8_t)fastMin((ball_colors[ball_1_color].b * share_1 + ball_colors[ball_2_color].b * share_2) + 100.f * (1.5f - leader_change_occured_time), 255), 
-									border_opacity	
 								};
 							} else {
 								border_color = {
 									(uint8_t)((ball_colors[ball_1_color].r * share_1 + ball_colors[ball_2_color].r * share_2)), 
 									(uint8_t)((ball_colors[ball_1_color].g * share_1 + ball_colors[ball_2_color].g * share_2)), 
 									(uint8_t)((ball_colors[ball_1_color].b * share_1 + ball_colors[ball_2_color].b * share_2)),
-									border_opacity	
 								};
 							}
 							if (HAVE_BORDER_GRAD) {
-								temp_grad = generateRectGrad(border_rect.size.x + 50, border_rect.size.y + 50, 25, 25, {0, 0, 0, 0}, border_color);
+								temp_grad = generateRectGrad(border_rect.size.x + 50, border_rect.size.y + 50, 25, 25, {0, 0, 0, 0}, toRGBA(border_color, BORDER_GRAD_ALPHA));
 								left_outer_grad_text.update(temp_grad->data());
 								delete temp_grad;
 							}
@@ -996,10 +994,9 @@ int main(int argc, char** argv) {
 								(uint8_t)((ball_colors[ball_1_color].r * fastAbs((float)std::cos(total_game_duration/6.f)) + ball_colors[ball_2_color].r * fastAbs((float)std::sin(total_game_duration/6.f)))/2.f), 
 								(uint8_t)((ball_colors[ball_1_color].g * fastAbs((float)std::cos(total_game_duration/6.f)) + ball_colors[ball_2_color].g * fastAbs((float)std::sin(total_game_duration/6.f)))/2.f), 
 								(uint8_t)((ball_colors[ball_1_color].b * fastAbs((float)std::cos(total_game_duration/6.f)) + ball_colors[ball_2_color].b * fastAbs((float)std::sin(total_game_duration/6.f)))/2.f),
-								border_opacity	
 							};
 						}
-						border.setOutlineColor(border_color);
+						border.setOutlineColor(toRGBA(border_color, BORDER_OPACITY));
 					}
 					
 					float this_window = total_game_duration - top_texts[current_top_text].appear_time;
