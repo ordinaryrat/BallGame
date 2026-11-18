@@ -82,7 +82,7 @@ bool TIMED = true;
 
 bool CHANGE_BORDER_COLOR = true;
 bool DYNAMIC_BORDER = true;
-bool HAVE_BORDER_GRAD = true;
+bool HAVE_BORDER_GRAD = false;
 
 const uint16_t BORDER_THICKNESS = 8;
 const uint8_t BORDER_OPACITY = 90;
