@@ -86,7 +86,7 @@ bool HAVE_BORDER_GRAD = true;
 
 const uint16_t BORDER_THICKNESS = 8;
 const uint8_t BORDER_OPACITY = 90;
-uint8_t BORDER_GRAD_ALPHA = 20;
+uint8_t BORDER_GRAD_ALPHA = 90;
 
 enum LeaderChangeEffect {
 	NO_EFFECT,
