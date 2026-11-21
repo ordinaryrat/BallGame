@@ -144,11 +144,13 @@ VectorD Ball::twoDimCollision(Ball* other_ball) {
 BackSend Scene::advanceScene(float d_t) {
 	total_time += d_t;
 
+	std::mt19937 this_generator = *generator;
+	
 	BackSend send_back_info;
 	if (match_type == POWERUP) {
 		uint16_t spawn_chance = 10000 * (powerup_spawn_rate/std::pow(powerups.size() + 1.f, 3));
-		if (((!hide_initial_powerups) || total_time > 3.f) && randint(0, 10000) <= spawn_chance) {
-			uint8_t tier = randint(0, 100);
+		if (((!hide_initial_powerups) || total_time > 3.f) && randint(0, 10000, this_generator) <= spawn_chance) {
+			uint8_t tier = randint(0, 100, this_generator);
 			if (tier <= 5) {
 				tier = 2;
 			} else if (tier <= 25) {
@@ -156,11 +158,11 @@ BackSend Scene::advanceScene(float d_t) {
 			} else {
 				tier = 0;
 			}
-			uint8_t choice = randint(0, powerup_options.size()/3);
+			uint8_t choice = randint(0, powerup_options.size()/3, this_generator);
 			PowerUp* this_powerup = &powerup_options[choice * 3 + tier];
 		
-			float x_pos = (float)(randint(border_rect.position.x + border_thickness, border_rect.position.x + border_rect.size.x - 75));
-			float y_pos = (float)(randint(border_rect.position.y + border_thickness, border_rect.size.y + border_rect.position.y - 75));
+			float x_pos = (float)(randint(border_rect.position.x + border_thickness, border_rect.position.x + border_rect.size.x - 75, this_generator));
+			float y_pos = (float)(randint(border_rect.position.y + border_thickness, border_rect.size.y + border_rect.position.y - 75, this_generator));
 			powerups.push_back({{x_pos, y_pos}, this_powerup});
 		}
 	}
@@ -255,8 +257,8 @@ BackSend Scene::advanceScene(float d_t) {
 						float m_1 = this_ball->mass * std::pow(this_ball->health/this_ball->max_health, 0.25);
 						float m_2 = other_ball->mass * std::pow(other_ball->health/other_ball->max_health, 0.25);
 						
-						float ball_1_factor = ((float)randint(800, 1100))/1000.f;
-						float ball_2_factor = ((float)randint(800, 1100))/1000.f;
+						float ball_1_factor = ((float)randint(800, 1100, this_generator))/1000.f;
+						float ball_2_factor = ((float)randint(800, 1100, this_generator))/1000.f;
 
 						float ball_1_j = ((m_1 * vel_1 + std::pow(m_2 * vel_2, 0.5))/100.f) * ball_1_factor; 
 						float ball_2_j = ((std::pow(m_1 * vel_1, 0.5) + m_2 * vel_2)/100.f) * ball_2_factor; 

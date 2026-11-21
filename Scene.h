@@ -9,6 +9,7 @@
 #include <map>
 #include <vector>
 #include <iostream>
+#include <random>
 
 enum BallColor {
 	RED,
@@ -58,8 +59,10 @@ static std::map<BallColor, std::string> color_strings = {
 	{SOCCER_BALL, "Soccer Ball"},
 };
 	
-static int randint(int low, int high) {
-	return ((std::rand() + 1) % (high - low)) + low;
+static int randint(int low, int high, std::mt19937& generator) {
+	std::uniform_int_distribution<int> dist(low, high);
+	return dist(generator);
+	//return ((std::rand() + 1) % (high - low)) + low;
 }
 	
 
@@ -163,15 +166,15 @@ static void getBallValues(MatchType MATCH_TYPE, BallColor ball_color, float* bal
 	}
 }
 
-static const uint16_t runs = 1000;
+static const uint16_t runs = 5000;
 static MatchType MATCH_TYPE = DRAW;
 
 // BALLCOLORS
-static BallColor ball_2_color = BLUE; // TOP
-static int8_t ball_2_count = 5;
+static BallColor ball_2_color = PURPLE; // TOP
+static int8_t ball_2_count = 3;
 
-static BallColor ball_1_color = GREEN; // BOTTOM
-static uint8_t ball_1_count = 2;
+static BallColor ball_1_color = YELLOW; // BOTTOM
+static uint8_t ball_1_count = 3;
 
 // 2 seconds with 0.012 or 1 second with 0.038
 static bool initial_acceleration = true;
@@ -375,8 +378,10 @@ struct Scene {
 		}
 		return 1.f;
 	}
+	
+	std::mt19937* generator;
 
-	Scene(uint16_t set_width, uint16_t set_height, BallColor set_ball_color_top, BallColor set_ball_color_bottom, sf::FloatRect set_border_rect, uint16_t set_border_thickness, sf::Sound* set_crash_sound, sf::Sound* set_kick_sound, sf::Sound* set_goal_sound, sf::Sound* set_powerup_sound, bool set_have_health, MatchType set_match_type, float set_goal_width, float set_powerup_spawn_rate, std::vector<PowerUp>* set_powerup_options, bool set_initial_acceleration, bool set_hide_initial_powerups, float set_initial_speed_mod, std::vector<uint8_t>* set_drawn_scene_data, std::vector<uint8_t>* set_drawn_owners, bool set_play_sound) {
+	Scene(uint16_t set_width, uint16_t set_height, BallColor set_ball_color_top, BallColor set_ball_color_bottom, sf::FloatRect set_border_rect, uint16_t set_border_thickness, sf::Sound* set_crash_sound, sf::Sound* set_kick_sound, sf::Sound* set_goal_sound, sf::Sound* set_powerup_sound, bool set_have_health, MatchType set_match_type, float set_goal_width, float set_powerup_spawn_rate, std::vector<PowerUp>* set_powerup_options, bool set_initial_acceleration, bool set_hide_initial_powerups, float set_initial_speed_mod, std::vector<uint8_t>* set_drawn_scene_data, std::vector<uint8_t>* set_drawn_owners, bool set_play_sound, std::mt19937* set_generator) {
 		width = set_width;
 		height = set_height;
 		border_thickness = set_border_thickness;
@@ -413,6 +418,8 @@ struct Scene {
 		drawn_owners = set_drawn_owners;
 	
 		play_sound = set_play_sound;
+	
+		generator = set_generator;
 	};
 };
 
