@@ -82,11 +82,11 @@ bool TIMED = true;
 
 bool CHANGE_BORDER_COLOR = true;
 bool DYNAMIC_BORDER = true;
-bool HAVE_BORDER_GRAD = false;
+bool HAVE_BORDER_GRAD = true;
 
 const uint16_t BORDER_THICKNESS = 8;
 const uint8_t BORDER_OPACITY = 90;
-uint8_t BORDER_GRAD_ALPHA = 90;
+uint8_t BORDER_GRAD_ALPHA = 60;
 
 enum LeaderChangeEffect {
 	NO_EFFECT,

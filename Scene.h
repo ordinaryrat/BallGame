@@ -34,7 +34,7 @@ static std::map<BallColor, sf::Color> ball_colors = {
 	{BLUE, sf::Color(0, 0, 255)},
 	{LIME, sf::Color(191, 255, 0)},
 	{TEAL, sf::Color(0, 255, 255)},
-	{PURPLE, sf::Color(255, 0, 255)},
+	{PURPLE, sf::Color(200, 0, 200)},
 	{VIOLET, sf::Color(255, 0, 200)},
 	{ORANGE, sf::Color(255, 125, 0)},
 	{YELLOW, sf::Color(255, 255, 0)},
