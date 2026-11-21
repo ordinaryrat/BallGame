@@ -1,3 +1,7 @@
 *.vim
 *.swp
+*.o
+./rat*
+./Player
+./BallGame
 ./files/*
