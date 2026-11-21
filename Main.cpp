@@ -283,7 +283,7 @@ void resetScene(Scene* scene, std::mt19937& generator, bool full_reset = false) 
 }
 
 //std::mutex cout_mutex;
-std::vector<std::string> string_array(runs);
+std::vector<std::string> string_array(batch_count * batch_size);
 
 void runGame(uint16_t i) {
 	string_array[i] = " TEMP ";
@@ -566,23 +566,23 @@ int main(int argc, char** argv) {
 			HEALTH = true;
 			break;
 	}
-		
+	
+	std::vector<std::thread> threads = {};
+	for (uint16_t batch = 0; batch < batch_count; batch++) { // Batch size is 50.
+		for (uint16_t i = 0; i < batch_size; i++) {
+			threads.push_back(std::thread(runGame, batch * batch_size + i));
+		}
+		for (uint16_t i = 0; i < batch_size; i++) {
+			threads[batch * batch_size + i].join();
+		}
+	}	
 	if (MATCH_TYPE == SOCCER) {
 		std::cout << "SEED\tWINNER\tTOP SCORE\tBOTTOM SCORE\tMAX S-BALL HANG TIME\tTIME OF FIRST COLLISION (S-BALL)\tS-BALL KICKS\tOWN GOALS\tALTERNATIONS\tMAX DIFFERENCE\n" << std::endl;	
 	} else if (MATCH_TYPE == DRAW) {
 		std::cout << "SEED\tWINNER\tFINAL AMOUNT\tWINNER SWITCHES\tFINAL WINNER WINNING FOR\tFIRST COLLISION TIME\tAVERAGE CONTROL LENGTH\tPIXEL PER SECOND\tTOTAL COLLISIONS\tBALLS LEFT BY 4\tBALLS LEFT BY 6\tBALLS LEFT BY 8\tAVERAGE VELOCITY 4-6\tAVERAGE VELOCITY 6-8\tINT{TOTAL CONTROL}\tINT{TOTAL CONTROL^2}\n";	
 	}
-	
-	std::vector<std::thread> threads = {};
-	for (uint16_t i = 0; i < runs; i++) {
-		threads.push_back(std::thread(runGame, i));
-	}
-	for (uint16_t i = 0; i < runs; i++) {
-		threads[i].join();
-	}
-	for (uint16_t i = 0; i < runs; i++) {
+	for (uint16_t i = 0; i < batch_count * batch_size; i++) {
 		std::cout << string_array[i] << std::endl;
 	}
-	
 	return 0;
 }
