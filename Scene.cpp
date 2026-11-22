@@ -227,7 +227,6 @@ BackSend Scene::advanceScene(float d_t) {
 				ball_collision = this_ball->collisionCheck(other_ball);
 					
 				if (ball_collision) {
-					// std::cout << "Collision between: " << this_ball->id << " and " << other_ball->id << std::endl;
 					VectorD this_ball_mov = this_ball->twoDimCollision(other_ball);
 					VectorD other_ball_mov = other_ball->twoDimCollision(this_ball);
 					
@@ -239,8 +238,10 @@ BackSend Scene::advanceScene(float d_t) {
 							if (this_ball->color == ball_color_top) {
 								send_back_info.collision_with_soccer_ball = 2;
 							}
-							if (this_ball->color == ball_color_bottom) {
+							else if (this_ball->color == ball_color_bottom) {
 								send_back_info.collision_with_soccer_ball = 1;
+							} else {
+								send_back_info.collision_with_soccer_ball = 3;
 							}
 						} else {
 							if (play_sound) {

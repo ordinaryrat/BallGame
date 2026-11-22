@@ -513,21 +513,21 @@ void runGame(uint16_t i) {
 				+ "\t" + std::to_string(total_control_int_square));
 				string_array[i] = output_string;
 			}
-			/*else if (MATCH_TYPE == SOCCER) {
+			else if (MATCH_TYPE == SOCCER) {
 				//"SEED\tWINNER\tTOP SCORE\tBOTTOM SCORE\tMAX S-BALL HANG TIME\tTIME OF FIRST COLLISION (S-BALL)\tS-BALL KICKS\tOWN GOALS\tALTERNATIONS\tMAX DIFFERENCE\n" << std::endl;	
-				std::cout
-				<< SEED  
-				<< "\t" << winner_text 
-				<< "\t" << scene->top_score 
-				<< "\t" << scene->bottom_score
-				<< "\t" << max_s_ball_hang 
-				<< "\t" << first_collision_time 
-				<< "\t" << ball_kick_count 
-				<< "\t" << own_goals 
-				<< "\t" << alternations 
-				<< "\t" << max_difference 
-				<< std::endl; 
-			}*/
+				std::string output_string = std::string(
+				std::to_string(SEED)
+				+ "\t" + winner_text 
+				+ "\t" + std::to_string(scene->top_score)
+				+ "\t" + std::to_string(scene->bottom_score)
+				+ "\t" + std::to_string(max_s_ball_hang)
+				+ "\t" + std::to_string(first_collision_time)
+				+ "\t" + std::to_string(ball_kick_count)
+				+ "\t" + std::to_string(own_goals)
+				+ "\t" + std::to_string(alternations)
+				+ "\t" + std::to_string(max_difference)); 
+				string_array[i] = output_string;
+			}
 		}
 	}
 	game_over = false;
@@ -568,7 +568,7 @@ int main(int argc, char** argv) {
 	}
 	
 	std::vector<std::thread> threads = {};
-	for (uint16_t batch = 0; batch < batch_count; batch++) { // Batch size is 50.
+	for (uint16_t batch = 0; batch < batch_count; batch++) { 
 		for (uint16_t i = 0; i < batch_size; i++) {
 			threads.push_back(std::thread(runGame, batch * batch_size + i));
 		}
@@ -577,9 +577,9 @@ int main(int argc, char** argv) {
 		}
 	}	
 	if (MATCH_TYPE == SOCCER) {
-		std::cout << "SEED\tWINNER\tTOP SCORE\tBOTTOM SCORE\tMAX S-BALL HANG TIME\tTIME OF FIRST COLLISION (S-BALL)\tS-BALL KICKS\tOWN GOALS\tALTERNATIONS\tMAX DIFFERENCE\n" << std::endl;	
+		std::cout << "SEED\tWINNER\tTOP SCORE\tBOTTOM SCORE\tMAX S-BALL HANG TIME\tTIME OF FIRST COLLISION (S-BALL)\tS-BALL KICKS\tOWN GOALS\tALTERNATIONS\tMAX DIFFERENCE" << std::endl;	
 	} else if (MATCH_TYPE == DRAW) {
-		std::cout << "SEED\tWINNER\tFINAL AMOUNT\tWINNER SWITCHES\tFINAL WINNER WINNING FOR\tFIRST COLLISION TIME\tAVERAGE CONTROL LENGTH\tPIXEL PER SECOND\tTOTAL COLLISIONS\tBALLS LEFT BY 4\tBALLS LEFT BY 6\tBALLS LEFT BY 8\tAVERAGE VELOCITY 4-6\tAVERAGE VELOCITY 6-8\tINT{TOTAL CONTROL}\tINT{TOTAL CONTROL^2}\n";	
+		std::cout << "SEED\tWINNER\tFINAL AMOUNT\tWINNER SWITCHES\tFINAL WINNER WINNING FOR\tFIRST COLLISION TIME\tAVERAGE CONTROL LENGTH\tPIXEL PER SECOND\tTOTAL COLLISIONS\tBALLS LEFT BY 4\tBALLS LEFT BY 6\tBALLS LEFT BY 8\tAVERAGE VELOCITY 4-6\tAVERAGE VELOCITY 6-8\tINT{TOTAL CONTROL}\tINT{TOTAL CONTROL^2}" << std::endl;	
 	}
 	for (uint16_t i = 0; i < batch_count * batch_size; i++) {
 		std::cout << string_array[i] << std::endl;

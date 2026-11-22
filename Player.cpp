@@ -48,16 +48,18 @@ const uint16_t WIDTH = 108 * 10;
 const uint16_t HEIGHT = 192 * 10;
 
 TopText top_texts[] = {
-				TopText("Pick a color", "", -1.f, sf::Color(255, 255, 255, 255), true),
-				TopText("Who can fill the most?", "", 2.5f, sf::Color(255, 255, 255, 255)),
-				//TopText("", "Most territory wins", -1.f, sf::Color(255, 255, 255, 255)),
-				//TopText("Who do you think will win?", "Comment your answer", 4.f, sf::Color(200, 200, 255, 255)),
-				//TopText("This program was fully", "human made", 8.f, sf::Color(200, 255, 200, 255)),
-				//TopText("Please like/sub if you enjoy", "Videos daily", 13.5f, sf::Color(255, 200, 200, 255)),
-				//TopText("Did your pick win?", "", 14.f, sf::Color(255, 200, 200, 255)),
-				//TopText("Requests are appreciated", "Shorts released daily", 12.5f, sf::Color(255, 200, 200, 255)),
-				//TopText("", "Who will win?", 3.5f, sf::Color(255, 255, 255, 255)),
-				//TopText("", "", 9.f, sf::Color(255, 200, 200, 255)),
+	TopText("Pick a color", "", -1.f, sf::Color(255, 255, 255, 255), true),
+	//TopText("Who can fill the most?", "", 2.5f, sf::Color(255, 255, 255, 255)),
+	TopText("", "", 2.5f, sf::Color(255, 255, 255, 255)),
+	
+	//TopText("", "Most territory wins", -1.f, sf::Color(255, 255, 255, 255)),
+	//TopText("Who do you think will win?", "Comment your answer", 4.f, sf::Color(200, 200, 255, 255)),
+	//TopText("This program was fully", "human made", 8.f, sf::Color(200, 255, 200, 255)),
+	//TopText("Please like/sub if you enjoy", "Videos daily", 13.5f, sf::Color(255, 200, 200, 255)),
+	//TopText("Did your pick win?", "", 14.f, sf::Color(255, 200, 200, 255)),
+	//TopText("Requests are appreciated", "Shorts released daily", 12.5f, sf::Color(255, 200, 200, 255)),
+	//TopText("", "Who will win?", 3.5f, sf::Color(255, 255, 255, 255)),
+	//TopText("", "", 9.f, sf::Color(255, 200, 200, 255)),
 };
 uint8_t current_top_text = 0;
 float text_delay = 0.35;
@@ -355,7 +357,6 @@ sf::Text top_text_color_1(courier, top_texts[current_top_text].text_string_2, 64
 sf::Text top_text_color_2(courier, top_texts[current_top_text].text_string_2, 64);
 
 void resetScene(Scene* scene, std::mt19937& generator, bool full_reset = false) {
-	current_top_text = 0;
 	top_text_1.setString(top_texts[current_top_text].text_string_1);
 	top_text_2.setString(top_texts[current_top_text].text_string_2);
 	top_text_color_1.setString(color_strings[ball_2_color]);
@@ -371,6 +372,8 @@ void resetScene(Scene* scene, std::mt19937& generator, bool full_reset = false) 
 	uint16_t soccer_ball_at = 1;
 	
 	if (full_reset) {
+		current_top_text = 0;
+		
 		scene->bottom_score = 0;
 		scene->top_score = 0;
 		scene->last_winner = 0;
@@ -721,11 +724,13 @@ int main(int argc, char** argv) {
 	draw_share_bar_c1.setFillColor(ball_colors[ball_2_color]);
 	draw_share_bar_c2.setFillColor(ball_colors[ball_1_color]);
 	
-	resetScene(scene, *generator);
+	resetScene(scene, *generator, true);
 	drawn_scene_texture.update(drawn_scene_data->data());
 	
 	uint8_t last_leader = 0;
-	float leader_change_occured_time = 0.f;
+
+	float leader_change_occurred_time = 0.f;
+	float goal_scored_occurred_time = 10.f;
 		
 	while (window.isOpen()) {
 		while (const std::optional event = window.pollEvent()) {
@@ -773,13 +778,22 @@ int main(int argc, char** argv) {
 		} else {
 			if (clock_sound_playing) {
 				if (draw_total_time - total_game_duration < 0.05 || draw_total_time - total_game_duration > 5) {
-				clock_sound.stop();
-				clock_sound_playing = false;
+					clock_sound.stop();
+					clock_sound_playing = false;
 				}
 			}
 		}
 
 		if (MATCH_TYPE == SOCCER) {
+			uint8_t set_alpha = (uint8_t)((float)(150.f + (100.f * std::sin(goal_scored_occurred_time * 10.f))/(std::pow(goal_scored_occurred_time, 3.f) + 3)));
+			std::vector<uint8_t>* temp_grad = generateGradient(border_rect.size.x, 175, {0, 0, 0, 0},  toRGBA(ball_colors[ball_1_color], set_alpha));
+			bottom_area_grad_text.update(temp_grad->data());
+			delete temp_grad;
+			
+			temp_grad = generateGradient(border_rect.size.x, 175, toRGBA(ball_colors[ball_2_color], set_alpha), {0, 0, 0, 0});
+			top_area_grad_text.update(temp_grad->data());
+			delete temp_grad;
+
 			top_area_grad.setPosition({border_rect.position.x, border_rect.position.y});
 			window.draw(top_area_grad);
 			
@@ -951,6 +965,17 @@ int main(int argc, char** argv) {
 				if (game_over == 0) {	
 					received_info = scene->advanceScene(d_t);
 					
+					if (MATCH_TYPE == SOCCER) {
+						if (received_info.collision_with_soccer_ball != 0) {
+							leader_change_occurred_time = 0.f;
+							last_leader = 1;
+						}
+						if (received_info.end_result) {
+							goal_scored_occurred_time = 0.f;
+						}
+						total_soccer_kicks++;
+					}
+					
 					/*std::cout << "total_game_duration: " << total_game_duration << std::endl;
 					for (Ball* ball : scene->balls) {
 						std::cout << color_strings[ball->color] << std::endl;
@@ -972,11 +997,11 @@ int main(int argc, char** argv) {
 							
 							/*float share_1 = (float)scene->total_color_1/(scene->total_color_1 + scene->total_color_2);
 							float share_2 = (float)scene->total_color_2/(scene->total_color_1 + scene->total_color_2);*/
-							if ((leader_change_effect == FLASH_EFFECT || leader_change_effect == BOTH_EFFECT) && last_leader != 0 && leader_change_occured_time < 1.5f) {
+							if ((leader_change_effect == FLASH_EFFECT || leader_change_effect == BOTH_EFFECT) && ((last_leader != 0 && leader_change_occurred_time < 1.5f))) {
 								border_color = {
-									(uint8_t)fastMin((ball_colors[ball_1_color].r * share_1 + ball_colors[ball_2_color].r * share_2) + 100.f * (1.5f - leader_change_occured_time), 255), 
-									(uint8_t)fastMin((ball_colors[ball_1_color].g * share_1 + ball_colors[ball_2_color].g * share_2) + 100.f * (1.5f - leader_change_occured_time), 255), 
-									(uint8_t)fastMin((ball_colors[ball_1_color].b * share_1 + ball_colors[ball_2_color].b * share_2) + 100.f * (1.5f - leader_change_occured_time), 255), 
+									(uint8_t)fastMin((ball_colors[ball_1_color].r * share_1 + ball_colors[ball_2_color].r * share_2) + 100.f * (1.5f - leader_change_occurred_time), 255), 
+									(uint8_t)fastMin((ball_colors[ball_1_color].g * share_1 + ball_colors[ball_2_color].g * share_2) + 100.f * (1.5f - leader_change_occurred_time), 255), 
+									(uint8_t)fastMin((ball_colors[ball_1_color].b * share_1 + ball_colors[ball_2_color].b * share_2) + 100.f * (1.5f - leader_change_occurred_time), 255), 
 								};
 							} else {
 								border_color = {
@@ -991,11 +1016,27 @@ int main(int argc, char** argv) {
 								delete temp_grad;
 							}
 						} else {
-							border_color = {
-								(uint8_t)((ball_colors[ball_1_color].r * fastAbs((float)std::cos(total_game_duration/6.f)) + ball_colors[ball_2_color].r * fastAbs((float)std::sin(total_game_duration/6.f)))/2.f), 
-								(uint8_t)((ball_colors[ball_1_color].g * fastAbs((float)std::cos(total_game_duration/6.f)) + ball_colors[ball_2_color].g * fastAbs((float)std::sin(total_game_duration/6.f)))/2.f), 
-								(uint8_t)((ball_colors[ball_1_color].b * fastAbs((float)std::cos(total_game_duration/6.f)) + ball_colors[ball_2_color].b * fastAbs((float)std::sin(total_game_duration/6.f)))/2.f),
-							};
+							if ((leader_change_effect == FLASH_EFFECT || leader_change_effect == BOTH_EFFECT) && ((goal_scored_occurred_time < 1.f))) {
+								border_color = {
+									(uint8_t)fastMin((ball_colors[ball_1_color].r * fastAbs((float)std::cos(total_game_duration/6.f)) + ball_colors[ball_2_color].r * fastAbs((float)std::sin(total_game_duration/6.f)))/2.f + 150.f * (float)(1.f - goal_scored_occurred_time), 255), 
+									(uint8_t)fastMin((ball_colors[ball_1_color].g * fastAbs((float)std::cos(total_game_duration/6.f)) + ball_colors[ball_2_color].g * fastAbs((float)std::sin(total_game_duration/6.f)))/2.f + 150.f * (float)(1.f - goal_scored_occurred_time), 255), 
+									(uint8_t)fastMin((ball_colors[ball_1_color].b * fastAbs((float)std::cos(total_game_duration/6.f)) + ball_colors[ball_2_color].b * fastAbs((float)std::sin(total_game_duration/6.f)))/2.f + 150.f * (float)(1.f - goal_scored_occurred_time), 255), 
+								};
+							} else { 
+								if ((leader_change_effect == FLASH_EFFECT || leader_change_effect == BOTH_EFFECT) && ((last_leader != 0 && leader_change_occurred_time < 0.75f))) {
+									border_color = {
+										(uint8_t)fastMin((ball_colors[ball_1_color].r * fastAbs((float)std::cos(total_game_duration/6.f)) + ball_colors[ball_2_color].r * fastAbs((float)std::sin(total_game_duration/6.f)))/2.f + 75.f * (float)(0.75f - leader_change_occurred_time), 255), 
+										(uint8_t)fastMin((ball_colors[ball_1_color].g * fastAbs((float)std::cos(total_game_duration/6.f)) + ball_colors[ball_2_color].g * fastAbs((float)std::sin(total_game_duration/6.f)))/2.f + 75.f * (float)(0.75f - leader_change_occurred_time), 255), 
+										(uint8_t)fastMin((ball_colors[ball_1_color].b * fastAbs((float)std::cos(total_game_duration/6.f)) + ball_colors[ball_2_color].b * fastAbs((float)std::sin(total_game_duration/6.f)))/2.f + 75.f * (float)(0.75f - leader_change_occurred_time), 255), 
+									};
+								} else {
+									border_color = {
+										(uint8_t)((ball_colors[ball_1_color].r * fastAbs((float)std::cos(total_game_duration/6.f)) + ball_colors[ball_2_color].r * fastAbs((float)std::sin(total_game_duration/6.f)))/2.f), 
+										(uint8_t)((ball_colors[ball_1_color].g * fastAbs((float)std::cos(total_game_duration/6.f)) + ball_colors[ball_2_color].g * fastAbs((float)std::sin(total_game_duration/6.f)))/2.f), 
+										(uint8_t)((ball_colors[ball_1_color].b * fastAbs((float)std::cos(total_game_duration/6.f)) + ball_colors[ball_2_color].b * fastAbs((float)std::sin(total_game_duration/6.f)))/2.f),
+									};
+								}
+							}
 						}
 						border.setOutlineColor(toRGBA(border_color, BORDER_OPACITY));
 					}
@@ -1039,9 +1080,7 @@ int main(int argc, char** argv) {
 						top_text_2.setOutlineColor(toRGBA(top_texts[current_top_text].text_color, top_text_alpha));
 					}
 				}
-
-				total_soccer_kicks += received_info.collision_with_soccer_ball;
-
+				
 				if (game_over == 0 && received_info.end_result) {
 					if (MATCH_TYPE == SOCCER) {
 						/*f (scene->bottom_score >= 2) {
@@ -1063,7 +1102,7 @@ int main(int argc, char** argv) {
 							current_time_progress = 0.f;
 						}
 					}
-					resetScene(scene, *generator);
+					resetScene(scene, *generator, false);
 					drawn_scene_texture.update(drawn_scene_data->data());
 				}
 				/*		
@@ -1085,6 +1124,8 @@ int main(int argc, char** argv) {
 					total_game_duration += d_t;
 					current_time_progress -= d_t;
 				}
+				
+				goal_scored_occurred_time += d_t;	
 			}
 		}
 	
@@ -1248,6 +1289,8 @@ int main(int argc, char** argv) {
 			*/
 			}
 		}
+				
+		leader_change_occurred_time += d_t;	
 		
 		if (MATCH_TYPE == DRAW) {
 			window.draw(draw_share_bar);
@@ -1259,8 +1302,6 @@ int main(int argc, char** argv) {
 			draw_share_bar_c2.setPosition({border_rect.position.x + intermediary_point, border_rect.position.y + border_rect.size.y + 30});
 			window.draw(draw_share_bar_c2);
 			
-			leader_change_occured_time += d_t;	
-		
 			if (scene->total_color_1 > scene->total_color_2) {
 				draw_share_percent_text.setFillColor(ball_colors[ball_1_color]);
 				draw_share_percent_text.setString("+" + formatNumber(((float)(scene->total_color_1)/(scene->total_color_1 + scene->total_color_2) - 0.5f) * 200.f, 1, false) + "%");
@@ -1268,7 +1309,7 @@ int main(int argc, char** argv) {
 				draw_share_text_pointer.setFillColor(ball_colors[ball_1_color]);
 				if (last_leader != 1) {
 					last_leader = 1;	
-					leader_change_occured_time = 0.f;	
+					leader_change_occurred_time = 0.f;	
 				} 
 			} else if (scene->total_color_1 < scene->total_color_2) {
 				draw_share_percent_text.setFillColor(ball_colors[ball_2_color]);
@@ -1277,7 +1318,7 @@ int main(int argc, char** argv) {
 				draw_share_text_pointer.setFillColor(ball_colors[ball_2_color]);
 				if (last_leader != 2) {
 					last_leader = 2;	
-					leader_change_occured_time = 0.f;	
+					leader_change_occurred_time = 0.f;	
 				} 
 			} else {
 				draw_share_percent_text.setFillColor({200, 200, 200});
@@ -1287,7 +1328,7 @@ int main(int argc, char** argv) {
 			
 				last_leader = 0.f;	
 			}
-			
+		
 			temp_text_rect = draw_share_percent_text.getGlobalBounds();
 			draw_share_percent_text.setPosition({border_rect.position.x + intermediary_point - temp_text_rect.size.x/2.f, border_rect.position.y + border_rect.size.y + 120});
 			draw_share_text_pointer.setPosition({border_rect.position.x + intermediary_point - 15.f, border_rect.position.y + border_rect.size.y + 90});
@@ -1298,19 +1339,19 @@ int main(int argc, char** argv) {
 			window.draw(left_outer_grad);
 		
 			if (leader_change_effect == BOX_EFFECT) {
-				if (leader_change_occured_time < 1.5f) {
+				if (leader_change_occurred_time < 1.5f) {
 					draw_share_text_switch_rect.setPosition(temp_text_rect.position);
 					draw_share_text_switch_rect.setSize(temp_text_rect.size);
-					draw_share_text_switch_rect.setFillColor(sf::Color(255, 255, 255, (uint8_t)((float)(100.f * (1.5f - leader_change_occured_time)))));
+					draw_share_text_switch_rect.setFillColor(sf::Color(255, 255, 255, (uint8_t)((float)(100.f * (1.5f - leader_change_occurred_time)))));
 					window.draw(draw_share_text_switch_rect);
 				}
 			}
 			if (leader_change_effect == BOTH_EFFECT) {
-				if (leader_change_occured_time < 1.5f) {
+				if (leader_change_occurred_time < 1.5f) {
 					draw_share_text_switch_rect.setPosition({temp_text_rect.position.x, temp_text_rect.position.y + temp_text_rect.size.y + 6});
 					draw_share_text_switch_rect.setSize({temp_text_rect.size.x, 1});
-					draw_share_text_switch_rect.setFillColor(sf::Color(255, 255, 255, (uint8_t)((float)(100.f * (1.5f - leader_change_occured_time)))));
-					draw_share_text_switch_rect.setOutlineColor(sf::Color(255, 255, 255, (uint8_t)((float)(100.f * (1.5f - leader_change_occured_time)))));
+					draw_share_text_switch_rect.setFillColor(sf::Color(255, 255, 255, (uint8_t)((float)(100.f * (1.5f - leader_change_occurred_time)))));
+					draw_share_text_switch_rect.setOutlineColor(sf::Color(255, 255, 255, (uint8_t)((float)(100.f * (1.5f - leader_change_occurred_time)))));
 					window.draw(draw_share_text_switch_rect);
 				}
 			}
