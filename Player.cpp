@@ -1123,9 +1123,8 @@ int main(int argc, char** argv) {
 				if (game_over == 0) {
 					total_game_duration += d_t;
 					current_time_progress -= d_t;
+					goal_scored_occurred_time += d_t;	
 				}
-				
-				goal_scored_occurred_time += d_t;	
 			}
 		}
 	
