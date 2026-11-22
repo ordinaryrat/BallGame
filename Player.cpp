@@ -82,7 +82,7 @@ bool TIMED = true;
 
 bool CHANGE_BORDER_COLOR = true;
 bool DYNAMIC_BORDER = true;
-bool HAVE_BORDER_GRAD = true;
+bool HAVE_BORDER_GRAD = false;
 
 const uint16_t BORDER_THICKNESS = 8;
 const uint8_t BORDER_OPACITY = 90;
@@ -92,9 +92,10 @@ enum LeaderChangeEffect {
 	NO_EFFECT,
 	BOX_EFFECT,
 	FLASH_EFFECT,
+	BOTH_EFFECT,
 };
 
-const LeaderChangeEffect leader_change_effect = FLASH_EFFECT;
+const LeaderChangeEffect leader_change_effect = BOTH_EFFECT;
 
 bool show_gourds = false; // In future make enum which top right decor and bottom right decor set to.
 bool show_web = false;
@@ -971,7 +972,7 @@ int main(int argc, char** argv) {
 							
 							/*float share_1 = (float)scene->total_color_1/(scene->total_color_1 + scene->total_color_2);
 							float share_2 = (float)scene->total_color_2/(scene->total_color_1 + scene->total_color_2);*/
-							if (leader_change_effect == FLASH_EFFECT && last_leader != 0 && leader_change_occured_time < 1.5f) {
+							if ((leader_change_effect == FLASH_EFFECT || leader_change_effect == BOTH_EFFECT) && last_leader != 0 && leader_change_occured_time < 1.5f) {
 								border_color = {
 									(uint8_t)fastMin((ball_colors[ball_1_color].r * share_1 + ball_colors[ball_2_color].r * share_2) + 100.f * (1.5f - leader_change_occured_time), 255), 
 									(uint8_t)fastMin((ball_colors[ball_1_color].g * share_1 + ball_colors[ball_2_color].g * share_2) + 100.f * (1.5f - leader_change_occured_time), 255), 
@@ -1301,6 +1302,15 @@ int main(int argc, char** argv) {
 					draw_share_text_switch_rect.setPosition(temp_text_rect.position);
 					draw_share_text_switch_rect.setSize(temp_text_rect.size);
 					draw_share_text_switch_rect.setFillColor(sf::Color(255, 255, 255, (uint8_t)((float)(100.f * (1.5f - leader_change_occured_time)))));
+					window.draw(draw_share_text_switch_rect);
+				}
+			}
+			if (leader_change_effect == BOTH_EFFECT) {
+				if (leader_change_occured_time < 1.5f) {
+					draw_share_text_switch_rect.setPosition({temp_text_rect.position.x, temp_text_rect.position.y + temp_text_rect.size.y + 6});
+					draw_share_text_switch_rect.setSize({temp_text_rect.size.x, 1});
+					draw_share_text_switch_rect.setFillColor(sf::Color(255, 255, 255, (uint8_t)((float)(100.f * (1.5f - leader_change_occured_time)))));
+					draw_share_text_switch_rect.setOutlineColor(sf::Color(255, 255, 255, (uint8_t)((float)(100.f * (1.5f - leader_change_occured_time)))));
 					window.draw(draw_share_text_switch_rect);
 				}
 			}
