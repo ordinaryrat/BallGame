@@ -1274,6 +1274,7 @@ int main(int argc, char** argv) {
 				window.draw(top_text_3);
 				*/
 				
+				/*
 				top_text_color_1.setPosition({border_rect.position.x + border_rect.size.x/2.f - (temp_size_3/2.f + word_spacing + temp_size_1), 255.f});
 				window.draw(top_text_color_1);
 				
@@ -1281,6 +1282,18 @@ int main(int argc, char** argv) {
 				window.draw(top_text_color_2);
 				
 				top_text_3.setPosition({border_rect.position.x + border_rect.size.x/2.f - temp_size_3/2.f, 255.f});
+				window.draw(top_text_3);
+				*/
+
+				float total_size = temp_size_1 + temp_size_2 + temp_size_3 + (word_spacing * 2.f);
+
+				top_text_color_1.setPosition({border_rect.position.x + border_rect.size.x/2.f - total_size/2.f, 255.f});
+				window.draw(top_text_color_1);
+				
+				top_text_color_2.setPosition({border_rect.position.x + border_rect.size.x/2.f - total_size/2.f + (temp_size_1 + word_spacing * 2.f + temp_size_3), 255.f});
+				window.draw(top_text_color_2);
+				
+				top_text_3.setPosition({border_rect.position.x + border_rect.size.x/2.f - total_size/2.f + (temp_size_1 + word_spacing), 255.f});
 				window.draw(top_text_3);
 			/*	
 				temp_text_rect = top_text_2.getGlobalBounds();
