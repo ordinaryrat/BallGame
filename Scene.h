@@ -171,10 +171,10 @@ static const uint16_t batch_size = 10;
 static MatchType MATCH_TYPE = DRAW;
 
 // BALLCOLORS
-static BallColor ball_2_color = TEAL; // TOP
-static int8_t ball_2_count = 3;
+static BallColor ball_2_color = ORANGE; // TOP
+static int8_t ball_2_count = 1;
 
-static BallColor ball_1_color = RED; // BOTTOM
+static BallColor ball_1_color = TEAL; // BOTTOM
 static uint8_t ball_1_count = 4;
 
 // 2 seconds with 0.012 or 1 second with 0.038
