@@ -739,10 +739,9 @@ int main(int argc, char** argv) {
 	game_winner_text.setStyle(sf::Text::Bold);
 	
 	sf::Text ball_table_text(courier, "0", 60);
-	ball_table_text.setStyle(sf::Text::Bold);
+	ball_table_text.setStyle(sf::Text::Bold | sf::Text::Underlined);
 	
 	sf::Text vert_ball_table_text(courier, "0", 60);
-	vert_ball_table_text.setStyle(sf::Text::Bold);
 	
 	sf::Text results_ball_table_text(courier, "0", 60);
 	results_ball_table_text.setStyle(sf::Text::Bold | sf::Text::Underlined);
