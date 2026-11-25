@@ -177,18 +177,18 @@ static std::map<std::tuple<BallColor, BallColor>, uint8_t> table_results = {
 };
 
 // BALLCOLORS
-static BallColor ball_2_color = LIME; // TOP
+static BallColor ball_2_color = BLUE; // TOP
 static int8_t ball_2_count = 3;
 
-static BallColor ball_1_color = RED; // BOTTOM
+static BallColor ball_1_color = YELLOW; // BOTTOM
 static uint8_t ball_1_count = 3;
 
 // 2 seconds with 0.012 or 1 second with 0.038
 static bool initial_acceleration = true;
-static float initial_acceleration_duration = 1.f;
-static float initial_acceleration_strength = 0.03f;
-//static float initial_acceleration_duration = 2.f;
-//static float initial_acceleration_strength = 0.012f;
+//static float initial_acceleration_duration = 1.f;
+//static float initial_acceleration_strength = 0.03f;
+static float initial_acceleration_duration = 2.f;
+static float initial_acceleration_strength = 0.012f;
 //static float initial_acceleration_duration = 0.f;
 //static float initial_acceleration_strength = 0.0f;
 

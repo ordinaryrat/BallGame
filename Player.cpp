@@ -139,7 +139,7 @@ bool first_delay = true;
 const float second_delay_time = 1.0f;
 bool second_delay = true;
 
-const float end_delay_time = 0.3f;
+const float end_delay_time = 0.0f;
 bool end_delay = true;
 bool repeat = false;
 
