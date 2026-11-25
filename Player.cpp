@@ -663,17 +663,8 @@ int main(int argc, char** argv) {
 	
 	sf::Text draw_share_percent_text(courier, "0", 40);
 	draw_share_percent_text.setStyle(sf::Text::Bold);
-	
-	sf::RectangleShape table_box({80, 80});
-	table_box.setFillColor({0, 0, 0, 0});
-	table_box.setOutlineColor({255, 255, 255, 255});
-	table_box.setOutlineThickness(1.f);
 
-	sf::Text table_box_element(courier, "0", 26);
-	table_box_element.setStyle(sf::Text::Bold);
-	
-	sf::Text table_end_result(courier, "5 wins to advance", 46);
-	table_end_result.setStyle(sf::Text::Bold);
+	float table_box_size = 70.f;
 	
 	sf::CircleShape draw_share_text_pointer(15.f, 3); // Triangle.
 	draw_share_text_pointer.setFillColor(sf::Color(255, 255, 255, 255));
@@ -738,16 +729,27 @@ int main(int argc, char** argv) {
 	sf::Text game_winner_text(courier, "0", 80);
 	game_winner_text.setStyle(sf::Text::Bold);
 	
-	sf::Text ball_table_text(courier, "0", 60);
+	sf::Text ball_table_text(courier, "0", 35);
 	ball_table_text.setStyle(sf::Text::Bold | sf::Text::Underlined);
 	
-	sf::Text vert_ball_table_text(courier, "0", 60);
+	sf::Text vert_ball_table_text(courier, "0", 35);
 	
-	sf::Text results_ball_table_text(courier, "0", 60);
+	sf::Text results_ball_table_text(courier, "0", 35);
 	results_ball_table_text.setStyle(sf::Text::Bold | sf::Text::Underlined);
 	
 	sf::Text total_draw_time_remaining(courier, "0", 60);
 	total_draw_time_remaining.setStyle(sf::Text::Bold);
+	
+	sf::RectangleShape table_box({table_box_size, table_box_size});
+	table_box.setFillColor({0, 0, 0, 0});
+	table_box.setOutlineColor({255, 255, 255, 255});
+	table_box.setOutlineThickness(1.f);
+
+	sf::Text table_box_element(courier, "0", 22);
+	table_box_element.setStyle(sf::Text::Bold);
+	
+	sf::Text table_end_result(courier, "5 wins to advance", 46);
+	table_end_result.setStyle(sf::Text::Bold);
 
 	music.setLooping(true);
 	
@@ -1445,11 +1447,11 @@ int main(int argc, char** argv) {
 					if (repeat) {
 						end_delay = false;
 					} else {
-						float initial_table_x = 240.f;
-						float initial_table_y = 300.f;
+						float initial_table_x = (WIDTH/2.f - ((table_box_size + 1) * table_colors.size())/2.f) - 17.f;
+						float initial_table_y = 600.f;
 						for (uint8_t x = 0; x < table_colors.size() + 1; x++) {
 							for (uint8_t y = 0; y < table_colors.size(); y++) {
-								table_box.setPosition({(initial_table_x + 25.f) + x * 81.f, initial_table_y + y * 81.f});
+								table_box.setPosition({(initial_table_x + 17.f) + x * (table_box_size + 1.f), initial_table_y + y * (table_box_size + 1.f)});
 								window.draw(table_box);
 								
 								uint16_t this_val = x + y * (table_colors.size() + 1);
@@ -1482,7 +1484,7 @@ int main(int argc, char** argv) {
 
 								sf::FloatRect temp_text_rect = table_box_element.getGlobalBounds();
 								
-								table_box_element.setPosition({(initial_table_x + 24.f) + (x) * 81.f + 40.f - temp_text_rect.size.x/2.f, (initial_table_y - 11.f) + (y) * 81.f + 40.f - temp_text_rect.size.y/2.f });
+								table_box_element.setPosition({(initial_table_x + 16.f) + (x) * (table_box_size + 1.f) + table_box_size/2.f - temp_text_rect.size.x/2.f, (initial_table_y - 7.f) + (y) * (table_box_size + 1.f) + table_box_size/2.f - temp_text_rect.size.y/2.f});
 								
 								window.draw(table_box_element);
 							}
@@ -1494,18 +1496,18 @@ int main(int argc, char** argv) {
 							ball_table_text.setString(color_strings[this_color]);
 							sf::FloatRect temp_text_rect = ball_table_text.getGlobalBounds();
 							
-							ball_table_text.setPosition({initial_table_x - temp_text_rect.size.x, initial_table_y - 22.f + 81.f * i + 80.f/2.f - temp_text_rect.size.y/2.f});
+							ball_table_text.setPosition({initial_table_x - temp_text_rect.size.x, initial_table_y - 16.f + (table_box_size + 1.f) * i + table_box_size/2.f - temp_text_rect.size.y/2.f});
 							ball_table_text.setFillColor(ball_colors[this_color]);
 							window.draw(ball_table_text);
 						}
 						for (uint8_t i = 0; i < table_colors.size() + 1; i++) {
 							if (i == table_colors.size()) {
-								results_ball_table_text.setString("Total");
+								results_ball_table_text.setString("Total:");
 								results_ball_table_text.setFillColor({255, 255, 255, 255});
 								
 								results_ball_table_text.setRotation(sf::degrees(90.f));	
 								sf::FloatRect temp_text_rect = results_ball_table_text.getGlobalBounds();
-								results_ball_table_text.setPosition({initial_table_x + 86.f + 81.f * i + 80.f/2.f - temp_text_rect.size.x/2.f, (initial_table_y - 32.f) - temp_text_rect.size.y});
+								results_ball_table_text.setPosition({initial_table_x + 57.f + (table_box_size + 1.f) * i + table_box_size/2.f - temp_text_rect.size.x/2.f, (initial_table_y - 24.f) - temp_text_rect.size.y});
 								
 								window.draw(results_ball_table_text);
 							} else {
@@ -1515,7 +1517,7 @@ int main(int argc, char** argv) {
 								
 								vert_ball_table_text.setRotation(sf::degrees(90.f));	
 								sf::FloatRect temp_text_rect = vert_ball_table_text.getGlobalBounds();
-								vert_ball_table_text.setPosition({initial_table_x + 86.f + 81.f * i + 80.f/2.f - temp_text_rect.size.x/2.f, (initial_table_y - 32.f) - temp_text_rect.size.y});
+								vert_ball_table_text.setPosition({initial_table_x + 57.f + (table_box_size + 1.f) * i + table_box_size/2.f - temp_text_rect.size.x/2.f, (initial_table_y - 24.f) - temp_text_rect.size.y});
 								
 								window.draw(vert_ball_table_text);
 							}
@@ -1523,7 +1525,7 @@ int main(int argc, char** argv) {
 						
 						sf::FloatRect temp_text_rect = table_end_result.getGlobalBounds();
 						
-						table_end_result.setPosition({WIDTH/2.f - temp_text_rect.size.x/2.f, initial_table_y + table_colors.size() * 81.f + 90.f});	
+						table_end_result.setPosition({WIDTH/2.f - temp_text_rect.size.x/2.f, initial_table_y + table_colors.size() * (table_box_size + 1.f) + 25.f});	
 						window.draw(table_end_result);
 					}
 				}
