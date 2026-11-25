@@ -6,6 +6,8 @@
 #include <fstream>
 #include <map>
 
+#include <algorithm>
+
 #include <ctime>
 
 #include <unistd.h>
@@ -31,13 +33,15 @@ struct TopText {
 	sf::Color text_color;
 	bool has_both;
 	bool show_colors;
+	bool have_underline;
 
-	TopText(std::string set_text_string_1, std::string set_text_string_2, float set_appear_time, sf::Color set_text_color, bool set_show_colors = false) {
+	TopText(std::string set_text_string_1, std::string set_text_string_2, float set_appear_time, sf::Color set_text_color, bool set_have_underline = false, bool set_show_colors = false) {
 		text_string_1 = set_text_string_1;
 		text_string_2 = set_text_string_2;
 		appear_time = set_appear_time;
 		text_color = set_text_color;
 		has_both = (set_text_string_1 != "" && set_text_string_2 != "") || set_show_colors;
+		have_underline = set_have_underline;
 		show_colors = set_show_colors;
 	}
 };
@@ -48,9 +52,9 @@ const uint16_t WIDTH = 108 * 10;
 const uint16_t HEIGHT = 192 * 10;
 
 TopText top_texts[] = {
-	TopText("Pick a color", "", -1.f, sf::Color(255, 255, 255, 255), true),
-	//TopText("Who can fill the most?", "", 2.5f, sf::Color(255, 255, 255, 255)),
-	TopText("", "", 2.5f, sf::Color(255, 255, 255, 255)),
+	TopText("Round 1", "", -1.f, sf::Color(255, 255, 255, 255), true, true),
+	TopText("Who can fill the most?", "", 2.5f, sf::Color(255, 255, 255, 255)),
+	//TopText("", "", 2.5f, sf::Color(255, 255, 255, 255)),
 	
 	//TopText("", "Most territory wins", -1.f, sf::Color(255, 255, 255, 255)),
 	//TopText("Who do you think will win?", "Comment your answer", 4.f, sf::Color(200, 200, 255, 255)),
@@ -135,7 +139,7 @@ bool first_delay = true;
 const float second_delay_time = 1.0f;
 bool second_delay = true;
 
-const float end_delay_time = 1.5f;
+const float end_delay_time = 0.3f;
 bool end_delay = true;
 bool repeat = false;
 
@@ -352,7 +356,7 @@ uint8_t game_over = 0;
 
 sf::Text top_text_1(courier, top_texts[current_top_text].text_string_1, 54);
 sf::Text top_text_2(courier, top_texts[current_top_text].text_string_2, 54);
-sf::Text top_text_3(courier, "or", 64);
+sf::Text top_text_3(courier, "vs", 64);
 sf::Text top_text_color_1(courier, top_texts[current_top_text].text_string_2, 64);
 sf::Text top_text_color_2(courier, top_texts[current_top_text].text_string_2, 64);
 
@@ -534,10 +538,57 @@ sf::Color toRGBA(sf::Color prev_color, uint8_t a_val) {
 	return sf::Color(prev_color.r, prev_color.g, prev_color.b, a_val);
 }
 
+std::vector<uint8_t> converted_table_results;
+std::vector<uint8_t> converted_matches_played;
+uint16_t last_result_updated_1 = 0;
+uint16_t last_result_updated_2 = 0;
+
+void convertTableResult() {
+	for (auto match : table_results) {
+		std::tuple<BallColor, BallColor> match_sides = match.first;
+		BallColor match_color_1 = std::get<0>(match_sides);
+		BallColor match_color_2 = std::get<1>(match_sides);
+
+		uint16_t row = std::find(table_colors.begin(), table_colors.end(), match_color_1) - table_colors.begin();
+		uint16_t column = std::find(table_colors.begin(), table_colors.end(), match_color_2) - table_colors.begin();
+		
+		if (converted_table_results[(table_colors.size()) + (row * (table_colors.size() + 1))] == 255) {
+			converted_table_results[(table_colors.size()) + (row * (table_colors.size() + 1))] = 0;
+			converted_matches_played[row] = 0;
+		}
+		if (converted_table_results[(table_colors.size()) + (column * (table_colors.size() + 1))] == 255) {
+			converted_table_results[(table_colors.size()) + (column * (table_colors.size() + 1))] = 0;
+			converted_matches_played[column] = 0;
+		}
+		if (converted_table_results[column + row * (table_colors.size() + 1)] == 255) {
+			converted_table_results[column + row * (table_colors.size() + 1)] = 0;
+		}
+		if (converted_table_results[row + column * (table_colors.size() + 1)] == 255) {
+			converted_table_results[row + column * (table_colors.size() + 1)] = 0;
+		}
+
+		if (match.second == 1) {
+			converted_table_results[(table_colors.size()) + (row * (table_colors.size() + 1))]++;
+			converted_table_results[column + row * (table_colors.size() + 1)]++;
+		} else {
+			converted_table_results[(table_colors.size()) + (column * (table_colors.size() + 1))]++;
+			converted_table_results[row + column * (table_colors.size() + 1)]++;
+		}
+		converted_matches_played[column]++;
+		converted_matches_played[row]++;
+
+		last_result_updated_1 = row + column * (table_colors.size() + 1);
+		last_result_updated_2 = column + row * (table_colors.size() + 1);
+	}
+}
+
 int main(int argc, char** argv) {
 	getBallValues(MATCH_TYPE, ball_1_color, &ball_1_radius, &ball_1_speed_factor, &ball_1_mass, &ball_1_health);
 	getBallValues(MATCH_TYPE, ball_2_color, &ball_2_radius, &ball_2_speed_factor, &ball_2_mass, &ball_2_health);
 	
+	converted_matches_played.resize(table_colors.size(), 255);
+	converted_table_results.resize(table_colors.size() * (table_colors.size() + 1), 255);
+
 	if (argc > 1) {
 		SEED = std::stoi(argv[1]);
 	}
@@ -613,6 +664,17 @@ int main(int argc, char** argv) {
 	sf::Text draw_share_percent_text(courier, "0", 40);
 	draw_share_percent_text.setStyle(sf::Text::Bold);
 	
+	sf::RectangleShape table_box({80, 80});
+	table_box.setFillColor({0, 0, 0, 0});
+	table_box.setOutlineColor({255, 255, 255, 255});
+	table_box.setOutlineThickness(1.f);
+
+	sf::Text table_box_element(courier, "0", 26);
+	table_box_element.setStyle(sf::Text::Bold);
+	
+	sf::Text table_end_result(courier, "5 wins to advance", 46);
+	table_end_result.setStyle(sf::Text::Bold);
+	
 	sf::CircleShape draw_share_text_pointer(15.f, 3); // Triangle.
 	draw_share_text_pointer.setFillColor(sf::Color(255, 255, 255, 255));
 	
@@ -676,6 +738,15 @@ int main(int argc, char** argv) {
 	sf::Text game_winner_text(courier, "0", 80);
 	game_winner_text.setStyle(sf::Text::Bold);
 	
+	sf::Text ball_table_text(courier, "0", 60);
+	ball_table_text.setStyle(sf::Text::Bold);
+	
+	sf::Text vert_ball_table_text(courier, "0", 60);
+	vert_ball_table_text.setStyle(sf::Text::Bold);
+	
+	sf::Text results_ball_table_text(courier, "0", 60);
+	results_ball_table_text.setStyle(sf::Text::Bold | sf::Text::Underlined);
+	
 	sf::Text total_draw_time_remaining(courier, "0", 60);
 	total_draw_time_remaining.setStyle(sf::Text::Bold);
 
@@ -731,7 +802,9 @@ int main(int argc, char** argv) {
 
 	float leader_change_occurred_time = 0.f;
 	float goal_scored_occurred_time = 10.f;
-		
+	
+	convertTableResult();
+
 	while (window.isOpen()) {
 		while (const std::optional event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>()) {
@@ -767,11 +840,6 @@ int main(int argc, char** argv) {
 			ball.setFillColor({(uint8_t)(105.5 + 50 * (this_ball->health)), 0, 0});	
 		*/
       	
-		window.draw(border);
-		
-		if (MATCH_TYPE == DRAW) {
-			window.draw(drawn_scene);
-		}
 		if (!clock_sound_playing && draw_total_time - total_game_duration < 5 && draw_total_time - total_game_duration > 0.05) {
 			clock_sound.play();
 			clock_sound_playing = true;
@@ -818,72 +886,240 @@ int main(int argc, char** argv) {
 			goal.setPosition({border_rect.position.x + border_rect.size.x/2.f - GOAL_WIDTH, border_rect.position.y + border_rect.size.y - BORDER_THICKNESS});
 			window.draw(goal);
 		}
-
-	   	for (Ball* this_ball : scene->balls) {
-			if (!this_ball->display)
-				continue;
-			if (this_ball->color == SOCCER_BALL) {
-				soccer_ball.setPosition({(float)this_ball->x, (float)(HEIGHT - this_ball->y)});
-				window.draw(soccer_ball);
+		
+		sf::FloatRect temp_text_rect = top_text_1.getGlobalBounds();
+		float top_text_width = temp_text_rect.size.x;
+		
+		// TOP TEXT
+		if (game_over == 0) {
+			if (!top_texts[current_top_text].has_both) {
+				top_text_1.setPosition({WIDTH/2.f - top_text_width/2.f, 225.f});
+				window.draw(top_text_1);
 			} else {
-				ball.setPosition({(float)this_ball->x, (float)(HEIGHT - this_ball->y)});
-				ball.setRadius(this_ball->radius);
-				ball.setFillColor(ball_colors[this_ball->color]);
-				window.draw(ball);
+				top_text_1.setPosition({WIDTH/2.f - top_text_width/2.f, 190.f});
+				temp_text_rect = top_text_2.getGlobalBounds();
+				top_text_width = temp_text_rect.size.x;
+				top_text_2.setPosition({WIDTH/2.f - top_text_width/2.f, 265.f});
+				window.draw(top_text_1);
+				window.draw(top_text_2);
 			}
+			if (top_texts[current_top_text].show_colors) {
+				top_text_color_1.setFillColor(toRGBA(ball_colors[ball_2_color], top_text_alpha));
+				top_text_color_1.setOutlineColor(toRGBA(ball_colors[ball_2_color], top_text_alpha));
+				temp_text_rect = top_text_color_1.getGlobalBounds();
+				float temp_size_1 = temp_text_rect.size.x;
+				
+				top_text_color_2.setFillColor(toRGBA(ball_colors[ball_1_color], top_text_alpha));
+				top_text_color_2.setOutlineColor(toRGBA(ball_colors[ball_1_color], top_text_alpha));
+				
+				top_text_3.setFillColor(toRGBA({255, 255, 255}, top_text_alpha));
+				top_text_3.setOutlineColor(toRGBA({255, 255, 255}, top_text_alpha));
+				
+				temp_text_rect = top_text_color_2.getGlobalBounds();
+				float temp_size_2 = temp_text_rect.size.x;
+				float temp_size_3 = top_text_3.getGlobalBounds().size.x;
+				
+				float word_spacing = 50.f;
 
-			if (HEALTH) {
-				float health_bar_width = this_ball->radius*(1.5f);
-				float health_bar_height = this_ball->radius*(0.3f);
-				health_bar.setPosition({(float)this_ball->x + this_ball->radius - (health_bar_width*0.5f), (float)(HEIGHT - this_ball->y) + this_ball->radius - health_bar_height/2.f});	
-				health_bar.setSize({health_bar_width, health_bar_height});
-				window.draw(health_bar);
+				/*
+				top_text_color_1.setPosition({border_rect.position.x + border_rect.size.x/2.f - (temp_size_3/2.f + word_spacing + temp_size_1), 255.f});
+				window.draw(top_text_color_1);
 				
-				health_bar_width *= ((float)this_ball->health/(float)this_ball->max_health);
-				filled_in_health_bar.setPosition({(float)this_ball->x + this_ball->radius - (health_bar_width*0.5f), (float)(HEIGHT - this_ball->y) + this_ball->radius - health_bar_height/2.f});	
-				filled_in_health_bar.setSize({health_bar_width, health_bar_height});
-				filled_in_health_bar.setFillColor(ball_colors[this_ball->color]);
-				window.draw(filled_in_health_bar);
+				top_text_color_2.setPosition({border_rect.position.x + border_rect.size.x/2.f + temp_size_3/2.f + word_spacing, 255.f});
+				window.draw(top_text_color_2);
 				
-				health_bar_amount.setCharacterSize(health_bar_height - 4);
-				health_bar_amount.setString(formatNumber(this_ball->health, 1));
-				sf::FloatRect temp_text_rect = health_bar_amount.getGlobalBounds();
-				health_bar_amount.setPosition({(float)this_ball->x + this_ball->radius - (temp_text_rect.size.x*0.5f), (float)(HEIGHT - this_ball->y) + this_ball->radius - temp_text_rect.size.y});	
+				top_text_3.setPosition({border_rect.position.x + border_rect.size.x/2.f - temp_size_3/2.f, 255.f});
+				window.draw(top_text_3);
+				*/
 				
-				//window.draw(health_bar_amount);
+				/*
+				top_text_color_1.setPosition({border_rect.position.x + border_rect.size.x/2.f - (temp_size_3/2.f + word_spacing + temp_size_1), 255.f});
+				window.draw(top_text_color_1);
+				
+				top_text_color_2.setPosition({border_rect.position.x + border_rect.size.x/2.f + temp_size_3/2.f + word_spacing, 255.f});
+				window.draw(top_text_color_2);
+				
+				top_text_3.setPosition({border_rect.position.x + border_rect.size.x/2.f - temp_size_3/2.f, 255.f});
+				window.draw(top_text_3);
+				*/
+
+				float total_size = temp_size_1 + temp_size_2 + temp_size_3 + (word_spacing * 2.f);
+
+				top_text_color_1.setPosition({border_rect.position.x + border_rect.size.x/2.f - total_size/2.f, 255.f});
+				window.draw(top_text_color_1);
+				
+				top_text_color_2.setPosition({border_rect.position.x + border_rect.size.x/2.f - total_size/2.f + (temp_size_1 + word_spacing * 2.f + temp_size_3), 255.f});
+				window.draw(top_text_color_2);
+				
+				top_text_3.setPosition({border_rect.position.x + border_rect.size.x/2.f - total_size/2.f + (temp_size_1 + word_spacing), 255.f});
+				window.draw(top_text_3);
+			/*	
+				temp_text_rect = top_text_2.getGlobalBounds();
+				top_text_width = temp_text_rect.size.x;
+			*/
 			}
-			if (MATCH_TYPE == POWERUP) {
-				PowerUp* prev_powerup = std::get<1>(this_ball->current_powerup); 
+		}
 				
-				if (prev_powerup != nullptr) {
-					float health_bar_width = this_ball->radius*(0.9f);
+		// GAME DRAWING	
+		if (game_over == 0 || !end_of_game_screen || end_delay_time >= current_time_progress) {
+			window.draw(border);
+			if (MATCH_TYPE == DRAW) {
+				window.draw(drawn_scene);
+			}
+			for (Ball* this_ball : scene->balls) {
+				if (!this_ball->display)
+					continue;
+				if (this_ball->color == SOCCER_BALL) {
+					soccer_ball.setPosition({(float)this_ball->x, (float)(HEIGHT - this_ball->y)});
+					window.draw(soccer_ball);
+				} else {
+					ball.setPosition({(float)this_ball->x, (float)(HEIGHT - this_ball->y)});
+					ball.setRadius(this_ball->radius);
+					ball.setFillColor(ball_colors[this_ball->color]);
+					window.draw(ball);
+				}
+
+				if (HEALTH) {
+					float health_bar_width = this_ball->radius*(1.5f);
 					float health_bar_height = this_ball->radius*(0.3f);
-					health_bar.setPosition({(float)this_ball->x + this_ball->radius - (health_bar_width*0.5f), (float)(HEIGHT - this_ball->y) + this_ball->radius - (this_ball->radius*0.6f + health_bar_height/2.f)});	
+					health_bar.setPosition({(float)this_ball->x + this_ball->radius - (health_bar_width*0.5f), (float)(HEIGHT - this_ball->y) + this_ball->radius - health_bar_height/2.f});	
 					health_bar.setSize({health_bar_width, health_bar_height});
 					window.draw(health_bar);
-				/*	
-					powerup_sprites[prev_powerup->target]->setPosition({(float)this_ball->x + this_ball->radius - (health_bar_width*0.5f) - 16.f, (float)(HEIGHT - this_ball->y) + this_ball->radius - (this_ball->radius*0.6f + health_bar_height)});
-					window.draw(*(powerup_sprites[prev_powerup->target]));
-				*/	
-					health_bar_width *= ((float)std::get<0>(this_ball->current_powerup)/(float)prev_powerup->duration);
-					filled_in_health_bar.setPosition({(float)this_ball->x + this_ball->radius - (health_bar_width*0.5f), (float)(HEIGHT - this_ball->y) + this_ball->radius - (this_ball->radius*0.6f + health_bar_height/2.f)});	
+					
+					health_bar_width *= ((float)this_ball->health/(float)this_ball->max_health);
+					filled_in_health_bar.setPosition({(float)this_ball->x + this_ball->radius - (health_bar_width*0.5f), (float)(HEIGHT - this_ball->y) + this_ball->radius - health_bar_height/2.f});	
 					filled_in_health_bar.setSize({health_bar_width, health_bar_height});
-					filled_in_health_bar.setFillColor({(uint8_t)(255 - ball_colors[this_ball->color].r), (uint8_t)(255 - ball_colors[this_ball->color].g), (uint8_t)(255 - ball_colors[this_ball->color].b)});
+					filled_in_health_bar.setFillColor(ball_colors[this_ball->color]);
 					window.draw(filled_in_health_bar);
+					
+					health_bar_amount.setCharacterSize(health_bar_height - 4);
+					health_bar_amount.setString(formatNumber(this_ball->health, 1));
+					sf::FloatRect temp_text_rect = health_bar_amount.getGlobalBounds();
+					health_bar_amount.setPosition({(float)this_ball->x + this_ball->radius - (temp_text_rect.size.x*0.5f), (float)(HEIGHT - this_ball->y) + this_ball->radius - temp_text_rect.size.y});	
+					
+					//window.draw(health_bar_amount);
 				}
+				if (MATCH_TYPE == POWERUP) {
+					PowerUp* prev_powerup = std::get<1>(this_ball->current_powerup); 
+					
+					if (prev_powerup != nullptr) {
+						float health_bar_width = this_ball->radius*(0.9f);
+						float health_bar_height = this_ball->radius*(0.3f);
+						health_bar.setPosition({(float)this_ball->x + this_ball->radius - (health_bar_width*0.5f), (float)(HEIGHT - this_ball->y) + this_ball->radius - (this_ball->radius*0.6f + health_bar_height/2.f)});	
+						health_bar.setSize({health_bar_width, health_bar_height});
+						window.draw(health_bar);
+					/*	
+						powerup_sprites[prev_powerup->target]->setPosition({(float)this_ball->x + this_ball->radius - (health_bar_width*0.5f) - 16.f, (float)(HEIGHT - this_ball->y) + this_ball->radius - (this_ball->radius*0.6f + health_bar_height)});
+						window.draw(*(powerup_sprites[prev_powerup->target]));
+					*/	
+						health_bar_width *= ((float)std::get<0>(this_ball->current_powerup)/(float)prev_powerup->duration);
+						filled_in_health_bar.setPosition({(float)this_ball->x + this_ball->radius - (health_bar_width*0.5f), (float)(HEIGHT - this_ball->y) + this_ball->radius - (this_ball->radius*0.6f + health_bar_height/2.f)});	
+						filled_in_health_bar.setSize({health_bar_width, health_bar_height});
+						filled_in_health_bar.setFillColor({(uint8_t)(255 - ball_colors[this_ball->color].r), (uint8_t)(255 - ball_colors[this_ball->color].g), (uint8_t)(255 - ball_colors[this_ball->color].b)});
+						window.draw(filled_in_health_bar);
+					}
+				}
+			}
+			if (MATCH_TYPE == DRAW) {
+				window.draw(draw_share_bar);
+				float intermediary_point = border_rect.size.x * scene->total_color_2/(scene->total_color_1 + scene->total_color_2);
+				draw_share_bar_c1.setSize({intermediary_point, 50.f});
+				window.draw(draw_share_bar_c1);
+				
+				draw_share_bar_c2.setSize({border_rect.size.x - intermediary_point, 50.f});
+				draw_share_bar_c2.setPosition({border_rect.position.x + intermediary_point, border_rect.position.y + border_rect.size.y + 30});
+				window.draw(draw_share_bar_c2);
+				
+				if (scene->total_color_1 > scene->total_color_2) {
+					draw_share_percent_text.setFillColor(ball_colors[ball_1_color]);
+					draw_share_percent_text.setString("+" + formatNumber(((float)(scene->total_color_1)/(scene->total_color_1 + scene->total_color_2) - 0.5f) * 200.f, 1, false) + "%");
+					
+					draw_share_text_pointer.setFillColor(ball_colors[ball_1_color]);
+					if (last_leader != 1) {
+						last_leader = 1;	
+						leader_change_occurred_time = 0.f;	
+					} 
+				} else if (scene->total_color_1 < scene->total_color_2) {
+					draw_share_percent_text.setFillColor(ball_colors[ball_2_color]);
+					draw_share_percent_text.setString("+" + formatNumber(((float)(scene->total_color_2)/(scene->total_color_1 + scene->total_color_2) - 0.5f) * 200.f, 1, false) + "%");
+					
+					draw_share_text_pointer.setFillColor(ball_colors[ball_2_color]);
+					if (last_leader != 2) {
+						last_leader = 2;	
+						leader_change_occurred_time = 0.f;	
+					} 
+				} else {
+					draw_share_percent_text.setFillColor({200, 200, 200});
+					draw_share_percent_text.setString("0%");
+					
+					draw_share_text_pointer.setFillColor({200, 200, 200});
+				
+					last_leader = 0.f;	
+				}
+			
+				temp_text_rect = draw_share_percent_text.getGlobalBounds();
+				draw_share_percent_text.setPosition({border_rect.position.x + intermediary_point - temp_text_rect.size.x/2.f, border_rect.position.y + border_rect.size.y + 120});
+				draw_share_text_pointer.setPosition({border_rect.position.x + intermediary_point - 15.f, border_rect.position.y + border_rect.size.y + 90});
+
+				window.draw(draw_share_text_pointer);
+				window.draw(draw_share_percent_text);
+				
+				window.draw(left_outer_grad);
+			
+				if (leader_change_effect == BOX_EFFECT) {
+					if (leader_change_occurred_time < 1.5f) {
+						draw_share_text_switch_rect.setPosition(temp_text_rect.position);
+						draw_share_text_switch_rect.setSize(temp_text_rect.size);
+						draw_share_text_switch_rect.setFillColor(sf::Color(255, 255, 255, (uint8_t)((float)(100.f * (1.5f - leader_change_occurred_time)))));
+						window.draw(draw_share_text_switch_rect);
+					}
+				}
+				if (leader_change_effect == BOTH_EFFECT) {
+					if (leader_change_occurred_time < 1.5f) {
+						draw_share_text_switch_rect.setPosition({temp_text_rect.position.x, temp_text_rect.position.y + temp_text_rect.size.y + 6});
+						draw_share_text_switch_rect.setSize({temp_text_rect.size.x, 1});
+						draw_share_text_switch_rect.setFillColor(sf::Color(255, 255, 255, (uint8_t)((float)(100.f * (1.5f - leader_change_occurred_time)))));
+						draw_share_text_switch_rect.setOutlineColor(sf::Color(255, 255, 255, (uint8_t)((float)(100.f * (1.5f - leader_change_occurred_time)))));
+						window.draw(draw_share_text_switch_rect);
+					}
+				}
+			}
+			if (TIMED) {
+				//total_draw_time_remaining.setString(std::to_string((uint16_t)std::ceil(draw_total_time - total_game_duration)));
+				if (draw_total_time - total_game_duration < 0.05) {
+					total_draw_time_remaining.setString("0.00");
+				} else {
+					if (draw_total_time - total_game_duration < 5.f) {
+						total_draw_time_remaining.setString(formatNumber(draw_total_time - total_game_duration, 2, false));
+					} else {
+						total_draw_time_remaining.setString(std::to_string((uint16_t)std::ceil(draw_total_time - total_game_duration)));
+					}
+				}
+				if (draw_total_time - total_game_duration < 5.f) {
+					total_draw_time_remaining.setFillColor({255, 0, 0, 255});
+				} else {
+					total_draw_time_remaining.setFillColor({255, 255, 255, 255});
+				}
+				temp_text_rect = total_draw_time_remaining.getGlobalBounds();
+
+				total_draw_time_remaining.setPosition({border_rect.position.x + border_rect.size.x/2.f - temp_text_rect.size.x/2.f, border_rect.position.y - 90});
+				window.draw(total_draw_time_remaining);
 			}
 		}
 		sf::Time temp_dt = delta_clock.restart();
 		
 		current_time_progress += temp_dt.asSeconds();
-		if (TIMED && total_game_duration > draw_total_time) {
+		if (TIMED && total_game_duration > draw_total_time && game_over == 0) {
 			if (MATCH_TYPE == DRAW) {
 				if (scene->total_color_1 > scene->total_color_2) {
 					game_over = 1;
+					table_results.insert_or_assign({ball_1_color, ball_2_color}, 1);
 				}
 				else if (scene->total_color_1 < scene->total_color_2) {
 					game_over = 2;
+					table_results.insert_or_assign({ball_1_color, ball_2_color}, 2);
 				}
+				convertTableResult();
 			}
 			if (MATCH_TYPE == SOCCER) {
 				if (scene->top_score > scene->bottom_score) {
@@ -1180,32 +1416,117 @@ int main(int argc, char** argv) {
 
 		if (game_over != 0) {
 			if (end_delay) {
-				if (game_over == 1) {
-					game_winner_text.setString(color_strings[ball_1_color] + " Wins!");
-					sf::FloatRect temp_text_rect = game_winner_text.getGlobalBounds();
-					game_winner_text.setPosition({border_rect.position.x + (border_rect.size.x/2.f) - temp_text_rect.size.x/2.f, 225.f});
-					game_winner_text.setOutlineColor(ball_colors[ball_1_color]);
-					game_winner_text.setOutlineThickness(2.f);
-					window.draw(game_winner_text);
-				} 
-				else if (game_over == 2) {
-					game_winner_text.setString(color_strings[ball_2_color] + " Wins!");
-					sf::FloatRect temp_text_rect = game_winner_text.getGlobalBounds();
-					game_winner_text.setPosition({border_rect.position.x + (border_rect.size.x/2.f) - temp_text_rect.size.x/2.f, 225.f});
-					game_winner_text.setOutlineColor(ball_colors[ball_2_color]);
-					game_winner_text.setOutlineThickness(2.f);
-					window.draw(game_winner_text);
-				} 
-				else if (game_over == 3) {
-					game_winner_text.setString("Tie!");
-					sf::FloatRect temp_text_rect = game_winner_text.getGlobalBounds();
-					game_winner_text.setPosition({border_rect.position.x + (border_rect.size.x/2.f) - temp_text_rect.size.x/2.f, 225.f});
-					game_winner_text.setOutlineColor({90, 90, 90, 255});
-					game_winner_text.setOutlineThickness(2.f);
-					window.draw(game_winner_text);
+				if (!end_of_game_screen || end_delay_time >= current_time_progress) {
+					if (game_over == 1) {
+						game_winner_text.setString(color_strings[ball_1_color] + " Wins!");
+						sf::FloatRect temp_text_rect = game_winner_text.getGlobalBounds();
+						game_winner_text.setPosition({border_rect.position.x + (border_rect.size.x/2.f) - temp_text_rect.size.x/2.f, 225.f});
+						game_winner_text.setOutlineColor(ball_colors[ball_1_color]);
+						game_winner_text.setOutlineThickness(2.f);
+						window.draw(game_winner_text);
+					} 
+					else if (game_over == 2) {
+						game_winner_text.setString(color_strings[ball_2_color] + " Wins!");
+						sf::FloatRect temp_text_rect = game_winner_text.getGlobalBounds();
+						game_winner_text.setPosition({border_rect.position.x + (border_rect.size.x/2.f) - temp_text_rect.size.x/2.f, 225.f});
+						game_winner_text.setOutlineColor(ball_colors[ball_2_color]);
+						game_winner_text.setOutlineThickness(2.f);
+						window.draw(game_winner_text);
+					} 
+					else if (game_over == 3) {
+						game_winner_text.setString("Tie!");
+						sf::FloatRect temp_text_rect = game_winner_text.getGlobalBounds();
+						game_winner_text.setPosition({border_rect.position.x + (border_rect.size.x/2.f) - temp_text_rect.size.x/2.f, 225.f});
+						game_winner_text.setOutlineColor({90, 90, 90, 255});
+						game_winner_text.setOutlineThickness(2.f);
+						window.draw(game_winner_text);
+					}
 				}
-				if (repeat && end_delay_time < current_time_progress) {
-					end_delay = false;
+				if (end_delay_time < current_time_progress) {
+					if (repeat) {
+						end_delay = false;
+					} else {
+						float initial_table_x = 240.f;
+						float initial_table_y = 300.f;
+						for (uint8_t x = 0; x < table_colors.size() + 1; x++) {
+							for (uint8_t y = 0; y < table_colors.size(); y++) {
+								table_box.setPosition({(initial_table_x + 25.f) + x * 81.f, initial_table_y + y * 81.f});
+								window.draw(table_box);
+								
+								uint16_t this_val = x + y * (table_colors.size() + 1);
+								
+								table_box_element.setString("");
+								if (x == y) {
+									table_box_element.setString("X");
+								} else {
+									if (x == table_colors.size()) {
+										if (converted_table_results[this_val] != 255) {
+											table_box_element.setString(std::to_string(converted_table_results[this_val]) + "/" + std::to_string(converted_matches_played[y]));
+										} else {
+											table_box_element.setString("-");
+										}
+									} else {
+										if (converted_table_results[this_val] != 255) {
+											table_box_element.setString(std::to_string(converted_table_results[this_val]));
+										}
+									}
+								}
+								if (last_result_updated_1 == this_val || last_result_updated_2 == this_val) {
+									if (converted_table_results[this_val] == 0) { 
+										table_box_element.setFillColor({255, 0, 0});
+									} else if (converted_table_results[this_val] == 1) { 
+										table_box_element.setFillColor({0, 255, 0});
+									}
+								} else {
+									table_box_element.setFillColor({255, 255, 255});
+								}
+
+								sf::FloatRect temp_text_rect = table_box_element.getGlobalBounds();
+								
+								table_box_element.setPosition({(initial_table_x + 24.f) + (x) * 81.f + 40.f - temp_text_rect.size.x/2.f, (initial_table_y - 11.f) + (y) * 81.f + 40.f - temp_text_rect.size.y/2.f });
+								
+								window.draw(table_box_element);
+							}
+						}
+						// Display Table of Results
+						for (uint8_t i = 0; i < table_colors.size(); i++) {
+							BallColor this_color = table_colors[i];
+
+							ball_table_text.setString(color_strings[this_color]);
+							sf::FloatRect temp_text_rect = ball_table_text.getGlobalBounds();
+							
+							ball_table_text.setPosition({initial_table_x - temp_text_rect.size.x, initial_table_y - 22.f + 81.f * i + 80.f/2.f - temp_text_rect.size.y/2.f});
+							ball_table_text.setFillColor(ball_colors[this_color]);
+							window.draw(ball_table_text);
+						}
+						for (uint8_t i = 0; i < table_colors.size() + 1; i++) {
+							if (i == table_colors.size()) {
+								results_ball_table_text.setString("Total");
+								results_ball_table_text.setFillColor({255, 255, 255, 255});
+								
+								results_ball_table_text.setRotation(sf::degrees(90.f));	
+								sf::FloatRect temp_text_rect = results_ball_table_text.getGlobalBounds();
+								results_ball_table_text.setPosition({initial_table_x + 86.f + 81.f * i + 80.f/2.f - temp_text_rect.size.x/2.f, (initial_table_y - 32.f) - temp_text_rect.size.y});
+								
+								window.draw(results_ball_table_text);
+							} else {
+								BallColor this_color = table_colors[i];
+								vert_ball_table_text.setString(color_strings[this_color]);
+								vert_ball_table_text.setFillColor(ball_colors[this_color]);
+								
+								vert_ball_table_text.setRotation(sf::degrees(90.f));	
+								sf::FloatRect temp_text_rect = vert_ball_table_text.getGlobalBounds();
+								vert_ball_table_text.setPosition({initial_table_x + 86.f + 81.f * i + 80.f/2.f - temp_text_rect.size.x/2.f, (initial_table_y - 32.f) - temp_text_rect.size.y});
+								
+								window.draw(vert_ball_table_text);
+							}
+						}
+						
+						sf::FloatRect temp_text_rect = table_end_result.getGlobalBounds();
+						
+						table_end_result.setPosition({WIDTH/2.f - temp_text_rect.size.x/2.f, initial_table_y + table_colors.size() * 81.f + 90.f});	
+						window.draw(table_end_result);
+					}
 				}
 			} else {
 				std::cout << "resetting" << std::endl;
@@ -1230,165 +1551,8 @@ int main(int argc, char** argv) {
 		window.draw(top_text_shadow);
 		*/
 	
-		sf::FloatRect temp_text_rect = top_text_1.getGlobalBounds();
-		float top_text_width = temp_text_rect.size.x;
-		
-		if (game_over == 0) {
-			if (!top_texts[current_top_text].has_both) {
-				top_text_1.setPosition({WIDTH/2.f - top_text_width/2.f, 225.f});
-				window.draw(top_text_1);
-			} else {
-				top_text_1.setPosition({WIDTH/2.f - top_text_width/2.f, 190.f});
-				temp_text_rect = top_text_2.getGlobalBounds();
-				top_text_width = temp_text_rect.size.x;
-				top_text_2.setPosition({WIDTH/2.f - top_text_width/2.f, 265.f});
-				window.draw(top_text_1);
-				window.draw(top_text_2);
-			}
-			if (top_texts[current_top_text].show_colors) {
-				top_text_color_1.setFillColor(toRGBA(ball_colors[ball_2_color], top_text_alpha));
-				top_text_color_1.setOutlineColor(toRGBA(ball_colors[ball_2_color], top_text_alpha));
-				temp_text_rect = top_text_color_1.getGlobalBounds();
-				float temp_size_1 = temp_text_rect.size.x;
-				
-				top_text_color_2.setFillColor(toRGBA(ball_colors[ball_1_color], top_text_alpha));
-				top_text_color_2.setOutlineColor(toRGBA(ball_colors[ball_1_color], top_text_alpha));
-				
-				top_text_3.setFillColor(toRGBA({255, 255, 255}, top_text_alpha));
-				top_text_3.setOutlineColor(toRGBA({255, 255, 255}, top_text_alpha));
-				
-				temp_text_rect = top_text_color_2.getGlobalBounds();
-				float temp_size_2 = temp_text_rect.size.x;
-				float temp_size_3 = top_text_3.getGlobalBounds().size.x;
-				
-				float word_spacing = 50.f;
-
-				/*
-				top_text_color_1.setPosition({border_rect.position.x + border_rect.size.x/2.f - (temp_size_3/2.f + word_spacing + temp_size_1), 255.f});
-				window.draw(top_text_color_1);
-				
-				top_text_color_2.setPosition({border_rect.position.x + border_rect.size.x/2.f + temp_size_3/2.f + word_spacing, 255.f});
-				window.draw(top_text_color_2);
-				
-				top_text_3.setPosition({border_rect.position.x + border_rect.size.x/2.f - temp_size_3/2.f, 255.f});
-				window.draw(top_text_3);
-				*/
-				
-				/*
-				top_text_color_1.setPosition({border_rect.position.x + border_rect.size.x/2.f - (temp_size_3/2.f + word_spacing + temp_size_1), 255.f});
-				window.draw(top_text_color_1);
-				
-				top_text_color_2.setPosition({border_rect.position.x + border_rect.size.x/2.f + temp_size_3/2.f + word_spacing, 255.f});
-				window.draw(top_text_color_2);
-				
-				top_text_3.setPosition({border_rect.position.x + border_rect.size.x/2.f - temp_size_3/2.f, 255.f});
-				window.draw(top_text_3);
-				*/
-
-				float total_size = temp_size_1 + temp_size_2 + temp_size_3 + (word_spacing * 2.f);
-
-				top_text_color_1.setPosition({border_rect.position.x + border_rect.size.x/2.f - total_size/2.f, 255.f});
-				window.draw(top_text_color_1);
-				
-				top_text_color_2.setPosition({border_rect.position.x + border_rect.size.x/2.f - total_size/2.f + (temp_size_1 + word_spacing * 2.f + temp_size_3), 255.f});
-				window.draw(top_text_color_2);
-				
-				top_text_3.setPosition({border_rect.position.x + border_rect.size.x/2.f - total_size/2.f + (temp_size_1 + word_spacing), 255.f});
-				window.draw(top_text_3);
-			/*	
-				temp_text_rect = top_text_2.getGlobalBounds();
-				top_text_width = temp_text_rect.size.x;
-			*/
-			}
-		}
-				
 		leader_change_occurred_time += d_t;	
 		
-		if (MATCH_TYPE == DRAW) {
-			window.draw(draw_share_bar);
-			float intermediary_point = border_rect.size.x * scene->total_color_2/(scene->total_color_1 + scene->total_color_2);
-			draw_share_bar_c1.setSize({intermediary_point, 50.f});
-			window.draw(draw_share_bar_c1);
-			
-			draw_share_bar_c2.setSize({border_rect.size.x - intermediary_point, 50.f});
-			draw_share_bar_c2.setPosition({border_rect.position.x + intermediary_point, border_rect.position.y + border_rect.size.y + 30});
-			window.draw(draw_share_bar_c2);
-			
-			if (scene->total_color_1 > scene->total_color_2) {
-				draw_share_percent_text.setFillColor(ball_colors[ball_1_color]);
-				draw_share_percent_text.setString("+" + formatNumber(((float)(scene->total_color_1)/(scene->total_color_1 + scene->total_color_2) - 0.5f) * 200.f, 1, false) + "%");
-				
-				draw_share_text_pointer.setFillColor(ball_colors[ball_1_color]);
-				if (last_leader != 1) {
-					last_leader = 1;	
-					leader_change_occurred_time = 0.f;	
-				} 
-			} else if (scene->total_color_1 < scene->total_color_2) {
-				draw_share_percent_text.setFillColor(ball_colors[ball_2_color]);
-				draw_share_percent_text.setString("+" + formatNumber(((float)(scene->total_color_2)/(scene->total_color_1 + scene->total_color_2) - 0.5f) * 200.f, 1, false) + "%");
-				
-				draw_share_text_pointer.setFillColor(ball_colors[ball_2_color]);
-				if (last_leader != 2) {
-					last_leader = 2;	
-					leader_change_occurred_time = 0.f;	
-				} 
-			} else {
-				draw_share_percent_text.setFillColor({200, 200, 200});
-				draw_share_percent_text.setString("0%");
-				
-				draw_share_text_pointer.setFillColor({200, 200, 200});
-			
-				last_leader = 0.f;	
-			}
-		
-			temp_text_rect = draw_share_percent_text.getGlobalBounds();
-			draw_share_percent_text.setPosition({border_rect.position.x + intermediary_point - temp_text_rect.size.x/2.f, border_rect.position.y + border_rect.size.y + 120});
-			draw_share_text_pointer.setPosition({border_rect.position.x + intermediary_point - 15.f, border_rect.position.y + border_rect.size.y + 90});
-
-			window.draw(draw_share_text_pointer);
-			window.draw(draw_share_percent_text);
-			
-			window.draw(left_outer_grad);
-		
-			if (leader_change_effect == BOX_EFFECT) {
-				if (leader_change_occurred_time < 1.5f) {
-					draw_share_text_switch_rect.setPosition(temp_text_rect.position);
-					draw_share_text_switch_rect.setSize(temp_text_rect.size);
-					draw_share_text_switch_rect.setFillColor(sf::Color(255, 255, 255, (uint8_t)((float)(100.f * (1.5f - leader_change_occurred_time)))));
-					window.draw(draw_share_text_switch_rect);
-				}
-			}
-			if (leader_change_effect == BOTH_EFFECT) {
-				if (leader_change_occurred_time < 1.5f) {
-					draw_share_text_switch_rect.setPosition({temp_text_rect.position.x, temp_text_rect.position.y + temp_text_rect.size.y + 6});
-					draw_share_text_switch_rect.setSize({temp_text_rect.size.x, 1});
-					draw_share_text_switch_rect.setFillColor(sf::Color(255, 255, 255, (uint8_t)((float)(100.f * (1.5f - leader_change_occurred_time)))));
-					draw_share_text_switch_rect.setOutlineColor(sf::Color(255, 255, 255, (uint8_t)((float)(100.f * (1.5f - leader_change_occurred_time)))));
-					window.draw(draw_share_text_switch_rect);
-				}
-			}
-		}
-		if (TIMED) {
-			//total_draw_time_remaining.setString(std::to_string((uint16_t)std::ceil(draw_total_time - total_game_duration)));
-			if (draw_total_time - total_game_duration < 0.05) {
-				total_draw_time_remaining.setString("0.00");
-			} else {
-				if (draw_total_time - total_game_duration < 5.f) {
-					total_draw_time_remaining.setString(formatNumber(draw_total_time - total_game_duration, 2, false));
-				} else {
-					total_draw_time_remaining.setString(std::to_string((uint16_t)std::ceil(draw_total_time - total_game_duration)));
-				}
-			}
-			if (draw_total_time - total_game_duration < 5.f) {
-				total_draw_time_remaining.setFillColor({255, 0, 0, 255});
-			} else {
-				total_draw_time_remaining.setFillColor({255, 255, 255, 255});
-			}
-			temp_text_rect = total_draw_time_remaining.getGlobalBounds();
-
-			total_draw_time_remaining.setPosition({border_rect.position.x + border_rect.size.x/2.f - temp_text_rect.size.x/2.f, border_rect.position.y - 90});
-			window.draw(total_draw_time_remaining);
-		}
 		if (show_gourds) {
 			window.draw(gourds_sprite);
 		}

@@ -34,7 +34,7 @@ static std::map<BallColor, sf::Color> ball_colors = {
 	{BLUE, sf::Color(0, 0, 255)},
 	{LIME, sf::Color(191, 255, 0)},
 	{TEAL, sf::Color(0, 255, 255)},
-	{PURPLE, sf::Color(200, 0, 200)},
+	{PURPLE, sf::Color(180, 0, 255)},
 	{VIOLET, sf::Color(255, 0, 200)},
 	{ORANGE, sf::Color(255, 125, 0)},
 	{YELLOW, sf::Color(255, 255, 0)},
@@ -170,17 +170,25 @@ static const uint16_t batch_count = 500;
 static const uint16_t batch_size = 10;
 static MatchType MATCH_TYPE = DRAW;
 
-// BALLCOLORS
-static BallColor ball_2_color = ORANGE; // TOP
-static int8_t ball_2_count = 1;
+static bool end_of_game_screen = true;
+static std::vector<BallColor> table_colors = {RED, BLUE, YELLOW, LIME, PURPLE, ORANGE, TEAL, PINK};
+static std::map<std::tuple<BallColor, BallColor>, uint8_t> table_results = {
 
-static BallColor ball_1_color = TEAL; // BOTTOM
+};
+
+// BALLCOLORS
+static BallColor ball_2_color = TEAL; // TOP
+static int8_t ball_2_count = 3;
+
+static BallColor ball_1_color = RED; // BOTTOM
 static uint8_t ball_1_count = 4;
 
 // 2 seconds with 0.012 or 1 second with 0.038
 static bool initial_acceleration = true;
 static float initial_acceleration_duration = 1.f;
 static float initial_acceleration_strength = 0.026f;
+//static float initial_acceleration_duration = 2.f;
+//static float initial_acceleration_strength = 0.012f;
 //static float initial_acceleration_duration = 0.f;
 //static float initial_acceleration_strength = 0.0f;
 
@@ -189,7 +197,7 @@ static float ball_initial_speed = 0.45;
 static float initial_y_factor = 30.f;
 
 // DRAW
-static float draw_total_time = 15.f;
+static float draw_total_time = 0.1f;
 
 // SOCCER 
 static float GOAL_WIDTH = 150.f;
