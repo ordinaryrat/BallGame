@@ -210,7 +210,9 @@ BackSend Scene::advanceScene(float d_t) {
 		if (collision.occured) {
 			if (this_ball->collision(collision)) {
 				if (play_sound) {
-					crash_sound->play();
+					if (collision_sound_type == ALL_SOUND) {
+						crash_sound->play();
+					}
 				}
 				ball_collision = true;
 			}
@@ -244,8 +246,10 @@ BackSend Scene::advanceScene(float d_t) {
 								send_back_info.collision_with_soccer_ball = 3;
 							}
 						} else {
-							if (play_sound) {
-								crash_sound->play();
+							if (play_sound && !have_death_sound) {
+								if (collision_sound_type == ALL_SOUND || collision_sound_type == BALL_TO_BALL) {
+									crash_sound->play();
+								}
 							}
 							send_back_info.collisions++;
 						}
@@ -277,6 +281,19 @@ BackSend Scene::advanceScene(float d_t) {
 					if (have_health) {
 						this_ball->display = !(this_ball->health <= 0); 
 						other_ball->display = !(other_ball->health <= 0); 
+						if (have_death_anim) {
+							if (!this_ball->display)
+								this_ball->time_of_death = total_time;
+							if (!other_ball->display)
+								other_ball->time_of_death = total_time;
+						}
+						if (have_death_sound) {
+							if (!(this_ball->display && other_ball->display)) {
+								death_sound->play();
+							} else {
+								crash_sound->play();
+							}
+						}
 					}
 				}
 			}
@@ -326,7 +343,7 @@ BackSend Scene::advanceScene(float d_t) {
 							this_ball->d_y *= this_powerup->amount;	
 						}
 						this_ball->current_powerup = {this_powerup->duration, this_powerup};
-						if (play_sound) {
+						if (play_sound && collision_sound_type == ALL_SOUND) {
 							powerup_sound->play();
 						}
 					}
@@ -347,8 +364,8 @@ BackSend Scene::advanceScene(float d_t) {
 		*/
 
 		if (match_type == DRAW) {
-			for (uint8_t x = 0; x < this_ball->radius*2; x++) {
-				for (uint8_t y = 0; y < this_ball->radius*2; y++) {
+			for (uint16_t x = 0; x < this_ball->radius*2; x++) {
+				for (uint16_t y = 0; y < this_ball->radius*2; y++) {
 					//uint32_t center_pixel = 4 * (this_ball->x + x + ((this_ball->y + y) - (height - (border_rect.position.y + border_rect.size.y))) * border_rect.size.x);
 					uint16_t this_pixel_x = (this_ball->x - (border_rect.position.x + border_thickness)) + x;
 					uint16_t this_pixel_y = ((height - this_ball->y) - (border_rect.position.y + border_thickness)) + y;

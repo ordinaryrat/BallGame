@@ -34,7 +34,7 @@ static std::map<BallColor, sf::Color> ball_colors = {
 	{BLUE, sf::Color(0, 0, 255)},
 	{LIME, sf::Color(191, 255, 0)},
 	{TEAL, sf::Color(0, 255, 255)},
-	{PURPLE, sf::Color(180, 0, 255)},
+	{PURPLE, sf::Color(200, 0, 200)},
 	{VIOLET, sf::Color(255, 0, 200)},
 	{ORANGE, sf::Color(255, 125, 0)},
 	{YELLOW, sf::Color(255, 255, 0)},
@@ -136,7 +136,7 @@ static void getBallValues(MatchType MATCH_TYPE, BallColor ball_color, float* bal
 			break;
 		case DARK_GREEN: 
 			*ball_radius = 135.f;	
-			*ball_speed_factor = 0.1f;	
+			*ball_speed_factor = 0.4f;	
 			break;
 		case ORANGE:
 			// Normally 110, 0.6
@@ -173,15 +173,31 @@ static MatchType MATCH_TYPE = DRAW;
 static bool end_of_game_screen = true;
 static std::vector<BallColor> table_colors = {RED, BLUE, YELLOW, LIME, PURPLE, ORANGE, TEAL, PINK};
 static std::map<std::tuple<BallColor, BallColor>, uint8_t> table_results = {
-
+	{{RED, LIME}, 2}, 
+	{{BLUE, YELLOW}, 2}, 
+	{{PURPLE, ORANGE}, 2}, 
 };
 
+enum CollisionSoundType {
+	NO_SOUND,
+	BALL_TO_BALL,
+	ALL_SOUND,
+};
+
+static CollisionSoundType collision_sound_type = ALL_SOUND;
+static bool have_death_sound = false;
+static bool have_death_anim = true;
+
+static bool show_ball_scores = false;
+
 // BALLCOLORS
-static BallColor ball_2_color = BLUE; // TOP
+static BallColor ball_2_color = PURPLE; // TOP
 static int8_t ball_2_count = 3;
+static uint8_t ball_2_score = 2;
 
 static BallColor ball_1_color = YELLOW; // BOTTOM
 static uint8_t ball_1_count = 3;
+static uint8_t ball_1_score = 2;
 
 // 2 seconds with 0.012 or 1 second with 0.038
 static bool initial_acceleration = true;
@@ -283,6 +299,8 @@ struct Ball {
 
 	bool display;
 	
+	float time_of_death = 0.f;
+	
 	std::tuple<float, PowerUp*> current_powerup;
 
 	std::vector<uint16_t> collided_with = {};
@@ -350,6 +368,7 @@ struct Scene {
 	
 	sf::Sound* crash_sound;
 	sf::Sound* kick_sound;
+	sf::Sound* death_sound;
 	sf::Sound* goal_sound;
 	sf::Sound* powerup_sound;
 	
@@ -392,7 +411,7 @@ struct Scene {
 	
 	std::mt19937* generator;
 
-	Scene(uint16_t set_width, uint16_t set_height, BallColor set_ball_color_top, BallColor set_ball_color_bottom, sf::FloatRect set_border_rect, uint16_t set_border_thickness, sf::Sound* set_crash_sound, sf::Sound* set_kick_sound, sf::Sound* set_goal_sound, sf::Sound* set_powerup_sound, bool set_have_health, MatchType set_match_type, float set_goal_width, float set_powerup_spawn_rate, std::vector<PowerUp>* set_powerup_options, bool set_initial_acceleration, bool set_hide_initial_powerups, float set_initial_speed_mod, std::vector<uint8_t>* set_drawn_scene_data, std::vector<uint8_t>* set_drawn_owners, bool set_play_sound, std::mt19937* set_generator) {
+	Scene(uint16_t set_width, uint16_t set_height, BallColor set_ball_color_top, BallColor set_ball_color_bottom, sf::FloatRect set_border_rect, uint16_t set_border_thickness, sf::Sound* set_crash_sound, sf::Sound* set_kick_sound, sf::Sound* set_goal_sound, sf::Sound* set_powerup_sound, sf::Sound* set_death_sound, bool set_have_health, MatchType set_match_type, float set_goal_width, float set_powerup_spawn_rate, std::vector<PowerUp>* set_powerup_options, bool set_initial_acceleration, bool set_hide_initial_powerups, float set_initial_speed_mod, std::vector<uint8_t>* set_drawn_scene_data, std::vector<uint8_t>* set_drawn_owners, bool set_play_sound, std::mt19937* set_generator) {
 		width = set_width;
 		height = set_height;
 		border_thickness = set_border_thickness;
@@ -401,6 +420,7 @@ struct Scene {
 		kick_sound = set_kick_sound;
 		goal_sound = set_goal_sound;
 		powerup_sound = set_powerup_sound;
+		death_sound = set_death_sound;
 		
 		have_health = set_have_health;
 		match_type = set_match_type;
