@@ -52,7 +52,8 @@ const uint16_t WIDTH = 108 * 10;
 const uint16_t HEIGHT = 192 * 10;
 
 TopText top_texts[] = {
-	TopText("Round 1", "", -1.f, sf::Color(255, 255, 255, 255), true, true),
+	//TopText("First to 5", "", -1.f, sf::Color(255, 255, 255, 255), true, true),
+	TopText("Pick a color", "", -1.f, sf::Color(255, 255, 255, 255), true, true),
 	TopText("Who can fill the most?", "", 2.5f, sf::Color(255, 255, 255, 255)),
 	//TopText("", "", 2.5f, sf::Color(255, 255, 255, 255)),
 	
@@ -139,7 +140,7 @@ bool first_delay = true;
 const float second_delay_time = 1.0f;
 bool second_delay = true;
 
-const float end_delay_time = 0.0f;
+const float end_delay_time = 2.0f;
 bool end_delay = true;
 bool repeat = false;
 
@@ -177,12 +178,16 @@ sf::SoundBuffer goal_sound_buffer("media/goal.wav");
 // https://freesound.org/people/jeremysykes/sounds/341227/
 sf::SoundBuffer powerup_sound_buffer("media/powerup.wav");
 
+// https://freesound.org/people/Cyberios/sounds/145788/ 
+sf::SoundBuffer death_sound_buffer("media/explosion3.wav");
+
 // https://freesound.org/people/JimHurt/sounds/875793/
 
 sf::Sound crash_sound(crash_sound_buffer);
 sf::Sound kick_sound(kick_sound_buffer);
 sf::Sound goal_sound(goal_sound_buffer);
 sf::Sound powerup_sound(powerup_sound_buffer);
+sf::Sound death_sound(death_sound_buffer);
 sf::Sound clock_sound(clock_sound_buffer);
 
 sf::Font courier("media/Courier.ttf");
@@ -356,15 +361,20 @@ uint8_t game_over = 0;
 
 sf::Text top_text_1(courier, top_texts[current_top_text].text_string_1, 54);
 sf::Text top_text_2(courier, top_texts[current_top_text].text_string_2, 54);
-sf::Text top_text_3(courier, "vs", 64);
+sf::Text top_text_3(courier, "or", 64);
 sf::Text top_text_color_1(courier, top_texts[current_top_text].text_string_2, 64);
 sf::Text top_text_color_2(courier, top_texts[current_top_text].text_string_2, 64);
 
 void resetScene(Scene* scene, std::mt19937& generator, bool full_reset = false) {
 	top_text_1.setString(top_texts[current_top_text].text_string_1);
 	top_text_2.setString(top_texts[current_top_text].text_string_2);
-	top_text_color_1.setString(color_strings[ball_2_color]);
-	top_text_color_2.setString(color_strings[ball_1_color]);
+	if (show_ball_scores) {
+		top_text_color_1.setString(color_strings[ball_2_color] + " [" + std::to_string(ball_2_score) + "]");
+		top_text_color_2.setString(color_strings[ball_1_color] + " [" + std::to_string(ball_1_score) + "]");
+	} else {
+		top_text_color_1.setString(color_strings[ball_2_color]);
+		top_text_color_2.setString(color_strings[ball_1_color]);
+	}
 	top_text_1.setFillColor(top_texts[current_top_text].text_color);
 	top_text_2.setFillColor(top_texts[current_top_text].text_color);
 	top_text_1.setOutlineColor(top_texts[current_top_text].text_color);
@@ -430,20 +440,29 @@ void resetScene(Scene* scene, std::mt19937& generator, bool full_reset = false) 
 			for (uint16_t x = 0; x < board_width; x++) {
 				for (uint16_t y = 0; y < board_height; y++) {
 					uint32_t this_pixel = 4 * (x + y * board_width);
-					if (y > board_height/2.f) {
-						(*(scene->drawn_scene_data))[this_pixel + 0] = ball_colors[ball_1_color].r; 
-						(*(scene->drawn_scene_data))[this_pixel + 1] = ball_colors[ball_1_color].g; 
-						(*(scene->drawn_scene_data))[this_pixel + 2] = ball_colors[ball_1_color].b; 
-						(*(scene->drawn_scene_data))[this_pixel + 3] = 150; 
+					if (start_filled) {
+						if (y > board_height/2.f) {
+							(*(scene->drawn_scene_data))[this_pixel + 0] = ball_colors[ball_1_color].r; 
+							(*(scene->drawn_scene_data))[this_pixel + 1] = ball_colors[ball_1_color].g; 
+							(*(scene->drawn_scene_data))[this_pixel + 2] = ball_colors[ball_1_color].b; 
+							(*(scene->drawn_scene_data))[this_pixel + 3] = 150; 
+							
+							(*(scene->drawn_owners))[x + y * board_width] = 1;
+						} else {
+							(*(scene->drawn_scene_data))[this_pixel + 0] = ball_colors[ball_2_color].r; 
+							(*(scene->drawn_scene_data))[this_pixel + 1] = ball_colors[ball_2_color].g; 
+							(*(scene->drawn_scene_data))[this_pixel + 2] = ball_colors[ball_2_color].b; 
+							(*(scene->drawn_scene_data))[this_pixel + 3] = 150; 
 						
-						(*(scene->drawn_owners))[x + y * board_width] = 1;
+							(*(scene->drawn_owners))[x + y * board_width] = 2;
+						}
 					} else {
-						(*(scene->drawn_scene_data))[this_pixel + 0] = ball_colors[ball_2_color].r; 
-						(*(scene->drawn_scene_data))[this_pixel + 1] = ball_colors[ball_2_color].g; 
-						(*(scene->drawn_scene_data))[this_pixel + 2] = ball_colors[ball_2_color].b; 
-						(*(scene->drawn_scene_data))[this_pixel + 3] = 150; 
+						(*(scene->drawn_scene_data))[this_pixel + 0] = 0; 
+						(*(scene->drawn_scene_data))[this_pixel + 1] = 0; 
+						(*(scene->drawn_scene_data))[this_pixel + 2] = 0; 
+						(*(scene->drawn_scene_data))[this_pixel + 3] = 0; 
 					
-						(*(scene->drawn_owners))[x + y * board_width] = 2;
+						(*(scene->drawn_owners))[x + y * board_width] = 3;
 					}
 				}
 			}
@@ -534,8 +553,11 @@ struct EventText {
 
 std::vector<EventText> event_texts = {};
 
-sf::Color toRGBA(sf::Color prev_color, uint8_t a_val) {
-	return sf::Color(prev_color.r, prev_color.g, prev_color.b, a_val);
+sf::Color toRGBA(sf::Color prev_color, uint8_t a_val, bool saturate = false, uint8_t saturate_amount = 0) {
+	if (saturate)
+		return sf::Color(fastMin(255, prev_color.r + saturate_amount), fastMin(255, prev_color.g + saturate_amount), fastMin(255, prev_color.b + saturate_amount), a_val);
+	else
+		return sf::Color(prev_color.r, prev_color.g, prev_color.b, a_val);
 }
 
 std::vector<uint8_t> converted_table_results;
@@ -544,6 +566,11 @@ uint16_t last_result_updated_1 = 0;
 uint16_t last_result_updated_2 = 0;
 
 void convertTableResult() {
+	converted_matches_played.clear();
+	converted_table_results.clear();
+	converted_matches_played.resize(table_colors.size(), 255);
+	converted_table_results.resize(table_colors.size() * (table_colors.size() + 1), 255);
+	
 	for (auto match : table_results) {
 		std::tuple<BallColor, BallColor> match_sides = match.first;
 		BallColor match_color_1 = std::get<0>(match_sides);
@@ -586,9 +613,6 @@ int main(int argc, char** argv) {
 	getBallValues(MATCH_TYPE, ball_1_color, &ball_1_radius, &ball_1_speed_factor, &ball_1_mass, &ball_1_health);
 	getBallValues(MATCH_TYPE, ball_2_color, &ball_2_radius, &ball_2_speed_factor, &ball_2_mass, &ball_2_health);
 	
-	converted_matches_played.resize(table_colors.size(), 255);
-	converted_table_results.resize(table_colors.size() * (table_colors.size() + 1), 255);
-
 	if (argc > 1) {
 		SEED = std::stoi(argv[1]);
 	}
@@ -728,6 +752,8 @@ int main(int argc, char** argv) {
 	soccer_score_text.setStyle(sf::Text::Bold);
 	sf::Text game_winner_text(courier, "0", 80);
 	game_winner_text.setStyle(sf::Text::Bold);
+	sf::Text game_subscriber_text(courier, "0", 40);
+	game_subscriber_text.setStyle(sf::Text::Bold);
 	
 	sf::Text ball_table_text(courier, "0", 35);
 	ball_table_text.setStyle(sf::Text::Bold | sf::Text::Underlined);
@@ -750,6 +776,8 @@ int main(int argc, char** argv) {
 	
 	sf::Text table_end_result(courier, "5 wins to advance", 46);
 	table_end_result.setStyle(sf::Text::Bold);
+	sf::Text table_end_result_2(courier, "Who are you rooting for?", 46);
+	table_end_result_2.setStyle(sf::Text::Bold);
 
 	music.setLooping(true);
 	
@@ -781,7 +809,7 @@ int main(int argc, char** argv) {
 	std::mt19937* generator = new std::mt19937(SEED);
 
 	// Maybe make a new struct called scene_config or something and load these values in so its not as messy. But not much need right now.
-	Scene* scene = new Scene(WIDTH, HEIGHT, ball_2_color, ball_1_color, border_rect, BORDER_THICKNESS, &crash_sound, &kick_sound, &goal_sound, &powerup_sound, HEALTH, MATCH_TYPE, GOAL_WIDTH, POWERUP_SPAWN_RATE, &POWERUP_OPTIONS, initial_acceleration, hide_initial_powerups, ball_initial_speed, drawn_scene_data, drawn_owners, true, generator);
+	Scene* scene = new Scene(WIDTH, HEIGHT, ball_2_color, ball_1_color, border_rect, BORDER_THICKNESS, &crash_sound, &kick_sound, &goal_sound, &powerup_sound, &death_sound, HEALTH, MATCH_TYPE, GOAL_WIDTH, POWERUP_SPAWN_RATE, &POWERUP_OPTIONS, initial_acceleration, hide_initial_powerups, ball_initial_speed, drawn_scene_data, drawn_owners, true, generator);
 	
 	gourds_sprite.setScale({0.3f, 0.3f});
 	gourds_sprite.setPosition({border_rect.position.x + border_rect.size.x - 190, border_rect.position.y + border_rect.size.y - 90});
@@ -968,57 +996,63 @@ int main(int argc, char** argv) {
 				window.draw(drawn_scene);
 			}
 			for (Ball* this_ball : scene->balls) {
-				if (!this_ball->display)
+				if (!this_ball->display && total_game_duration - this_ball->time_of_death > this_ball->radius/death_anim_factor)
 					continue;
-				if (this_ball->color == SOCCER_BALL) {
-					soccer_ball.setPosition({(float)this_ball->x, (float)(HEIGHT - this_ball->y)});
-					window.draw(soccer_ball);
+				if (this_ball->display) {
+					if (this_ball->color == SOCCER_BALL) {
+						soccer_ball.setPosition({(float)this_ball->x, (float)(HEIGHT - this_ball->y)});
+						window.draw(soccer_ball);
+					} else {
+						ball.setPosition({(float)this_ball->x, (float)(HEIGHT - this_ball->y)});
+						ball.setRadius(this_ball->radius);
+						ball.setFillColor(ball_colors[this_ball->color]);
+						window.draw(ball);
+					}
+					if (HEALTH) {
+						float health_bar_width = this_ball->radius*(1.5f);
+						float health_bar_height = this_ball->radius*(0.3f);
+						health_bar.setPosition({(float)this_ball->x + this_ball->radius - (health_bar_width*0.5f), (float)(HEIGHT - this_ball->y) + this_ball->radius - health_bar_height/2.f});	
+						health_bar.setSize({health_bar_width, health_bar_height});
+						window.draw(health_bar);
+						
+						health_bar_width *= ((float)this_ball->health/(float)this_ball->max_health);
+						filled_in_health_bar.setPosition({(float)this_ball->x + this_ball->radius - (health_bar_width*0.5f), (float)(HEIGHT - this_ball->y) + this_ball->radius - health_bar_height/2.f});	
+						filled_in_health_bar.setSize({health_bar_width, health_bar_height});
+						filled_in_health_bar.setFillColor(ball_colors[this_ball->color]);
+						window.draw(filled_in_health_bar);
+						
+						health_bar_amount.setCharacterSize(health_bar_height - 4);
+						health_bar_amount.setString(formatNumber(this_ball->health, 1));
+						sf::FloatRect temp_text_rect = health_bar_amount.getGlobalBounds();
+						health_bar_amount.setPosition({(float)this_ball->x + this_ball->radius - (temp_text_rect.size.x*0.5f), (float)(HEIGHT - this_ball->y) + this_ball->radius - temp_text_rect.size.y});	
+						
+						//window.draw(health_bar_amount);
+					}
+					if (MATCH_TYPE == POWERUP) {
+						PowerUp* prev_powerup = std::get<1>(this_ball->current_powerup); 
+						
+						if (prev_powerup != nullptr) {
+							float health_bar_width = this_ball->radius*(0.9f);
+							float health_bar_height = this_ball->radius*(0.3f);
+							health_bar.setPosition({(float)this_ball->x + this_ball->radius - (health_bar_width*0.5f), (float)(HEIGHT - this_ball->y) + this_ball->radius - (this_ball->radius*0.6f + health_bar_height/2.f)});	
+							health_bar.setSize({health_bar_width, health_bar_height});
+							window.draw(health_bar);
+						/*	
+							powerup_sprites[prev_powerup->target]->setPosition({(float)this_ball->x + this_ball->radius - (health_bar_width*0.5f) - 16.f, (float)(HEIGHT - this_ball->y) + this_ball->radius - (this_ball->radius*0.6f + health_bar_height)});
+							window.draw(*(powerup_sprites[prev_powerup->target]));
+						*/	
+							health_bar_width *= ((float)std::get<0>(this_ball->current_powerup)/(float)prev_powerup->duration);
+							filled_in_health_bar.setPosition({(float)this_ball->x + this_ball->radius - (health_bar_width*0.5f), (float)(HEIGHT - this_ball->y) + this_ball->radius - (this_ball->radius*0.6f + health_bar_height/2.f)});	
+							filled_in_health_bar.setSize({health_bar_width, health_bar_height});
+							filled_in_health_bar.setFillColor({(uint8_t)(255 - ball_colors[this_ball->color].r), (uint8_t)(255 - ball_colors[this_ball->color].g), (uint8_t)(255 - ball_colors[this_ball->color].b)});
+							window.draw(filled_in_health_bar);
+						}
+					}
 				} else {
 					ball.setPosition({(float)this_ball->x, (float)(HEIGHT - this_ball->y)});
 					ball.setRadius(this_ball->radius);
-					ball.setFillColor(ball_colors[this_ball->color]);
+					ball.setFillColor(toRGBA(ball_colors[this_ball->color], 255 * (this_ball->radius/death_anim_factor - (total_game_duration - this_ball->time_of_death)), true, 255 * ((total_game_duration - this_ball->time_of_death) - this_ball->radius/death_anim_factor)));
 					window.draw(ball);
-				}
-
-				if (HEALTH) {
-					float health_bar_width = this_ball->radius*(1.5f);
-					float health_bar_height = this_ball->radius*(0.3f);
-					health_bar.setPosition({(float)this_ball->x + this_ball->radius - (health_bar_width*0.5f), (float)(HEIGHT - this_ball->y) + this_ball->radius - health_bar_height/2.f});	
-					health_bar.setSize({health_bar_width, health_bar_height});
-					window.draw(health_bar);
-					
-					health_bar_width *= ((float)this_ball->health/(float)this_ball->max_health);
-					filled_in_health_bar.setPosition({(float)this_ball->x + this_ball->radius - (health_bar_width*0.5f), (float)(HEIGHT - this_ball->y) + this_ball->radius - health_bar_height/2.f});	
-					filled_in_health_bar.setSize({health_bar_width, health_bar_height});
-					filled_in_health_bar.setFillColor(ball_colors[this_ball->color]);
-					window.draw(filled_in_health_bar);
-					
-					health_bar_amount.setCharacterSize(health_bar_height - 4);
-					health_bar_amount.setString(formatNumber(this_ball->health, 1));
-					sf::FloatRect temp_text_rect = health_bar_amount.getGlobalBounds();
-					health_bar_amount.setPosition({(float)this_ball->x + this_ball->radius - (temp_text_rect.size.x*0.5f), (float)(HEIGHT - this_ball->y) + this_ball->radius - temp_text_rect.size.y});	
-					
-					//window.draw(health_bar_amount);
-				}
-				if (MATCH_TYPE == POWERUP) {
-					PowerUp* prev_powerup = std::get<1>(this_ball->current_powerup); 
-					
-					if (prev_powerup != nullptr) {
-						float health_bar_width = this_ball->radius*(0.9f);
-						float health_bar_height = this_ball->radius*(0.3f);
-						health_bar.setPosition({(float)this_ball->x + this_ball->radius - (health_bar_width*0.5f), (float)(HEIGHT - this_ball->y) + this_ball->radius - (this_ball->radius*0.6f + health_bar_height/2.f)});	
-						health_bar.setSize({health_bar_width, health_bar_height});
-						window.draw(health_bar);
-					/*	
-						powerup_sprites[prev_powerup->target]->setPosition({(float)this_ball->x + this_ball->radius - (health_bar_width*0.5f) - 16.f, (float)(HEIGHT - this_ball->y) + this_ball->radius - (this_ball->radius*0.6f + health_bar_height)});
-						window.draw(*(powerup_sprites[prev_powerup->target]));
-					*/	
-						health_bar_width *= ((float)std::get<0>(this_ball->current_powerup)/(float)prev_powerup->duration);
-						filled_in_health_bar.setPosition({(float)this_ball->x + this_ball->radius - (health_bar_width*0.5f), (float)(HEIGHT - this_ball->y) + this_ball->radius - (this_ball->radius*0.6f + health_bar_height/2.f)});	
-						filled_in_health_bar.setSize({health_bar_width, health_bar_height});
-						filled_in_health_bar.setFillColor({(uint8_t)(255 - ball_colors[this_ball->color].r), (uint8_t)(255 - ball_colors[this_ball->color].g), (uint8_t)(255 - ball_colors[this_ball->color].b)});
-						window.draw(filled_in_health_bar);
-					}
 				}
 			}
 			if (MATCH_TYPE == DRAW) {
@@ -1417,7 +1451,7 @@ int main(int argc, char** argv) {
 
 		if (game_over != 0) {
 			if (end_delay) {
-				if (!end_of_game_screen || end_delay_time >= current_time_progress) {
+				if (end_of_game_screen || end_delay_time >= current_time_progress) {
 					if (game_over == 1) {
 						game_winner_text.setString(color_strings[ball_1_color] + " Wins!");
 						sf::FloatRect temp_text_rect = game_winner_text.getGlobalBounds();
@@ -1442,6 +1476,12 @@ int main(int argc, char** argv) {
 						game_winner_text.setOutlineThickness(2.f);
 						window.draw(game_winner_text);
 					}
+					/*game_subscriber_text.setString("Subscribe for more");
+					sf::FloatRect temp_text_rect = game_subscriber_text.getGlobalBounds();
+					game_subscriber_text.setPosition({border_rect.position.x + (border_rect.size.x/2.f) - temp_text_rect.size.x/2.f, border_rect.position.y + border_rect.size.y + 160.f});
+					game_subscriber_text.setOutlineThickness(2.f);
+					window.draw(game_subscriber_text);
+					*/
 				}
 				if (end_delay_time < current_time_progress) {
 					if (repeat) {
@@ -1527,6 +1567,11 @@ int main(int argc, char** argv) {
 						
 						table_end_result.setPosition({WIDTH/2.f - temp_text_rect.size.x/2.f, initial_table_y + table_colors.size() * (table_box_size + 1.f) + 25.f});	
 						window.draw(table_end_result);
+						
+						temp_text_rect = table_end_result_2.getGlobalBounds();
+						
+						table_end_result_2.setPosition({WIDTH/2.f - temp_text_rect.size.x/2.f, initial_table_y + table_colors.size() * (table_box_size + 1.f) + 85.f});	
+						window.draw(table_end_result_2);
 					}
 				}
 			} else {
