@@ -170,6 +170,8 @@ static const uint16_t batch_count = 500;
 static const uint16_t batch_size = 10;
 static MatchType MATCH_TYPE = DRAW;
 
+static bool start_filled = false;
+
 static bool end_of_game_screen = true;
 static std::vector<BallColor> table_colors = {RED, BLUE, YELLOW, LIME, PURPLE, ORANGE, TEAL, PINK};
 static std::map<std::tuple<BallColor, BallColor>, uint8_t> table_results = {
@@ -186,17 +188,18 @@ enum CollisionSoundType {
 
 static CollisionSoundType collision_sound_type = ALL_SOUND;
 static bool have_death_sound = false;
-static bool have_death_anim = true;
+static bool have_death_anim = false;
+static float death_anim_factor = 250.f;
 
 static bool show_ball_scores = false;
 
 // BALLCOLORS
-static BallColor ball_2_color = PURPLE; // TOP
-static int8_t ball_2_count = 3;
+static BallColor ball_2_color = LIME; // TOP
+static int8_t ball_2_count = 2;
 static uint8_t ball_2_score = 2;
 
-static BallColor ball_1_color = YELLOW; // BOTTOM
-static uint8_t ball_1_count = 3;
+static BallColor ball_1_color = PURPLE; // BOTTOM
+static uint8_t ball_1_count = 4;
 static uint8_t ball_1_score = 2;
 
 // 2 seconds with 0.012 or 1 second with 0.038

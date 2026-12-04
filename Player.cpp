@@ -179,7 +179,7 @@ sf::SoundBuffer goal_sound_buffer("media/goal.wav");
 sf::SoundBuffer powerup_sound_buffer("media/powerup.wav");
 
 // https://freesound.org/people/Cyberios/sounds/145788/ 
-sf::SoundBuffer death_sound_buffer("media/death.wav");
+sf::SoundBuffer death_sound_buffer("media/explosion3.wav");
 
 // https://freesound.org/people/JimHurt/sounds/875793/
 
@@ -440,20 +440,29 @@ void resetScene(Scene* scene, std::mt19937& generator, bool full_reset = false) 
 			for (uint16_t x = 0; x < board_width; x++) {
 				for (uint16_t y = 0; y < board_height; y++) {
 					uint32_t this_pixel = 4 * (x + y * board_width);
-					if (y > board_height/2.f) {
-						(*(scene->drawn_scene_data))[this_pixel + 0] = ball_colors[ball_1_color].r; 
-						(*(scene->drawn_scene_data))[this_pixel + 1] = ball_colors[ball_1_color].g; 
-						(*(scene->drawn_scene_data))[this_pixel + 2] = ball_colors[ball_1_color].b; 
-						(*(scene->drawn_scene_data))[this_pixel + 3] = 150; 
+					if (start_filled) {
+						if (y > board_height/2.f) {
+							(*(scene->drawn_scene_data))[this_pixel + 0] = ball_colors[ball_1_color].r; 
+							(*(scene->drawn_scene_data))[this_pixel + 1] = ball_colors[ball_1_color].g; 
+							(*(scene->drawn_scene_data))[this_pixel + 2] = ball_colors[ball_1_color].b; 
+							(*(scene->drawn_scene_data))[this_pixel + 3] = 150; 
+							
+							(*(scene->drawn_owners))[x + y * board_width] = 1;
+						} else {
+							(*(scene->drawn_scene_data))[this_pixel + 0] = ball_colors[ball_2_color].r; 
+							(*(scene->drawn_scene_data))[this_pixel + 1] = ball_colors[ball_2_color].g; 
+							(*(scene->drawn_scene_data))[this_pixel + 2] = ball_colors[ball_2_color].b; 
+							(*(scene->drawn_scene_data))[this_pixel + 3] = 150; 
 						
-						(*(scene->drawn_owners))[x + y * board_width] = 1;
+							(*(scene->drawn_owners))[x + y * board_width] = 2;
+						}
 					} else {
-						(*(scene->drawn_scene_data))[this_pixel + 0] = ball_colors[ball_2_color].r; 
-						(*(scene->drawn_scene_data))[this_pixel + 1] = ball_colors[ball_2_color].g; 
-						(*(scene->drawn_scene_data))[this_pixel + 2] = ball_colors[ball_2_color].b; 
-						(*(scene->drawn_scene_data))[this_pixel + 3] = 150; 
+						(*(scene->drawn_scene_data))[this_pixel + 0] = 0; 
+						(*(scene->drawn_scene_data))[this_pixel + 1] = 0; 
+						(*(scene->drawn_scene_data))[this_pixel + 2] = 0; 
+						(*(scene->drawn_scene_data))[this_pixel + 3] = 0; 
 					
-						(*(scene->drawn_owners))[x + y * board_width] = 2;
+						(*(scene->drawn_owners))[x + y * board_width] = 3;
 					}
 				}
 			}
@@ -987,7 +996,7 @@ int main(int argc, char** argv) {
 				window.draw(drawn_scene);
 			}
 			for (Ball* this_ball : scene->balls) {
-				if (!this_ball->display && total_game_duration - this_ball->time_of_death > this_ball->radius/100.f)
+				if (!this_ball->display && total_game_duration - this_ball->time_of_death > this_ball->radius/death_anim_factor)
 					continue;
 				if (this_ball->display) {
 					if (this_ball->color == SOCCER_BALL) {
@@ -1042,7 +1051,7 @@ int main(int argc, char** argv) {
 				} else {
 					ball.setPosition({(float)this_ball->x, (float)(HEIGHT - this_ball->y)});
 					ball.setRadius(this_ball->radius);
-					ball.setFillColor(toRGBA(ball_colors[this_ball->color], 255 * (this_ball->radius/100.f - (total_game_duration - this_ball->time_of_death)), true, 255 * ((total_game_duration - this_ball->time_of_death) - this_ball->radius/100.f)));
+					ball.setFillColor(toRGBA(ball_colors[this_ball->color], 255 * (this_ball->radius/death_anim_factor - (total_game_duration - this_ball->time_of_death)), true, 255 * ((total_game_duration - this_ball->time_of_death) - this_ball->radius/death_anim_factor)));
 					window.draw(ball);
 				}
 			}
