@@ -94,6 +94,11 @@ static void getBallValues(MatchType MATCH_TYPE, BallColor ball_color, float* bal
 			*ball_radius = 55.f;	
 			*ball_speed_factor = 1.4f;	
 			break;
+		case WHITE: 
+			// Normally 50 and 0.7
+			*ball_radius = 25.f;	
+			*ball_speed_factor = 0.9f;	
+			break;
 		case PINK: 
 			// Normally 55 and 1.7
 			*ball_radius = 60.f;	
@@ -194,12 +199,12 @@ static float death_anim_factor = 250.f;
 static bool show_ball_scores = false;
 
 // BALLCOLORS
-static BallColor ball_2_color = LIME; // TOP
-static int8_t ball_2_count = 2;
+static BallColor ball_2_color = WHITE; // TOP
+static int8_t ball_2_count = 7;
 static uint8_t ball_2_score = 2;
 
-static BallColor ball_1_color = PURPLE; // BOTTOM
-static uint8_t ball_1_count = 4;
+static BallColor ball_1_color = RED; // BOTTOM
+static uint8_t ball_1_count = 2;
 static uint8_t ball_1_score = 2;
 
 // 2 seconds with 0.012 or 1 second with 0.038
