@@ -128,11 +128,13 @@ sf::SoundBuffer goal_sound_buffer("media/goal.wav");
 // https://freesound.org/people/jeremysykes/sounds/341227/
 sf::SoundBuffer powerup_sound_buffer("media/powerup.wav");
 // https://freesound.org/people/JimHurt/sounds/875793/
+sf::SoundBuffer death_sound_buffer("media/explosion3.wav");
 
 sf::Sound crash_sound(crash_sound_buffer);
 sf::Sound kick_sound(kick_sound_buffer);
 sf::Sound goal_sound(goal_sound_buffer);
 sf::Sound powerup_sound(powerup_sound_buffer);
+sf::Sound death_sound(death_sound_buffer);
 
 void resetScene(Scene* scene, std::mt19937& generator, bool full_reset = false) {
 	scene->balls = {};
@@ -305,7 +307,7 @@ void runGame(uint16_t i) {
 	std::mt19937* generator = new std::mt19937(SEED);
 	
 	// Maybe make a new struct called scene_config or something and load these values in so its not as messy. But not much need right now.
-	Scene* scene = new Scene(WIDTH, HEIGHT, ball_2_color, ball_1_color, border_rect, BORDER_THICKNESS, &crash_sound, &kick_sound, &goal_sound, &powerup_sound, HEALTH, MATCH_TYPE, GOAL_WIDTH, POWERUP_SPAWN_RATE, &POWERUP_OPTIONS, initial_acceleration, hide_initial_powerups, ball_initial_speed, drawn_scene_data, drawn_owners, false, generator);
+	Scene* scene = new Scene(WIDTH, HEIGHT, ball_2_color, ball_1_color, border_rect, BORDER_THICKNESS, &crash_sound, &kick_sound, &goal_sound, &powerup_sound, &death_sound, HEALTH, MATCH_TYPE, GOAL_WIDTH, POWERUP_SPAWN_RATE, &POWERUP_OPTIONS, initial_acceleration, hide_initial_powerups, ball_initial_speed, drawn_scene_data, drawn_owners, false, generator);
 	
 	bool first_collision_occurred = false;
 

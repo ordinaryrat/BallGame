@@ -48,9 +48,6 @@ struct TopText {
 
 // --- CONFIGURATION ---
 
-const uint16_t WIDTH = 108 * 10;
-const uint16_t HEIGHT = 192 * 10;
-
 TopText top_texts[] = {
 	//TopText("First to 5", "", -1.f, sf::Color(255, 255, 255, 255), true, true),
 	TopText("Pick a color", "", -1.f, sf::Color(255, 255, 255, 255), true, true),
@@ -71,9 +68,6 @@ float text_delay = 0.35;
 
 const std::string top_text_string = "Who can fill the most?";
 bool text_shadow = true;
-
-sf::RectangleShape border({700.f, 900.f});
-sf::Vector2f border_top_left = {WIDTH/2.f - 350.f, 425.f};
 
 bool TIMED = true;
 
@@ -636,9 +630,9 @@ int main(int argc, char** argv) {
 	
 	uint8_t top_text_alpha = 255.f;
 
-	sf::CircleShape ball(5.f);
+	sf::CircleShape ball(5.f, 40);
 
-	sf::CircleShape soccer_ball(50.f);
+	sf::CircleShape soccer_ball(50.f, 40);
 	soccer_ball_texture.setSmooth(true);
 	pumpkin_ball_texture.setSmooth(true);	
 	gourds_texture.setSmooth(true);
@@ -654,6 +648,7 @@ int main(int argc, char** argv) {
 	}
 	sf::RectangleShape goal({GOAL_WIDTH * 2.f, BORDER_THICKNESS});
 
+	sf::CircleShape border(border_width/2.f, border_sides);
 	border.setFillColor(sf::Color(0, 0, 0, 0));
 	
 	sf::Color border_color = {60, 60, 60, BORDER_OPACITY};
@@ -1009,6 +1004,13 @@ int main(int argc, char** argv) {
 						window.draw(ball);
 					}
 					if (HEALTH) {
+						if (this_ball->color == WHITE) {
+							health_bar.setOutlineColor({0, 0, 0, 255});
+							health_bar.setFillColor({50, 50, 50, 255});
+						} else {
+							health_bar.setOutlineColor({255, 255, 255, 255});
+							health_bar.setFillColor({0, 0, 0, 255});
+						}
 						float health_bar_width = this_ball->radius*(1.5f);
 						float health_bar_height = this_ball->radius*(0.3f);
 						health_bar.setPosition({(float)this_ball->x + this_ball->radius - (health_bar_width*0.5f), (float)(HEIGHT - this_ball->y) + this_ball->radius - health_bar_height/2.f});	

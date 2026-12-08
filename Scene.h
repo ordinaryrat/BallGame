@@ -171,6 +171,15 @@ static void getBallValues(MatchType MATCH_TYPE, BallColor ball_color, float* bal
 	}
 }
 
+static uint16_t WIDTH = 108 * 10;
+static uint16_t HEIGHT = 192 * 10;
+
+static uint8_t border_sides = 80;
+
+static float border_width = 650.f;
+static float border_height = 650.f;
+static sf::Vector2f border_top_left = {WIDTH/2.f - border_width/2.f, 425.f};
+
 static const uint16_t batch_count = 500;
 static const uint16_t batch_size = 10;
 static MatchType MATCH_TYPE = DRAW;
@@ -199,18 +208,18 @@ static float death_anim_factor = 250.f;
 static bool show_ball_scores = false;
 
 // BALLCOLORS
-static BallColor ball_2_color = WHITE; // TOP
-static int8_t ball_2_count = 7;
+static BallColor ball_2_color = YELLOW; // TOP
+static int8_t ball_2_count = 2;
 static uint8_t ball_2_score = 2;
 
 static BallColor ball_1_color = RED; // BOTTOM
-static uint8_t ball_1_count = 2;
+static uint8_t ball_1_count = 0;
 static uint8_t ball_1_score = 2;
 
 // 2 seconds with 0.012 or 1 second with 0.038
 static bool initial_acceleration = true;
 //static float initial_acceleration_duration = 1.f;
-//static float initial_acceleration_strength = 0.03f;
+//static float initial_acceleration_strength = 0.026f;
 static float initial_acceleration_duration = 2.f;
 static float initial_acceleration_strength = 0.012f;
 //static float initial_acceleration_duration = 0.f;

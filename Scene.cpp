@@ -45,28 +45,39 @@ long double VectorD::dot(VectorD rhs) {
 Collision Ball::collisionCheck(uint16_t width, uint16_t height, float total_border, sf::FloatRect& border_rect, bool soccer, BallColor top_ball_color) {
 	// Check for wall collision
 	sf::Vector2f collision_pos = {0, 0};
-	if (x <= border_rect.position.x + total_border)
-		collision_pos.x--;
-	if (x + radius*2.f >= border_rect.position.x + border_rect.size.x - total_border)
-		collision_pos.x++;
-	if (y - radius*2.f <= height - (border_rect.size.y + border_rect.position.y) + total_border) {
-		//Bottom collision
-		collision_pos.y--;
-	}
-	if (y >= (height - border_rect.position.y) - total_border) {
-		//Top collision
-		collision_pos.y++;
-	}
-	if (soccer && color != SOCCER_BALL) {
-		if (color == top_ball_color) {
-			if (y <= (height - (border_rect.position.y + border_rect.size.y/2.f)) + 8.f + radius*2.f) {
-				collision_pos.y--;
+	if (border_sides == 4) {
+		if (x <= border_rect.position.x + total_border)
+			collision_pos.x--;
+		if (x + radius*2.f >= border_rect.position.x + border_rect.size.x - total_border)
+			collision_pos.x++;
+		if (y - radius*2.f <= height - (border_rect.size.y + border_rect.position.y) + total_border) {
+			//Bottom collision
+			collision_pos.y--;
+		}
+		if (y >= (height - border_rect.position.y) - total_border) {
+			//Top collision
+			collision_pos.y++;
+		}
+		if (soccer && color != SOCCER_BALL) {
+			if (color == top_ball_color) {
+				if (y <= (height - (border_rect.position.y + border_rect.size.y/2.f)) + 8.f + radius*2.f) {
+					collision_pos.y--;
+				}
+			}
+			else if (color != top_ball_color) {
+				if (y >= (height - (border_rect.position.y + border_rect.size.y/2.f)) - 8.f) {
+					collision_pos.y++;
+				}
 			}
 		}
-		else if (color != top_ball_color) {
-			if (y >= (height - (border_rect.position.y + border_rect.size.y/2.f)) - 8.f) {
-				collision_pos.y++;
-			}
+	} else {
+		// Just circle for now.
+		sf::Vector2f relative_pos = {(x + radius) - border_rect.position.x - border_width/2.f - total_border/2.f, (height - (y - radius)) - (border_rect.position.y + (border_width)/2.f + total_border)};
+		
+		if (relative_pos.length() + radius >= border_width/2.f - total_border) {
+			relative_pos = relative_pos.normalized();
+			collision_pos.x = relative_pos.x;
+			collision_pos.y = relative_pos.y * -1.f;
 		}
 	}
 	if (collision_pos.x != 0 || collision_pos.y != 0) {
