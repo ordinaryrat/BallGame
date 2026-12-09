@@ -50,7 +50,7 @@ struct TopText {
 
 TopText top_texts[] = {
 	//TopText("First to 5", "", -1.f, sf::Color(255, 255, 255, 255), true, true),
-	TopText("Pick a color", "", -1.f, sf::Color(255, 255, 255, 255), true, true),
+	TopText("test", "", -1.f, sf::Color(255, 255, 255, 255), true, true),
 	TopText("Who can fill the most?", "", 2.5f, sf::Color(255, 255, 255, 255)),
 	//TopText("", "", 2.5f, sf::Color(255, 255, 255, 255)),
 	

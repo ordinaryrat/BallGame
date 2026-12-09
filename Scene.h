@@ -174,11 +174,11 @@ static void getBallValues(MatchType MATCH_TYPE, BallColor ball_color, float* bal
 static uint16_t WIDTH = 108 * 10;
 static uint16_t HEIGHT = 192 * 10;
 
-static uint8_t border_sides = 80;
+static uint8_t border_sides = 160;
 
 static float border_width = 650.f;
 static float border_height = 650.f;
-static sf::Vector2f border_top_left = {WIDTH/2.f - border_width/2.f, 425.f};
+static sf::Vector2f border_top_left = {WIDTH/2.f - border_width/2.f, 465.f};
 
 static const uint16_t batch_count = 500;
 static const uint16_t batch_size = 10;
@@ -203,8 +203,8 @@ enum CollisionSoundType {
 };
 
 static CollisionSoundType collision_sound_type = ALL_SOUND;
-static bool have_death_sound = false;
-static bool have_death_anim = false;
+static bool have_death_sound = true;
+static bool have_death_anim = true;
 static float death_anim_factor = 250.f;
 
 static bool show_ball_scores = false;
