@@ -178,7 +178,7 @@ static uint8_t border_sides = 160;
 
 static float border_width = 650.f;
 static float border_height = 650.f;
-static sf::Vector2f border_top_left = {WIDTH/2.f - border_width/2.f, 525.f};
+static sf::Vector2f border_top_left = {WIDTH/2.f - border_width/2.f, 625.f};
 
 static const uint16_t batch_count = 500;
 static const uint16_t batch_size = 10;

@@ -948,13 +948,13 @@ int main(int argc, char** argv) {
 		// TOP TEXT
 		if (game_over == 0) {
 			if (!top_texts[current_top_text].has_both) {
-				top_text_1.setPosition({WIDTH/2.f - top_text_width/2.f, 295.f});
+				top_text_1.setPosition({WIDTH/2.f - top_text_width/2.f, 395.f});
 				window.draw(top_text_1);
 			} else {
-				top_text_1.setPosition({WIDTH/2.f - top_text_width/2.f, 260.f});
+				top_text_1.setPosition({WIDTH/2.f - top_text_width/2.f, 360.f});
 				temp_text_rect = top_text_2.getGlobalBounds();
 				top_text_width = temp_text_rect.size.x;
-				top_text_2.setPosition({WIDTH/2.f - top_text_width/2.f, 335.f});
+				top_text_2.setPosition({WIDTH/2.f - top_text_width/2.f, 435.f});
 				window.draw(top_text_1);
 				window.draw(top_text_2);
 			}
@@ -1000,13 +1000,13 @@ int main(int argc, char** argv) {
 
 				float total_size = temp_size_1 + temp_size_2 + temp_size_3 + (word_spacing * 2.f);
 
-				top_text_color_1.setPosition({border_rect.position.x + border_rect.size.x/2.f - total_size/2.f, 325.f});
+				top_text_color_1.setPosition({border_rect.position.x + border_rect.size.x/2.f - total_size/2.f, 425.f});
 				window.draw(top_text_color_1);
 				
-				top_text_color_2.setPosition({border_rect.position.x + border_rect.size.x/2.f - total_size/2.f + (temp_size_1 + word_spacing * 2.f + temp_size_3), 325.f});
+				top_text_color_2.setPosition({border_rect.position.x + border_rect.size.x/2.f - total_size/2.f + (temp_size_1 + word_spacing * 2.f + temp_size_3), 425.f});
 				window.draw(top_text_color_2);
 				
-				top_text_3.setPosition({border_rect.position.x + border_rect.size.x/2.f - total_size/2.f + (temp_size_1 + word_spacing), 325.f});
+				top_text_3.setPosition({border_rect.position.x + border_rect.size.x/2.f - total_size/2.f + (temp_size_1 + word_spacing), 425.f});
 				window.draw(top_text_3);
 			/*	
 				temp_text_rect = top_text_2.getGlobalBounds();
