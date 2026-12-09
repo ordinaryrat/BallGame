@@ -158,7 +158,7 @@ VectorD Ball::twoDimCollision(Ball* other_ball) {
 
 BackSend Scene::advanceScene(float d_t) {
 	total_time += d_t;
-
+	
 	std::mt19937 this_generator = *generator;
 	
 	BackSend send_back_info;
@@ -191,7 +191,6 @@ BackSend Scene::advanceScene(float d_t) {
 		Ball* this_ball = balls[i];
 		if (!this_ball->display)
 			continue;
-		
 
 		// Speed is a 1 time effect. Mass is an effect that is removed. Health is continuous.
 		float health_mod_increment = 0;
@@ -302,7 +301,7 @@ BackSend Scene::advanceScene(float d_t) {
 							if (!other_ball->display)
 								other_ball->time_of_death = total_time;
 						}
-						if (have_death_sound) {
+						if (have_death_sound && play_sound) {
 							if (!(this_ball->display && other_ball->display)) {
 								death_sound->play();
 							} else {
@@ -419,7 +418,7 @@ BackSend Scene::advanceScene(float d_t) {
 						(*drawn_scene_data)[this_pixel + 0] = ball_colors[this_ball->color].r;
 						(*drawn_scene_data)[this_pixel + 1] = ball_colors[this_ball->color].g;
 						(*drawn_scene_data)[this_pixel + 2] = ball_colors[this_ball->color].b;
-						(*drawn_scene_data)[this_pixel + 3] = 150;
+						(*drawn_scene_data)[this_pixel + 3] = 125;
 					
 						if ((*drawn_owners)[this_a_pixel] == 1) {
 							total_color_1 -= 1;

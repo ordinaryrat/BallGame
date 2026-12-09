@@ -50,7 +50,7 @@ struct TopText {
 
 TopText top_texts[] = {
 	//TopText("First to 5", "", -1.f, sf::Color(255, 255, 255, 255), true, true),
-	TopText("test", "", -1.f, sf::Color(255, 255, 255, 255), true, true),
+	TopText("Pick a Color", "", -1.f, sf::Color(255, 255, 255, 255), true, true),
 	TopText("Who can fill the most?", "", 2.5f, sf::Color(255, 255, 255, 255)),
 	//TopText("", "", 2.5f, sf::Color(255, 255, 255, 255)),
 	
@@ -499,6 +499,9 @@ void resetScene(Scene* scene, std::mt19937& generator, bool full_reset = false) 
 			float center_pos_x = (border_width)/2.f;
 			float center_pos_y = (border_width)/2.f;
 			float phi = (i + 1.0) * (pi)/(ball_1_count + 1.0) + pi;
+			
+			//std::cout << "Have valuses: " << border_rect.position.x << ": " << center_pos_x << ": " << small_circle_radius << ": " << std::cos(phi) << ": " << ball_1_radius << std::endl;
+			//std::cout << "Setting ball speed: " << border_rect.position.x + center_pos_x + small_circle_radius * std::cos(phi) - ball_1_radius << std::endl;
 
 			scene->balls.push_back(new Ball(i + 1, 
 			border_rect.position.x + center_pos_x + small_circle_radius * std::cos(phi) - ball_1_radius, 
@@ -684,6 +687,7 @@ int main(int argc, char** argv) {
 	border.setOutlineThickness(BORDER_THICKNESS);
 	border.setPosition(border_top_left);
 	border_rect = border.getGlobalBounds();
+	std::cout << border_rect.position.x << std::endl;	
 	
 	std::vector<uint8_t>* drawn_scene_data = new std::vector<uint8_t>(border_rect.size.x * border_rect.size.y * 4);
 	std::vector<uint8_t>* drawn_owners = new std::vector<uint8_t>(border_rect.size.x * border_rect.size.y);
@@ -944,13 +948,13 @@ int main(int argc, char** argv) {
 		// TOP TEXT
 		if (game_over == 0) {
 			if (!top_texts[current_top_text].has_both) {
-				top_text_1.setPosition({WIDTH/2.f - top_text_width/2.f, 225.f});
+				top_text_1.setPosition({WIDTH/2.f - top_text_width/2.f, 295.f});
 				window.draw(top_text_1);
 			} else {
-				top_text_1.setPosition({WIDTH/2.f - top_text_width/2.f, 190.f});
+				top_text_1.setPosition({WIDTH/2.f - top_text_width/2.f, 260.f});
 				temp_text_rect = top_text_2.getGlobalBounds();
 				top_text_width = temp_text_rect.size.x;
-				top_text_2.setPosition({WIDTH/2.f - top_text_width/2.f, 265.f});
+				top_text_2.setPosition({WIDTH/2.f - top_text_width/2.f, 335.f});
 				window.draw(top_text_1);
 				window.draw(top_text_2);
 			}
@@ -996,13 +1000,13 @@ int main(int argc, char** argv) {
 
 				float total_size = temp_size_1 + temp_size_2 + temp_size_3 + (word_spacing * 2.f);
 
-				top_text_color_1.setPosition({border_rect.position.x + border_rect.size.x/2.f - total_size/2.f, 255.f});
+				top_text_color_1.setPosition({border_rect.position.x + border_rect.size.x/2.f - total_size/2.f, 325.f});
 				window.draw(top_text_color_1);
 				
-				top_text_color_2.setPosition({border_rect.position.x + border_rect.size.x/2.f - total_size/2.f + (temp_size_1 + word_spacing * 2.f + temp_size_3), 255.f});
+				top_text_color_2.setPosition({border_rect.position.x + border_rect.size.x/2.f - total_size/2.f + (temp_size_1 + word_spacing * 2.f + temp_size_3), 325.f});
 				window.draw(top_text_color_2);
 				
-				top_text_3.setPosition({border_rect.position.x + border_rect.size.x/2.f - total_size/2.f + (temp_size_1 + word_spacing), 255.f});
+				top_text_3.setPosition({border_rect.position.x + border_rect.size.x/2.f - total_size/2.f + (temp_size_1 + word_spacing), 325.f});
 				window.draw(top_text_3);
 			/*	
 				temp_text_rect = top_text_2.getGlobalBounds();

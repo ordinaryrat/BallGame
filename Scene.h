@@ -121,7 +121,7 @@ static void getBallValues(MatchType MATCH_TYPE, BallColor ball_color, float* bal
 			break;
 		case BLUE:
 			// Normally 35 and 1
-			*ball_radius = 45.f;	
+			*ball_radius = 35.f;	
 			*ball_speed_factor = 0.3f;	
 			break;
 		case LIME: 
@@ -136,8 +136,8 @@ static void getBallValues(MatchType MATCH_TYPE, BallColor ball_color, float* bal
 			break;
 		case YELLOW:
 			// Normally 30 and 1.3
-			*ball_radius = 40.f;	
-			*ball_speed_factor = 0.3f;	
+			*ball_radius = 30.f;	
+			*ball_speed_factor = 0.4f;	
 			break;
 		case DARK_GREEN: 
 			*ball_radius = 135.f;	
@@ -167,7 +167,7 @@ static void getBallValues(MatchType MATCH_TYPE, BallColor ball_color, float* bal
 	}
 	if (MATCH_TYPE == DRAW) {
 		*ball_speed_factor *= 0.5;
-		*ball_health *= 0.75;
+		*ball_health *= 1.f;
 	}
 }
 
@@ -178,7 +178,7 @@ static uint8_t border_sides = 160;
 
 static float border_width = 650.f;
 static float border_height = 650.f;
-static sf::Vector2f border_top_left = {WIDTH/2.f - border_width/2.f, 465.f};
+static sf::Vector2f border_top_left = {WIDTH/2.f - border_width/2.f, 525.f};
 
 static const uint16_t batch_count = 500;
 static const uint16_t batch_size = 10;
@@ -238,7 +238,7 @@ static float draw_total_time = 15.f;
 static float GOAL_WIDTH = 150.f;
 static float SOCCER_BALL_MASS = 10.f;
 
-static float pi = std::atan(1)*4;
+static float pi = 3.14159265f;
 
 enum CollisionType {
 	NONE,
