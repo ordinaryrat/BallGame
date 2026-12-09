@@ -81,12 +81,12 @@ bool TIMED = true;
  * ORANGE: 1
 */
 
-bool CHANGE_BORDER_COLOR = true;
-bool DYNAMIC_BORDER = true;
+bool CHANGE_BORDER_COLOR = false;
+bool DYNAMIC_BORDER = false;
 bool HAVE_BORDER_GRAD = false;
 
 const uint16_t BORDER_THICKNESS = 8;
-const uint8_t BORDER_OPACITY = 90;
+const uint8_t BORDER_OPACITY = 255;
 uint8_t BORDER_GRAD_ALPHA = 60;
 
 enum LeaderChangeEffect {
@@ -157,8 +157,6 @@ std::map<Target, sf::Texture> powerup_textures = {
 sf::Color powerup_tier_colors[3] = {sf::Color(198, 73, 0), sf::Color(198, 198, 198), sf::Color(255, 216, 0)};
 
 bool HEALTH = false;
-
-const float d_t = 1.f/60.f;
 
 // https://freesound.org/people/Vogyik/sounds/874623/. 
 sf::SoundBuffer crash_sound_buffer("media/crash.wav");
@@ -460,14 +458,20 @@ void resetScene(Scene* scene, std::mt19937& generator, bool full_reset = false) 
 					}
 				}
 			}
-			scene->total_color_1 = board_width * (board_height/2);
-			scene->total_color_2 = scene->total_color_1;
+			if (start_filled) {	
+				scene->total_color_1 = board_width * (board_height/2);
+				scene->total_color_2 = scene->total_color_1;
+			} else {
+				scene->total_color_1 = 1;
+				scene->total_color_2 = 1;
+			}
 			break;
 		}
 	}
 
 	for (uint8_t i = 0; i < ball_1_count; i++) {
 		float horizontal_speed = 0;
+		float small_circle_radius = border_width/2.f - (ball_1_radius + initial_y_factor);
 
 		if (MATCH_TYPE == SOCCER) {
 			if (soccer_ball_at != 200) {
@@ -486,14 +490,26 @@ void resetScene(Scene* scene, std::mt19937& generator, bool full_reset = false) 
 		} else {
 			horizontal_speed = ((float)randint(9900, 10100, generator)/10000.f) * (i - (ball_1_count - 1)/2.0) * 200.0/std::pow(ball_1_mass, 0.3) * ball_1_speed_factor;
 		}
-		scene->balls.push_back(new Ball(i + 1, 
-		(i + 1.0) * (border_rect.size.x)/(ball_1_count + 1.0) - ball_1_radius + border_rect.position.x, 
-		(HEIGHT - (border_rect.size.y + border_rect.position.y)) + ball_1_radius*2.f + initial_y_factor, 
-		horizontal_speed, 1000/std::pow(ball_1_mass, 0.3) * ball_1_speed_factor, ball_1_radius, ball_1_mass, ball_1_color, ball_1_health, ball_initial_speed));
+		if (border_sides == 4) {
+			scene->balls.push_back(new Ball(i + 1, 
+			(i + 1.0) * (border_rect.size.x)/(ball_1_count + 1.0) - ball_1_radius + border_rect.position.x, 
+			(HEIGHT - (border_rect.size.y + border_rect.position.y)) + ball_1_radius*2.f + initial_y_factor, 
+			horizontal_speed, 1000/std::pow(ball_1_mass, 0.3) * ball_1_speed_factor, ball_1_radius, ball_1_mass, ball_1_color, ball_1_health, ball_initial_speed));
+		} else {
+			float center_pos_x = (border_width)/2.f;
+			float center_pos_y = (border_width)/2.f;
+			float phi = (i + 1.0) * (pi)/(ball_1_count + 1.0) + pi;
+
+			scene->balls.push_back(new Ball(i + 1, 
+			border_rect.position.x + center_pos_x + small_circle_radius * std::cos(phi) - ball_1_radius, 
+			(HEIGHT - border_rect.position.y) - center_pos_y + small_circle_radius * std::sin(phi) + ball_1_radius, 
+			horizontal_speed, 1000/std::pow(ball_1_mass, 0.3) * ball_1_speed_factor, ball_1_radius, ball_1_mass, ball_1_color, ball_1_health, ball_initial_speed));
+		}
 	}
 
 	for (uint8_t i = 0; i < ball_2_count; i++) {
 		float horizontal_speed = 0;
+		float small_circle_radius = border_width/2.f - (ball_2_radius + initial_y_factor);
 
 		if (MATCH_TYPE == SOCCER) {
 			if (soccer_ball_at != 200) {
@@ -512,10 +528,21 @@ void resetScene(Scene* scene, std::mt19937& generator, bool full_reset = false) 
 		} else {
 			horizontal_speed = ((float)randint(9900, 10100, generator)/10000.f) * (i - (ball_2_count - 1)/2.0) * 200.0/std::pow(ball_2_mass, 0.3) * ball_2_speed_factor;
 		}
-		scene->balls.push_back(new Ball(i + 101, 
-		(i + 1.0) * (border_rect.size.x)/(ball_2_count + 1.0) - ball_2_radius + border_rect.position.x, 
-		(HEIGHT - border_rect.position.y) - initial_y_factor, 
-		horizontal_speed, -1000/std::pow(ball_2_mass, 0.3) * ball_2_speed_factor, ball_2_radius, ball_2_mass, ball_2_color, ball_2_health, ball_initial_speed));
+		if (border_sides == 4) {
+			scene->balls.push_back(new Ball(i + 101, 
+			(i + 1.0) * (border_rect.size.x)/(ball_2_count + 1.0) - ball_2_radius + border_rect.position.x, 
+			(HEIGHT - border_rect.position.y) - initial_y_factor, 
+			horizontal_speed, -1000/std::pow(ball_2_mass, 0.3) * ball_2_speed_factor, ball_2_radius, ball_2_mass, ball_2_color, ball_2_health, ball_initial_speed));
+		} else {
+			float center_pos_x = (border_width)/2.f;
+			float center_pos_y = (border_width)/2.f;
+			float phi = (i + 1.0) * (-pi)/(ball_2_count + 1.0) + pi;
+
+			scene->balls.push_back(new Ball(i + 101, 
+			border_rect.position.x + center_pos_x + small_circle_radius * std::cos(phi) - ball_2_radius, 
+			(HEIGHT - border_rect.position.y) - center_pos_y + small_circle_radius * std::sin(phi) + ball_2_radius, 
+			horizontal_speed, -1000/std::pow(ball_2_mass, 0.3) * ball_2_speed_factor, ball_2_radius, ball_2_mass, ball_2_color, ball_2_health, ball_initial_speed));
+		}
 	}
 
 	scene->total_time = 0.f;
@@ -651,7 +678,7 @@ int main(int argc, char** argv) {
 	sf::CircleShape border(border_width/2.f, border_sides);
 	border.setFillColor(sf::Color(0, 0, 0, 0));
 	
-	sf::Color border_color = {60, 60, 60, BORDER_OPACITY};
+	sf::Color border_color = {255, 255, 255, BORDER_OPACITY};
 	border.setOutlineColor(border_color);
 
 	border.setOutlineThickness(BORDER_THICKNESS);

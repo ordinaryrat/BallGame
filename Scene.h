@@ -40,7 +40,7 @@ static std::map<BallColor, sf::Color> ball_colors = {
 	{YELLOW, sf::Color(255, 255, 0)},
 	{WHITE, sf::Color(255, 255, 255)},
 	{PINK, sf::Color(255, 100, 235)},
-	{DARK_GREEN, sf::Color(0, 75, 0)},
+	{DARK_GREEN, sf::Color(100, 200, 100)},
 };
 
 static std::map<BallColor, std::string> color_strings = {
@@ -122,7 +122,7 @@ static void getBallValues(MatchType MATCH_TYPE, BallColor ball_color, float* bal
 		case BLUE:
 			// Normally 35 and 1
 			*ball_radius = 45.f;	
-			*ball_speed_factor = 1.9f;	
+			*ball_speed_factor = 0.3f;	
 			break;
 		case LIME: 
 			// Normally 75 and 0.3
@@ -137,7 +137,7 @@ static void getBallValues(MatchType MATCH_TYPE, BallColor ball_color, float* bal
 		case YELLOW:
 			// Normally 30 and 1.3
 			*ball_radius = 40.f;	
-			*ball_speed_factor = 2.3f;	
+			*ball_speed_factor = 0.3f;	
 			break;
 		case DARK_GREEN: 
 			*ball_radius = 135.f;	
@@ -167,7 +167,7 @@ static void getBallValues(MatchType MATCH_TYPE, BallColor ball_color, float* bal
 	}
 	if (MATCH_TYPE == DRAW) {
 		*ball_speed_factor *= 0.5;
-		*ball_health *= 1.5;
+		*ball_health *= 0.75;
 	}
 }
 
@@ -185,6 +185,8 @@ static const uint16_t batch_size = 10;
 static MatchType MATCH_TYPE = DRAW;
 
 static bool start_filled = false;
+
+static float d_t = 1.f/200.f;
 
 static bool end_of_game_screen = true;
 static std::vector<BallColor> table_colors = {RED, BLUE, YELLOW, LIME, PURPLE, ORANGE, TEAL, PINK};
@@ -209,11 +211,11 @@ static bool show_ball_scores = false;
 
 // BALLCOLORS
 static BallColor ball_2_color = YELLOW; // TOP
-static int8_t ball_2_count = 2;
+static int8_t ball_2_count = 3;
 static uint8_t ball_2_score = 2;
 
-static BallColor ball_1_color = RED; // BOTTOM
-static uint8_t ball_1_count = 0;
+static BallColor ball_1_color = BLUE; // BOTTOM
+static uint8_t ball_1_count = 3;
 static uint8_t ball_1_score = 2;
 
 // 2 seconds with 0.012 or 1 second with 0.038
@@ -235,6 +237,8 @@ static float draw_total_time = 15.f;
 // SOCCER 
 static float GOAL_WIDTH = 150.f;
 static float SOCCER_BALL_MASS = 10.f;
+
+static float pi = std::atan(1)*4;
 
 enum CollisionType {
 	NONE,

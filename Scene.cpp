@@ -42,19 +42,19 @@ long double VectorD::dot(VectorD rhs) {
 	return x * rhs.x + y * rhs.y;
 }
 
-Collision Ball::collisionCheck(uint16_t width, uint16_t height, float total_border, sf::FloatRect& border_rect, bool soccer, BallColor top_ball_color) {
+Collision Ball::collisionCheck(uint16_t width, uint16_t height, float border_thickness, sf::FloatRect& border_rect, bool soccer, BallColor top_ball_color) {
 	// Check for wall collision
 	sf::Vector2f collision_pos = {0, 0};
 	if (border_sides == 4) {
-		if (x <= border_rect.position.x + total_border)
+		if (x <= border_rect.position.x + border_thickness)
 			collision_pos.x--;
-		if (x + radius*2.f >= border_rect.position.x + border_rect.size.x - total_border)
+		if (x + radius*2.f >= border_rect.position.x + border_rect.size.x - border_thickness)
 			collision_pos.x++;
-		if (y - radius*2.f <= height - (border_rect.size.y + border_rect.position.y) + total_border) {
+		if (y - radius*2.f <= height - (border_rect.size.y + border_rect.position.y) + border_thickness) {
 			//Bottom collision
 			collision_pos.y--;
 		}
-		if (y >= (height - border_rect.position.y) - total_border) {
+		if (y >= (height - border_rect.position.y) - border_thickness) {
 			//Top collision
 			collision_pos.y++;
 		}
@@ -72,12 +72,16 @@ Collision Ball::collisionCheck(uint16_t width, uint16_t height, float total_bord
 		}
 	} else {
 		// Just circle for now.
-		sf::Vector2f relative_pos = {(x + radius) - border_rect.position.x - border_width/2.f - total_border/2.f, (height - (y - radius)) - (border_rect.position.y + (border_width)/2.f + total_border)};
+		float center_pos_x = (border_width)/2.f;
+		float center_pos_y = (border_width)/2.f;
+		float this_pixel_x = (x - (border_rect.position.x + border_thickness)) + radius;
+		float this_pixel_y = ((height - y) - (border_rect.position.y + border_thickness)) + radius;
 		
-		if (relative_pos.length() + radius >= border_width/2.f - total_border) {
+		sf::Vector2f relative_pos = {center_pos_x - this_pixel_x - 0.5f, center_pos_y - this_pixel_y};
+		if (relative_pos.length() + radius >= border_width/2.f) {
 			relative_pos = relative_pos.normalized();
-			collision_pos.x = relative_pos.x;
-			collision_pos.y = relative_pos.y * -1.f;
+			collision_pos.x = relative_pos.x * -1.f;
+			collision_pos.y = relative_pos.y;
 		}
 	}
 	if (collision_pos.x != 0 || collision_pos.y != 0) {
@@ -378,13 +382,26 @@ BackSend Scene::advanceScene(float d_t) {
 			for (uint16_t x = 0; x < this_ball->radius*2; x++) {
 				for (uint16_t y = 0; y < this_ball->radius*2; y++) {
 					//uint32_t center_pixel = 4 * (this_ball->x + x + ((this_ball->y + y) - (height - (border_rect.position.y + border_rect.size.y))) * border_rect.size.x);
-					uint16_t this_pixel_x = (this_ball->x - (border_rect.position.x + border_thickness)) + x;
-					uint16_t this_pixel_y = ((height - this_ball->y) - (border_rect.position.y + border_thickness)) + y;
-					if (this_pixel_x < 0 || this_pixel_x >= border_rect.size.x - border_thickness*2 || this_pixel_y < 0 || this_pixel_y >= border_rect.size.y - border_thickness*2) {
-						continue;
-					}
 					if (sf::Vector2f(x - this_ball->radius, y - this_ball->radius).length() > this_ball->radius) {
 						continue;
+					}
+						
+					float center_pos_x = (border_width)/2.f;
+					float center_pos_y = (border_width)/2.f;
+					uint16_t this_pixel_x = (this_ball->x - (border_rect.position.x + border_thickness)) + x;
+					uint16_t this_pixel_y = ((height - this_ball->y) - (border_rect.position.y + border_thickness)) + y;
+					
+					if (this_pixel_x < 0 || this_pixel_x >= border_rect.size.x - border_thickness*2 || this_pixel_y < 0 || this_pixel_y >= border_rect.size.y - border_thickness) {
+						continue;
+					}
+					
+					if (border_sides != 4) {
+						uint16_t center_pos_x = (border_width)/2.f;
+						uint16_t center_pos_y = (border_width)/2.f;
+						
+						if (sf::Vector2f(this_pixel_x - center_pos_x, this_pixel_y - center_pos_y - 0.5f).length() > border_width/2.f) {
+							continue;
+						}
 					}
 
 					uint32_t this_a_pixel = (this_pixel_x + this_pixel_y * (border_rect.size.x - border_thickness*2));
