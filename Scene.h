@@ -175,7 +175,7 @@ static const uint16_t batch_count = 500;
 static const uint16_t batch_size = 10;
 static MatchType MATCH_TYPE = DRAW;
 
-static bool start_filled = false;
+static bool start_filled = true;
 
 static bool end_of_game_screen = true;
 static std::vector<BallColor> table_colors = {RED, BLUE, YELLOW, LIME, PURPLE, ORANGE, TEAL, PINK};
@@ -199,20 +199,20 @@ static float death_anim_factor = 250.f;
 static bool show_ball_scores = false;
 
 // BALLCOLORS
-static BallColor ball_2_color = WHITE; // TOP
-static int8_t ball_2_count = 7;
+static BallColor ball_2_color = RED; // TOP
+static int8_t ball_2_count = 3;
 static uint8_t ball_2_score = 2;
 
-static BallColor ball_1_color = RED; // BOTTOM
-static uint8_t ball_1_count = 2;
+static BallColor ball_1_color = BLUE; // BOTTOM
+static uint8_t ball_1_count = 4;
 static uint8_t ball_1_score = 2;
 
 // 2 seconds with 0.012 or 1 second with 0.038
 static bool initial_acceleration = true;
-//static float initial_acceleration_duration = 1.f;
-//static float initial_acceleration_strength = 0.03f;
-static float initial_acceleration_duration = 2.f;
-static float initial_acceleration_strength = 0.012f;
+static float initial_acceleration_duration = 1.f;
+static float initial_acceleration_strength = 0.03f;
+//static float initial_acceleration_duration = 2.f;
+//static float initial_acceleration_strength = 0.012f;
 //static float initial_acceleration_duration = 0.f;
 //static float initial_acceleration_strength = 0.0f;
 
